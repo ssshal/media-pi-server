@@ -1,0 +1,737 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import crypto from "node:crypto";
+import type { Readable } from "node:stream";
+import path from "node:path";
+import fsp from "node:fs/promises";
+import fs from "node:fs";
+import { db, hydrate, getSetting, setSetting, setMovieGenres, replaceCredits, type MovieRow, type CreditRow, type CarouselSlideRow } from "../db";
+import { config } from "../config";
+import { checkPassword, setSessionCookie, clearSessionCookie, isAdmin } from "../lib/auth";
+import { slugify } from "../lib/paths";
+import { lookupById, tmdbEnabled, downloadImage, resetArtworkHost, artworkHostBlocked } from "../lib/tmdb";
+import { ingestFile, titleFromFilename } from "../lib/ingest";
+import { convertToWebMp4, probe, extractArtwork, normalizeArtwork, normalizeImage, CAROUSEL_SIZE } from "../lib/ffprobe";
+import { subscribe, snapshot, broadcast } from "../lib/activity";
+import { pipeline } from "node:stream/promises";
+
+const MAX_CHUNK_BYTES = 64 * 1024 * 1024;
+
+async function freeBytes(): Promise<number> {
+  try {
+    const stat = await fsp.statfs(config.mediaRoot);
+    return stat.bavail * stat.bsize;
+  } catch {
+    return Number.MAX_SAFE_INTEGER;
+  }
+}
+
+export default async function adminRoutes(app: FastifyInstance) {
+  // -------------------------------------------------------------- session
+  app.post("/login", {
+    // `public` exempts this route from the auth hook below; `rateLimit`
+    // throttles password guessing.
+    config: { public: true, rateLimit: { max: 10, timeWindow: "1 minute" } }
+  }, async (req, reply) => {
+    const { password } = req.body as { password?: string };
+    if (!checkPassword(password ?? "")) {
+      return reply.code(401).send({ error: "Incorrect password" });
+    }
+    setSessionCookie(reply);
+    return { ok: true };
+  });
+
+  app.post("/logout", { config: { public: true } }, async (_req, reply) => {
+    clearSessionCookie(reply);
+    return { ok: true };
+  });
+
+  // A hook registered on this plugin covers every route in it — including the
+  // ones above — so the sign-in and sign-out routes carry an explicit
+  // `public: true` marker. Using route *config* rather than matching the URL
+  // means this stays correct regardless of the registration prefix.
+  app.addHook("preHandler", async (req: FastifyRequest, reply: FastifyReply) => {
+    const routeConfig = req.routeOptions?.config as { public?: boolean } | undefined;
+    if (routeConfig?.public) return;
+    if (!isAdmin(req)) return reply.code(401).send({ error: "Admin sign-in required" });
+  });
+
+  app.get("/me", async () => ({ ok: true, tmdbEnabled: tmdbEnabled() }));
+
+  // ---------------------------------------------------------------- stats
+  app.get("/stats", async () => {
+    const m = db.prepare(`SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS trashed,
+        SUM(CASE WHEN needs_conversion = 1 AND deleted_at IS NULL THEN 1 ELSE 0 END) AS needs_conversion,
+        COALESCE(SUM(file_bytes), 0) AS bytes,
+        COALESCE(SUM(view_count), 0) AS views,
+        COALESCE(SUM(runtime_sec), 0) AS runtime
+      FROM movies`).get() as any;
+
+    const free = await freeBytes();
+    const viewers = snapshot();
+
+    return {
+      total: m.total,
+      trashed: m.trashed ?? 0,
+      needsConversion: m.needs_conversion ?? 0,
+      libraryBytes: m.bytes,
+      views: m.views,
+      runtimeHours: Math.round((m.runtime ?? 0) / 3600),
+      diskFreeBytes: free,
+      diskTotalBytes: free + m.bytes,
+      liveViewers: viewers.count,
+      liveViewerList: viewers.viewers,
+      jobs: db.prepare("SELECT * FROM conversion_jobs ORDER BY created_at DESC LIMIT 10").all(),
+      recent: db.prepare(`SELECT id, title, poster_path, created_at, view_count FROM movies
+                         WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT 8`).all()
+    };
+  });
+
+  /** Live viewer feed for the dashboard widget. */
+  app.get("/activity/stream", async (_req, reply) => {
+    reply.hijack();
+    reply.raw.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no"
+    });
+    reply.raw.write("data: " + JSON.stringify(snapshot()) + "\n\n");
+    subscribe(reply);
+  });
+
+  // ---------------------------------------------------------- TMDB lookup
+  app.get("/tmdb/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.code(400).send({ error: "Enter a numeric TMDB id, for example 27205" });
+    }
+    const meta = await lookupById(id);
+    return {
+      tmdbId: meta.tmdbId,
+      title: meta.title,
+      year: meta.year,
+      runtimeSec: meta.runtimeSec,
+      rating: meta.rating,
+      overview: meta.overview,
+      tagline: meta.tagline,
+      director: meta.director,
+      genres: meta.genres,
+      contentRating: meta.contentRating,
+      posterUrl: meta.posterUrl,
+      backdropUrl: meta.backdropUrl,
+      castCount: meta.credits.length
+    };
+  });
+
+  // -------------------------------------------------------- library (admin)
+  app.get("/movies", async (req) => {
+    const q = req.query as Record<string, string | undefined>;
+    const where: string[] = [];
+    const params: (string | number)[] = [];
+
+    where.push(q.trash === "true" ? "deleted_at IS NOT NULL" : "deleted_at IS NULL");
+    if (q.q) { where.push("(title LIKE ? OR original_title LIKE ?)"); params.push("%" + q.q + "%", "%" + q.q + "%"); }
+    if (q.status) { where.push("status = ?"); params.push(q.status); }
+
+    const rows = db.prepare("SELECT * FROM movies WHERE " + where.join(" AND ") + " ORDER BY created_at DESC LIMIT 500")
+      .all(...params) as MovieRow[];
+    return { movies: hydrate(rows).map((m) => ({ ...m, credits: m.credits.slice(0, 6) })) };
+  });
+
+  app.patch("/movies/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const existing = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+    if (!existing) return reply.code(404).send({ error: "Film not found" });
+
+    const b = req.body as Record<string, any>;
+    const fields: string[] = [];
+    const values: any[] = [];
+    const editable = [
+      "title", "original_title", "year", "release_date", "runtime_sec", "overview",
+      "tagline", "director", "country", "language", "content_rating", "rating",
+      "trailer_url", "poster_path", "backdrop_path", "status", "is_featured", "tmdb_id"
+    ];
+    for (const key of editable) {
+      if (b[key] === undefined) continue;
+      fields.push(key + " = ?");
+      values.push(typeof b[key] === "boolean" ? (b[key] ? 1 : 0) : b[key]);
+    }
+    if (fields.length > 0) {
+      fields.push("updated_at = datetime('now')");
+      db.prepare("UPDATE movies SET " + fields.join(", ") + " WHERE id = ?").run(...values, id);
+    }
+
+    if (Array.isArray(b.genres)) setMovieGenres(id, b.genres.map((g: any) => String(g)));
+    if (Array.isArray(b.credits)) {
+      replaceCredits(id, b.credits.map((c: any, i: number) => ({
+        name: String(c.name ?? ""),
+        character: c.character ? String(c.character) : null,
+        role: ["actor", "actress", "director", "writer"].includes(c.role) ? c.role : "actor",
+        photo_path: c.photo_path ?? null,
+        order: Number(c.order ?? i)
+      })));
+    }
+
+    return hydrate([db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow])[0];
+  });
+
+  /** Soft delete — the file stays on disk until an explicit purge. */
+  app.delete("/movies/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const info = db.prepare("UPDATE movies SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL").run(id);
+    if (info.changes === 0) return reply.code(404).send({ error: "Film not found, or already in the bin" });
+    return { ok: true };
+  });
+
+  app.post("/movies/:id/restore", async (req) => {
+    const id = Number((req.params as { id: string }).id);
+    db.prepare("UPDATE movies SET deleted_at = NULL WHERE id = ?").run(id);
+    return { ok: true };
+  });
+
+  /** Permanent deletion: removes the database row AND the file on disk. */
+  app.delete("/movies/:id/purge", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const movie = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    const root = path.resolve(config.mediaRoot) + path.sep;
+    const absolute = path.resolve(config.mediaRoot, movie.file_path);
+    if (absolute.startsWith(root)) await fsp.rm(absolute, { force: true });
+
+    if (movie.poster_path) await fsp.rm(path.join(config.assetsRoot, movie.poster_path), { force: true });
+    if (movie.backdrop_path) await fsp.rm(path.join(config.assetsRoot, movie.backdrop_path), { force: true });
+
+    db.prepare("DELETE FROM movies WHERE id = ?").run(id);
+    return { ok: true };
+  });
+
+  app.post("/movies/:id/feature", async (req) => {
+    const id = Number((req.params as { id: string }).id);
+    db.prepare("UPDATE movies SET is_featured = 0").run();
+    db.prepare("UPDATE movies SET is_featured = 1 WHERE id = ?").run(id);
+    setSetting("featured_movie_id", String(id));
+    return { ok: true };
+  });
+
+  // ------------------------------------------------------------------ artwork
+  //
+  // Posters and backdrops can be replaced by hand. This matters because TMDB's
+  // image host is not reachable from every network: when it is not, ingest falls
+  // back to a frame from the film, and the admin needs a way to put real cover
+  // art in without re-uploading the film.
+
+  type ArtworkKind = "poster" | "backdrop";
+
+  function artworkKindOf(req: FastifyRequest, reply: FastifyReply): ArtworkKind | null {
+    const raw = String((req.params as { kind?: string }).kind ?? "");
+    if (raw === "poster" || raw === "backdrop") return raw;
+    void reply.code(400).send({ error: "Artwork kind must be 'poster' or 'backdrop'" });
+    return null;
+  }
+
+  /**
+   * Write the column explicitly rather than interpolating a column name into the
+   * SQL. The value is only ever a validated literal, but a query built by string
+   * concatenation is the kind of thing that becomes an injection later.
+   */
+  function setArtworkColumn(id: number, kind: ArtworkKind, value: string | null): void {
+    if (kind === "poster") {
+      db.prepare("UPDATE movies SET poster_path = ?, updated_at = datetime('now') WHERE id = ?").run(value, id);
+    } else {
+      db.prepare("UPDATE movies SET backdrop_path = ?, updated_at = datetime('now') WHERE id = ?").run(value, id);
+    }
+  }
+
+  function artworkTarget(kind: ArtworkKind, slug: string) {
+    const dir = kind === "poster" ? "posters" : "backdrops";
+    return { relative: dir + "/" + slug + ".jpg", absolute: path.join(config.assetsRoot, dir, slug + ".jpg") };
+  }
+
+  async function movieById(id: number) {
+    return db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+  }
+
+  /** Which artworks are missing, so the editor can explain what it is showing. */
+  app.get("/movies/:id/artwork", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const movie = await movieById(id);
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+    return {
+      posterPath: movie.poster_path,
+      backdropPath: movie.backdrop_path,
+      tmdbId: movie.tmdb_id,
+      tmdbEnabled: tmdbEnabled(),
+      imageHostBlocked: artworkHostBlocked()
+    };
+  });
+
+  // Replace artwork with an image the admin supplies. The body is the raw file.
+  app.post("/movies/:id/artwork/:kind", async (req, reply) => {
+    const kind = artworkKindOf(req, reply);
+    if (!kind) return;
+    const id = Number((req.params as { id: string }).id);
+    const movie = await movieById(id);
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    await fsp.mkdir(config.uploadsRoot, { recursive: true });
+    const temp = path.join(config.uploadsRoot, "artwork-" + crypto.randomUUID());
+
+    try {
+      // Fastify hands us the raw request stream via the octet-stream parser.
+      await pipeline(req.body as unknown as Readable, fs.createWriteStream(temp));
+
+      const target = artworkTarget(kind, movie.slug);
+      await fsp.mkdir(path.dirname(target.absolute), { recursive: true });
+
+      // Re-encode to the exact slot size. An image of the wrong ratio is
+      // centre-cropped rather than squashed, so the grid stays aligned.
+      const ok = await normalizeArtwork(temp, target.absolute, kind);
+      if (!ok) {
+        return reply.code(400).send({
+          error: "That file could not be read as an image. Use a JPEG, PNG or WebP."
+        });
+      }
+
+      setArtworkColumn(id, kind, target.relative);
+      return { ok: true, path: target.relative };
+    } finally {
+      await fsp.rm(temp, { force: true });
+    }
+  });
+
+  // Remove artwork, leaving the film with none.
+  app.delete("/movies/:id/artwork/:kind", async (req, reply) => {
+    const kind = artworkKindOf(req, reply);
+    if (!kind) return;
+    const id = Number((req.params as { id: string }).id);
+    const movie = await movieById(id);
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    const current = kind === "poster" ? movie.poster_path : movie.backdrop_path;
+    if (current) await fsp.rm(path.join(config.assetsRoot, current), { force: true });
+    setArtworkColumn(id, kind, null);
+    return { ok: true };
+  });
+
+  // Re-extract artwork from the film itself.
+  app.post("/movies/:id/artwork/:kind/regenerate", async (req, reply) => {
+    const kind = artworkKindOf(req, reply);
+    if (!kind) return;
+    const id = Number((req.params as { id: string }).id);
+    const movie = await movieById(id);
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    const source = path.join(config.mediaRoot, movie.file_path);
+    if (!fs.existsSync(source)) {
+      return reply.code(409).send({ error: "The film file is missing, so no frame can be read" });
+    }
+
+    const target = artworkTarget(kind, movie.slug);
+    await fsp.mkdir(path.dirname(target.absolute), { recursive: true });
+    const made = await extractArtwork(source, {
+      poster: kind === "poster" ? target.absolute : null,
+      backdrop: kind === "backdrop" ? target.absolute : null,
+      durationSec: movie.runtime_sec ?? 0
+    });
+
+    if (!(kind === "poster" ? made.poster : made.backdrop)) {
+      return reply.code(500).send({ error: "Could not read a frame from the film" });
+    }
+    setArtworkColumn(id, kind, target.relative);
+    return { ok: true, path: target.relative };
+  });
+
+  // Re-download artwork from TMDB. Clears the unreachable-host latch first so
+  // this is a genuine retry rather than a guaranteed no-op.
+  app.post("/movies/:id/artwork/:kind/tmdb", async (req, reply) => {
+    const kind = artworkKindOf(req, reply);
+    if (!kind) return;
+    const id = Number((req.params as { id: string }).id);
+    const movie = await movieById(id);
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+    if (!movie.tmdb_id) return reply.code(409).send({ error: "This film has no TMDB id" });
+    if (!tmdbEnabled()) return reply.code(409).send({ error: "TMDB is not configured" });
+
+    resetArtworkHost();
+    const meta = await lookupById(movie.tmdb_id).catch(() => null);
+    if (!meta) return reply.code(502).send({ error: "TMDB lookup failed" });
+
+    const url = kind === "poster" ? meta.posterUrl : meta.backdropUrl;
+    if (!url) return reply.code(404).send({ error: "TMDB has no " + kind + " for this film" });
+
+    const dir = kind === "poster" ? "posters" : "backdrops";
+    const downloaded = await downloadImage(url, dir, movie.slug, (m) => req.log.info(m));
+    if (!downloaded) {
+      return reply.code(502).send({
+        error:
+          "Could not download from image.tmdb.org. That host is unreachable from this network — " +
+          "upload an image instead, or use 'From the film'."
+      });
+    }
+
+    setArtworkColumn(id, kind, downloaded);
+    return { ok: true, path: downloaded };
+  });
+
+  // ----------------------------------------------------- resumable upload
+  // Chunked rather than multipart so a multi-GB file over Wi-Fi survives a
+  // dropped connection: the client asks where it got to and continues.
+  app.post("/uploads", async (req, reply) => {
+    const { filename, size } = req.body as { filename?: string; size?: number };
+    if (!filename) return reply.code(400).send({ error: "filename is required" });
+
+    const total = Number(size ?? 0);
+    if (total > 0) {
+      const free = await freeBytes();
+      if (total > free - config.freeSpaceReserveBytes) {
+        return reply.code(507).send({
+          error: "Not enough space. That file needs " + (total / 1e9).toFixed(1) + " GB and the server keeps a reserve."
+        });
+      }
+    }
+
+    const id = crypto.randomUUID();
+    db.prepare("INSERT INTO upload_sessions (id, filename, total_bytes, received_bytes) VALUES (?, ?, ?, 0)")
+      .run(id, path.basename(filename), total);
+    await fsp.writeFile(path.join(config.uploadsRoot, id + ".part"), Buffer.alloc(0));
+    return { id, received: 0 };
+  });
+
+  app.get("/uploads/:id", async (req, reply) => {
+    const row = db.prepare("SELECT * FROM upload_sessions WHERE id = ?").get((req.params as any).id) as any;
+    if (!row) return reply.code(404).send({ error: "Upload not found" });
+    return { id: row.id, received: row.received_bytes, total: row.total_bytes, status: row.status };
+  });
+
+  app.patch("/uploads/:id", async (req, reply) => {
+    const id = (req.params as { id: string }).id;
+    const row = db.prepare("SELECT * FROM upload_sessions WHERE id = ?").get(id) as any;
+    if (!row) return reply.code(404).send({ error: "Upload not found" });
+    if (row.status !== "in_progress") return reply.code(409).send({ error: "Upload is " + row.status });
+
+    const offset = Number(req.headers["x-upload-offset"] ?? 0);
+    if (!Number.isInteger(offset) || offset < 0) {
+      return reply.code(400).send({ error: "x-upload-offset must be a non-negative integer" });
+    }
+    // A client may re-send a chunk after a network blip; accept the exact case.
+    if (offset !== row.received_bytes) {
+      return reply.code(409).send({ error: "Offset mismatch", expected: row.received_bytes });
+    }
+
+    const partPath = path.join(config.uploadsRoot, id + ".part");
+    // Fastify hands us the raw request stream because of the octet-stream parser.
+    const payload = req.body as unknown as Readable;
+
+    let written = 0;
+    await new Promise<void>((resolve, reject) => {
+      const out = fs.createWriteStream(partPath, { flags: "a" });
+      payload.on("data", (chunk: Buffer) => {
+        written += chunk.length;
+        if (written > MAX_CHUNK_BYTES) {
+          payload.destroy();
+          out.destroy();
+          reject(Object.assign(new Error("Chunk too large"), { statusCode: 413 }));
+        }
+      });
+      payload.on("error", reject);
+      out.on("error", reject);
+      out.on("finish", resolve);
+      payload.pipe(out);
+    });
+
+    const received = row.received_bytes + written;
+    db.prepare("UPDATE upload_sessions SET received_bytes = ?, updated_at = datetime('now') WHERE id = ?")
+      .run(received, id);
+    return { id, received, total: row.total_bytes };
+  });
+
+  app.post("/uploads/:id/cancel", async (req) => {
+    const id = (req.params as { id: string }).id;
+    db.prepare("UPDATE upload_sessions SET status = 'cancelled' WHERE id = ?").run(id);
+    await fsp.rm(path.join(config.uploadsRoot, id + ".part"), { force: true });
+    return { ok: true };
+  });
+
+  /** Finalise: move into the library, probe, enrich from TMDB, publish. */
+  app.post("/uploads/:id/complete", async (req, reply) => {
+    const id = (req.params as { id: string }).id;
+    const session = db.prepare("SELECT * FROM upload_sessions WHERE id = ?").get(id) as any;
+    if (!session) return reply.code(404).send({ error: "Upload not found" });
+
+    const partPath = path.join(config.uploadsRoot, id + ".part");
+    if (!fs.existsSync(partPath)) return reply.code(410).send({ error: "Upload data is gone" });
+
+    const body = (req.body ?? {}) as {
+      tmdbId?: number | string | null; title?: string | null; year?: number | string | null; overview?: string | null;
+    };
+    const rawId = body.tmdbId;
+    const parsedId = rawId !== undefined && rawId !== null && String(rawId).trim() !== "" ? Number(rawId) : null;
+
+    try {
+      const movie = await ingestFile({
+        tempPath: partPath,
+        originalFilename: session.filename,
+        tmdbId: parsedId !== null && Number.isFinite(parsedId) ? parsedId : null,
+        titleOverride: body.title ?? null,
+        yearOverride: body.year !== undefined && body.year !== null && body.year !== "" ? Number(body.year) : null,
+        overviewOverride: body.overview ?? null,
+        log: (m) => app.log.info("[" + id + "] " + m)
+      });
+      db.prepare("UPDATE upload_sessions SET status = 'complete', updated_at = datetime('now') WHERE id = ?").run(id);
+      return hydrate([movie])[0];
+    } catch (err) {
+      const message = (err as Error).message;
+      db.prepare("UPDATE upload_sessions SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?")
+        .run(message, id);
+      req.log.error({ err }, "ingest failed");
+      return reply.code((err as any).statusCode ?? 500).send({ error: message });
+    }
+  });
+
+  // ------------------------------------------------------ conversion queue
+  app.post("/movies/:id/convert", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const movie = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    const active = db.prepare("SELECT 1 FROM conversion_jobs WHERE movie_id = ? AND status IN ('queued','running')").get(id);
+    if (active) return reply.code(409).send({ error: "This film is already queued for conversion" });
+
+    const info = db.prepare("INSERT INTO conversion_jobs (movie_id, status) VALUES (?, 'queued')").run(id);
+    const jobId = Number(info.lastInsertRowid);
+
+    // Fire and forget. Deliberately one job at a time — conversion is CPU-bound
+    // and the box may be shared, so it runs at a low nice level.
+    void (async () => {
+      const sourcePath = path.join(config.mediaRoot, movie.file_path);
+      const targetName = movie.slug + "-web.mp4";
+      const targetPath = path.join(config.mediaRoot, targetName);
+      db.prepare("UPDATE conversion_jobs SET status = 'running', updated_at = datetime('now') WHERE id = ?").run(jobId);
+      try {
+        let probed = null;
+        try { probed = await probe(sourcePath); } catch { probed = null; }
+        await convertToWebMp4(sourcePath, targetPath, (percent) => {
+          db.prepare("UPDATE conversion_jobs SET progress = ?, updated_at = datetime('now') WHERE id = ?").run(percent, jobId);
+        });
+        const newStat = await fsp.stat(targetPath);
+        db.prepare(`UPDATE movies SET file_path = ?, file_bytes = ?, browser_safe = 1,
+                    needs_conversion = 0, video_codec = 'h264', audio_codec = 'aac',
+                    runtime_sec = COALESCE(NULLIF(runtime_sec,0), ?), updated_at = datetime('now')
+                    WHERE id = ?`)
+          .run(targetName, newStat.size, Math.round(probed?.durationSec ?? 0), id);
+        db.prepare("UPDATE conversion_jobs SET status = 'done', progress = 100, updated_at = datetime('now') WHERE id = ?").run(jobId);
+        await fsp.rm(sourcePath, { force: true });
+      } catch (err) {
+        db.prepare("UPDATE conversion_jobs SET status = 'failed', message = ?, updated_at = datetime('now') WHERE id = ?")
+          .run((err as Error).message, jobId);
+        await fsp.rm(targetPath, { force: true });
+      }
+    })();
+
+    return { jobId };
+  });
+
+  app.get("/jobs", async () => db.prepare(`
+    SELECT j.*, m.title, m.poster_path FROM conversion_jobs j
+    JOIN movies m ON m.id = j.movie_id ORDER BY j.created_at DESC LIMIT 50
+  `).all());
+
+  // ------------------------------------------------------------- carousel
+  //
+  // The home page hero is a slideshow of images uploaded here, not a featured
+  // film. Slides are wide banners: whatever the admin supplies is centre-cropped
+  // to CAROUSEL_SIZE, so a phone photo, a screenshot and a still all work.
+
+  /** A generous ceiling: a modern camera photo is several megabytes. */
+  const MAX_IMAGE_BYTES = 32 * 1024 * 1024;
+
+  const carouselSlide = (id: number) =>
+    db.prepare("SELECT * FROM carousel_slides WHERE id = ?").get(id) as CarouselSlideRow | undefined;
+
+  /** Append to the end of the running order. */
+  function nextSlideOrder(): number {
+    const row = db.prepare("SELECT COALESCE(MAX(sort_order), -1) AS n FROM carousel_slides").get() as { n: number };
+    return row.n + 1;
+  }
+
+  app.get("/carousel", async () => ({
+    slides: db.prepare("SELECT * FROM carousel_slides ORDER BY sort_order, id").all()
+  }));
+
+  // Add a slide. The body is the raw image file, matching the artwork route.
+  app.post("/carousel", { bodyLimit: MAX_IMAGE_BYTES }, async (req, reply) => {
+    await fsp.mkdir(config.uploadsRoot, { recursive: true });
+    const temp = path.join(config.uploadsRoot, "carousel-" + crypto.randomUUID());
+
+    try {
+      await pipeline(req.body as unknown as Readable, fs.createWriteStream(temp));
+
+      // Random filename rather than a slug: slides have no stable identity, and
+      // a unique name is what makes the long /media cache safe to leave alone.
+      const name = crypto.randomUUID() + ".jpg";
+      const absolute = path.join(config.assetsRoot, "carousel", name);
+      await fsp.mkdir(path.dirname(absolute), { recursive: true });
+
+      const ok = await normalizeImage(temp, absolute, CAROUSEL_SIZE);
+      if (!ok) {
+        await fsp.rm(absolute, { force: true });
+        return reply.code(400).send({
+          error: "That file could not be read as an image. Use a JPEG, PNG or WebP."
+        });
+      }
+
+      const caption = String((req.query as { caption?: string }).caption ?? "").slice(0, 200);
+      const info = db.prepare("INSERT INTO carousel_slides (path, caption, sort_order) VALUES (?, ?, ?)")
+        .run("carousel/" + name, caption, nextSlideOrder());
+      return reply.code(201).send(carouselSlide(Number(info.lastInsertRowid)));
+    } finally {
+      await fsp.rm(temp, { force: true });
+    }
+  });
+
+  // Caption and running order. Reordering is driven by the list UI.
+  app.patch("/carousel/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    if (!carouselSlide(id)) return reply.code(404).send({ error: "Slide not found" });
+
+    const body = req.body as { caption?: unknown; sort_order?: unknown };
+    if (body.caption !== undefined) {
+      db.prepare("UPDATE carousel_slides SET caption = ? WHERE id = ?").run(String(body.caption).slice(0, 200), id);
+    }
+    if (body.sort_order !== undefined) {
+      const order = Number(body.sort_order);
+      if (!Number.isInteger(order)) return reply.code(400).send({ error: "sort_order must be an integer" });
+      db.prepare("UPDATE carousel_slides SET sort_order = ? WHERE id = ?").run(order, id);
+    }
+    return carouselSlide(id);
+  });
+
+  /** Apply a whole running order at once, so a reorder cannot half-fail. */
+  app.post("/carousel/reorder", async (req, reply) => {
+    const { ids } = req.body as { ids?: unknown };
+    if (!Array.isArray(ids)) return reply.code(400).send({ error: "ids must be an array" });
+
+    const clean = ids.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    const update = db.prepare("UPDATE carousel_slides SET sort_order = ? WHERE id = ?");
+    db.transaction((list: number[]) => {
+      list.forEach((id, index) => update.run(index, id));
+    })(clean);
+
+    return { ok: true };
+  });
+
+  app.delete("/carousel/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const slide = carouselSlide(id);
+    if (!slide) return reply.code(404).send({ error: "Slide not found" });
+
+    // The path came out of our own database, but it is still a stored string —
+    // keep the delete inside the asset root rather than trusting the column.
+    const absolute = path.resolve(config.assetsRoot, slide.path);
+    const root = path.resolve(config.assetsRoot) + path.sep;
+    if (absolute.startsWith(root)) await fsp.rm(absolute, { force: true });
+
+    db.prepare("DELETE FROM carousel_slides WHERE id = ?").run(id);
+    return { ok: true };
+  });
+
+  // ------------------------------------------------------------- settings
+  app.get("/settings", async () => ({
+    site_name: getSetting("site_name"),
+    accent: getSetting("accent"),
+    featured_movie_id: getSetting("featured_movie_id"),
+    allow_downloads: getSetting("allow_downloads"),
+    tmdbEnabled: tmdbEnabled()
+  }));
+
+  app.put("/settings", async (req) => {
+    const body = req.body as Record<string, unknown>;
+    for (const key of ["site_name", "accent", "featured_movie_id", "allow_downloads"]) {
+      if (body[key] !== undefined) setSetting(key, String(body[key]));
+    }
+    broadcast();
+    return { ok: true };
+  });
+
+  /** Files dropped into the inbox folder outside the browser. */
+  app.get("/inbox", async () => {
+    try {
+      const entries = await fsp.readdir(config.inboxRoot, { withFileTypes: true });
+      const files = [];
+      for (const entry of entries) {
+        if (!entry.isFile() || entry.name.startsWith(".")) continue;
+        const stat = await fsp.stat(path.join(config.inboxRoot, entry.name));
+        files.push({ name: entry.name, bytes: stat.size, suggestedTitle: titleFromFilename(entry.name) });
+      }
+      return { path: config.inboxRoot, files };
+    } catch {
+      return { path: config.inboxRoot, files: [] };
+    }
+  });
+
+  /** Import a file that was copied into the inbox rather than uploaded. */
+  app.post("/inbox/import", async (req, reply) => {
+    const { name, tmdbId, title } = req.body as { name?: string; tmdbId?: number | string; title?: string };
+    if (!name) return reply.code(400).send({ error: "name is required" });
+
+    const safeName = path.basename(name);
+    const source = path.join(config.inboxRoot, safeName);
+    if (!fs.existsSync(source)) return reply.code(404).send({ error: "File is not in the inbox" });
+
+    const temp = path.join(config.uploadsRoot, "inbox-" + crypto.randomUUID() + path.extname(safeName));
+    await fsp.copyFile(source, temp);
+
+    const parsed = tmdbId !== undefined && String(tmdbId).trim() !== "" ? Number(tmdbId) : null;
+    try {
+      const movie = await ingestFile({
+        tempPath: temp,
+        originalFilename: safeName,
+        tmdbId: parsed !== null && Number.isFinite(parsed) ? parsed : null,
+        titleOverride: title ?? null,
+        log: (m) => app.log.info("[inbox] " + m)
+      });
+      await fsp.rm(source, { force: true });
+      return hydrate([movie])[0];
+    } catch (err) {
+      await fsp.rm(temp, { force: true });
+      return reply.code((err as any).statusCode ?? 500).send({ error: (err as Error).message });
+    }
+  });
+
+  app.post("/movies/:id/genres", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const { genres } = req.body as { genres?: string[] };
+    if (!Array.isArray(genres)) return reply.code(400).send({ error: "genres must be an array" });
+    setMovieGenres(id, genres.map(String));
+    return { ok: true };
+  });
+
+  app.post("/movies/:id/credits", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const { credits } = req.body as { credits?: CreditRow[] };
+    if (!Array.isArray(credits)) return reply.code(400).send({ error: "credits must be an array" });
+    replaceCredits(id, credits.map((c, i) => ({
+      name: String(c.name ?? ""),
+      character: c.character ?? null,
+      role: c.role ?? "actor",
+      photo_path: c.photo_path ?? null,
+      order: Number(c.billing_order ?? i)
+    })));
+    return { ok: true };
+  });
+
+  app.post("/movies", async (req, reply) => {
+    const b = req.body as Record<string, any>;
+    if (!b?.title) return reply.code(400).send({ error: "title is required" });
+    const slug = slugify(String(b.title) + " " + (b.year ?? ""));
+    if (db.prepare("SELECT 1 FROM movies WHERE slug = ?").get(slug)) {
+      return reply.code(409).send({ error: "A film with that title and year already exists" });
+    }
+    const info = db.prepare("INSERT INTO movies (slug, title, year, overview, file_path, status) VALUES (?, ?, ?, ?, '', 'draft')")
+      .run(slug, String(b.title), b.year ?? null, b.overview ?? "");
+    return reply.code(201).send({ id: Number(info.lastInsertRowid), slug });
+  });
+}

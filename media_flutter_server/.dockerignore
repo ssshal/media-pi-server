@@ -1,0 +1,53 @@
+# Build context exclusions.
+#
+# The single most important entry here is the Flutter/Dart build output. The
+# context is sent to the daemon on every `docker compose build`, and
+# `frontend/build/web` plus `backend/build` are tens of megabytes of artifacts
+# that the image rebuilds from source anyway. Without these lines every rebuild
+# copies them across and, worse, a stale checked-in artifact can shadow the fresh
+# build because the COPY sees both.
+
+# --- Dart / Flutter tooling ----------------------------------------------
+.dart_tool
+.packages
+.pub-cache
+.pub
+**/build/
+frontend/.dart_tool
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/build
+
+# --- media and runtime state (never bake data into an image) --------------
+data
+media
+inbox
+cache
+backend/web
+backend/data
+backend/media
+backend/cache
+backend/uploads
+*.db
+*.db-wal
+*.db-shm
+
+# --- secrets --------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- vcs and editor -------------------------------------------------------
+.git
+.gitignore
+.github
+.idea
+.vscode
+*.swp
+.DS_Store
+
+# --- docs and logs --------------------------------------------------------
+docs
+*.log
+*.md
+!README.md

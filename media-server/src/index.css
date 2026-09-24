@@ -1,0 +1,383 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Amber Cinema — design tokens
+   Warm projector light on near-black. One accent hue doing all the shouting.
+   ========================================================================== */
+
+@theme {
+  --color-void:      #0a0705;
+  --color-void-2:    #120c07;
+  --color-void-3:    #1a1209;
+
+  --color-ink:       #f7f1e6;
+  --color-ink-dim:   #b3a493;
+  --color-ink-faint: #7a6b5c;
+
+  --color-accent:    #f5a524;
+  --color-accent-2:  #ff7a45;
+  --color-accent-3:  #e8c35a;
+
+  --color-success:   #4ade80;
+  --color-danger:    #f87171;
+  --color-warn:      #fbbf24;
+
+  --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-card: 20px;
+  --radius-panel: 28px;
+}
+
+/* Alternate accent presets, selectable in admin settings. */
+[data-accent="cyan"]   { --color-accent: #22d3ee; --color-accent-2: #6366f1; --color-accent-3: #67e8f9; }
+[data-accent="violet"] { --color-accent: #8b5cf6; --color-accent-2: #d946ef; --color-accent-3: #a78bfa; }
+[data-accent="crimson"]{ --color-accent: #f43f5e; --color-accent-2: #fb923c; --color-accent-3: #fda4af; }
+
+:root {
+  --glass:      rgba(255, 246, 232, 0.055);
+  --glass-hi:   rgba(255, 246, 232, 0.10);
+  --stroke:     rgba(255, 233, 200, 0.13);
+  --stroke-hi:  rgba(255, 233, 200, 0.30);
+  --blur: 22px;
+  color-scheme: dark;
+}
+
+/* Lite mode: for low-powered devices, drop the expensive effects. */
+[data-lite="true"] { --blur: 0px; }
+[data-lite="true"] .aurora-orb { animation: none !important; opacity: 0.35; }
+[data-lite="true"] .glass-sheen { display: none; }
+
+* { border-color: var(--stroke); }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background-color: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: color-mix(in srgb, var(--color-accent) 40%, transparent); }
+
+/* --- scrollbars ---------------------------------------------------------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-accent), var(--color-accent-2));
+  border-radius: 99px; border: 3px solid var(--color-void); opacity: .6;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* ==========================================================================
+   Glass — the core surface primitive
+   ========================================================================== */
+
+.glass {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,246,232,0.09), rgba(255,246,232,0.028));
+  /* Declared unprefixed only: the build pipeline (Lightning CSS) adds the
+     -webkit- prefix itself. Writing both by hand made it treat them as
+     duplicates and emit only the prefixed form, which silently disabled the
+     blur in Chromium. */
+  backdrop-filter: blur(var(--blur)) saturate(180%);
+  border: 1px solid var(--stroke);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,246,232,0.14),
+    inset 0 -1px 0 rgba(0,0,0,0.20);
+}
+
+/* Gradient hairline: light catches the top-left edge and fades away. */
+.glass::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg,
+              rgba(255,214,150,0.55), rgba(255,255,255,0.05) 40%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Specular sheen that follows the pointer (set --mx/--my in JS). */
+.glass-sheen {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+              rgba(255,214,150,0.13), transparent 62%);
+  opacity: 0; transition: opacity .35s ease;
+}
+.glass:hover .glass-sheen { opacity: 1; }
+
+.glass-strong { background: linear-gradient(135deg, rgba(255,246,232,0.14), rgba(255,246,232,0.05)); }
+
+/* Amber glow used on primary actions and active states. */
+.accent-glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent),
+                           0 8px 32px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+.text-glow { text-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 55%, transparent); }
+
+/* ==========================================================================
+   Player shell — mobile-safe full height
+   ========================================================================== */
+
+/*
+ * 100vh is the wrong unit on phones: it is the height with the browser's
+ * address bar HIDDEN, so a full-bleed element is taller than the visible
+ * viewport and its bottom edge (the player's control bar) sits off-screen.
+ * dvh tracks the real visible height. The vh line stays first as the fallback
+ * for browsers without dvh support — the later declaration simply wins where
+ * it is understood.
+ */
+.player-shell {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 320px;
+  background: #000;
+}
+
+/* ==========================================================================
+   Vidstack player — re-themed onto the amber tokens
+   ========================================================================== */
+
+/*
+ * Vidstack drives its appearance through custom properties, so the player is
+ * re-skinned from here rather than by out-specifying its rules. They are set on
+ * the shell so they reach the player inside it, and they read the same
+ * `--color-accent` as every other surface — including the cyan, violet and
+ * crimson presets selectable in the admin settings.
+ */
+.player-shell {
+  --media-brand: var(--color-accent);
+
+  --media-controls-color: var(--color-ink);
+  --media-button-color: var(--color-ink);
+  --media-button-hover-bg: var(--color-accent);
+  --media-button-hover-color: var(--color-void);
+  --media-button-border-radius: 999px;
+  /* The library's default touch target is already generous; this keeps it that
+     way on the phones this player is mostly used from. */
+  --media-button-touch-hover-bg: color-mix(in srgb, var(--color-accent) 30%, transparent);
+
+  --media-slider-track-bg: rgb(255 255 255 / 0.24);
+  --media-slider-track-fill-bg: var(--color-accent);
+  --media-slider-thumb-bg: var(--color-accent);
+  --media-slider-focused-thumb-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --media-slider-preview-bg: rgb(18 12 7 / 0.95);
+
+  /* The settings menu and the tooltips are glass in this app, not white paper. */
+  --media-menu-bg: rgb(18 12 7 / 0.94);
+  --media-menu-text-color: var(--color-ink-dim);
+  --media-menu-text-secondary-color: var(--color-ink-faint);
+  --media-menu-item-hover-bg: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --media-menu-top-bar-bg: rgb(18 12 7 / 0.94);
+  --media-menu-hint-color: var(--color-ink-faint);
+  --media-tooltip-bg-color: rgb(18 12 7 / 0.95);
+  --media-tooltip-color: var(--color-ink);
+  --media-tooltip-border-radius: 6px;
+
+  --media-focus-ring-color: var(--color-accent);
+  --media-focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+/*
+ * The library exposes a hover *background* but no hover *foreground*, so an
+ * accent-coloured pill would otherwise keep the near-white icon on top of it —
+ * amber and cream, which is close to unreadable.
+ *
+ * Scoped to fine pointers on purpose: a touch device gets the translucent
+ * accent wash below instead, where the background stays dark and a dark icon
+ * would vanish.
+ */
+@media (pointer: fine) {
+  .player-shell .vds-button:hover {
+    color: var(--color-void);
+  }
+}
+
+/*
+ * Fill the shell, rather than the library's default 16:9 letterbox.
+ *
+ * A player left at 16:9 inside a full-viewport shell would sit as a band across
+ * the middle with dead black above and below. Handing the player the whole
+ * viewport and letting `object-fit` do the letterboxing is what makes a 2.39:1
+ * film and a 4:3 one both fit without distortion — the job the hand-written
+ * player's `object-contain` did.
+ */
+.player-shell .player-media {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* Only the dedicated watch page needs full-viewport native-video sizing. */
+.player-shell [data-media-provider] > video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/*
+ * Vidstack's poster intentionally sits at z-index 1 while it is visible. On a
+ * tall phone viewport that can cover the media provider's letterboxed frame,
+ * even after metadata has arrived. Keep the provider above it once the player
+ * has a source; the poster still owns the frame before the video is ready.
+ */
+.player-shell [data-media-provider] {
+  z-index: 2;
+}
+
+.player-shell video {
+  position: relative;
+  z-index: 2;
+  object-fit: contain;
+}
+
+/* The clock reads as instrumentation in this design, so it stays monospaced. */
+.player-shell .vds-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/*
+ * The title slot carries the app's own bar: a back button, the film's name and
+ * its technical line, on a gradient. The layout wraps slots in a control group
+ * with its own padding and background, so that wrapper is flattened here and
+ * the slot fills the width itself.
+ */
+.player-shell .vds-controls-group:has(> .player-title-bar) {
+  position: static;
+  padding: 0;
+  background: none;
+}
+
+.player-title-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.5) 55%, transparent);
+}
+
+@media (min-width: 640px) {
+  .player-title-bar {
+    padding-inline: 2rem;
+  }
+}
+
+/* ==========================================================================
+   Aurora — the living background
+   ========================================================================== */
+
+.aurora-orb {
+  position: fixed; border-radius: 50%; filter: blur(90px);
+  pointer-events: none; z-index: 0; will-change: transform;
+  animation: drift 26s ease-in-out infinite;
+}
+@keyframes drift {
+  0%, 100% { transform: translate3d(0,0,0) scale(1); }
+  33%      { transform: translate3d(6vw, -4vh, 0) scale(1.14); }
+  66%      { transform: translate3d(-5vw, 5vh, 0) scale(0.92); }
+}
+
+.grain::after {
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   3D — CSS perspective card tilt
+   ========================================================================== */
+
+.tilt-scene { perspective: 1100px; }
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s ease;
+  will-change: transform;
+}
+.tilt-layer { transform: translateZ(38px); }
+.tilt-gloss {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  transition: opacity .35s ease;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%),
+              rgba(255,235,200,0.28), transparent 55%);
+  mix-blend-mode: soft-light;
+}
+.tilt-scene:hover .tilt-gloss { opacity: 1; }
+
+/* ==========================================================================
+   Motion primitives
+   ========================================================================== */
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton {
+  position: relative; overflow: hidden; background: rgba(255,246,232,0.055);
+  border-radius: 12px;
+}
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,235,200,0.13), transparent);
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 12px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.live-dot { animation: pulse-ring 2s infinite; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .6s cubic-bezier(.22,1,.36,1) both; }
+
+/* Hide the scrollbar on horizontal rows while keeping momentum scrolling. */
+.row-scroll { scroll-snap-type: x proximity; }
+.row-scroll > * { scroll-snap-align: start; }
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .aurora-orb { animation: none !important; }
+}
+
+/* The player replaces the native controls, but the element stays block-level. */
+video { display: block; }
+
+/* Time-until-next-slide bar under the home carousel. JS pauses it by switching
+   animation-play-state, so this has to be a real animation rather than a
+   transition: a paused transition would resume where it stopped, not hold. */
+@keyframes carousel-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.carousel-progress {
+  animation-name: carousel-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

@@ -1,0 +1,47 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/web/flutter_service_worker.js
+frontend/web/version.json
+
+# The Flutter Web build is copied here for the server to serve locally. It is a
+# build artifact, not source: `flutter build web` regenerates it, and committing
+# thirty megabytes of canvaskit would make every diff unreadable.
+backend/web/
+
+# Runtime state. None of this belongs in the repository: it is either the
+# household's actual media, or a cache derived from it.
+backend/data/
+backend/media/
+backend/inbox/
+backend/cache/
+backend/uploads/
+data/
+media/
+inbox/
+cache/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets. `.env.example` is committed; `.env` is not.
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+# Analysis configuration for the Amber Cinema Flutter Web client.
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # The port intentionally keeps the original's explanatory comments and
+    # occasionally long single-expression widget trees; these are noise here.
+    avoid_print: ignore
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - require_trailing_commas
+    - unnecessary_lambdas
+    - sort_child_properties_last

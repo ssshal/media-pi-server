@@ -1,0 +1,12 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  language:
+    strict-casts: false
+    strict-raw-types: false
+
+linter:
+  rules:
+    # The codebase deliberately uses leading-underscore privates and explicit
+    # types in the hot streaming path; keep the recommended set without noise.
+    avoid_print: false

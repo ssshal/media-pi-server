@@ -1,0 +1,46 @@
+name: amber_cinema
+description: >-
+  Amber Cinema — the Flutter Web client for the media server. Replaces the
+  original React + Vite single-page app with a Flutter Web application, keeping
+  the same HTTP API, the same design language (amber glassmorphism) and the same
+  feature set: public site, custom player, watchlist and admin panel.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0-25.0.dev
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Routing. Replaces react-router-dom.
+  go_router: ^17.5.0
+
+  # State management. Replaces React context plus hooks.
+  provider: ^6.1.5
+
+  # HTTP. Replaces the fetch wrappers in the original src/lib/api.ts.
+  http: ^1.6.0
+
+  # Video playback. On Flutter Web this wraps a real HTML <video> element, so it
+  # issues HTTP Range requests against the streaming route exactly as the browser
+  # did in the React version — which is what lets several people watch at once on
+  # a Pi with no hardware video encoder.
+  video_player: ^2.10.0
+
+  # localStorage / sessionStorage, for the device key and resume positions.
+  web: ^1.1.1
+
+  # Detects tab visibility so a backgrounded viewer stops counting as present.
+  visibility_detector: ^0.4.0+2
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

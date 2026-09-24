@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="A private cinema — stream the collection.">
+
+  <!-- Matches the app's warm near-black ground, so the browser chrome and the
+       first paint before Flutter boots are the same colour. The original set the
+       same value from index.html. -->
+  <meta name="theme-color" content="#0a0705">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Amber Cinema">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Amber Cinema</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Painted before Flutter's first frame. Without it the page flashes white on
+       a dark-themed app, which reads as a bug on every single load. */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0a0705;
+      color-scheme: dark;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    The Flutter service worker is deliberately switched off.
+
+    It caches `main.dart.js` aggressively and, because this app is deployed to a
+    Raspberry Pi and its address never changes, a cached build is served
+    indefinitely: `flutter build web` produces new content at the same URL, the
+    service worker keeps serving the old copy, and an update appears not to have
+    happened. That cost real debugging time here — the app rendered an empty
+    glass pane with no error at all.
+
+    A LAN app gains almost nothing from an offline cache, so cache-busting beats
+    stale correctness. With the service worker off, a normal reload always picks
+    up the current build.
+  -->
+  <script>
+    window.addEventListener('load', function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.unregister(); });
+        });
+      }
+    });
+  </script>
+
+  <script>
+    // `serviceWorkerVersion` is intentionally omitted, which is what disables
+    // service-worker registration in the Flutter loader.
+    window.flutterConfiguration = {};
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

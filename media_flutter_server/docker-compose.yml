@@ -1,0 +1,118 @@
+# Amber Cinema (Dart + Flutter) — docker compose
+#
+#   cp .env.example .env          # then edit the password and the secret
+#   docker compose up --build     # ->  http://localhost:8080
+#
+# The defaults below work on Docker Desktop (macOS/Windows) as-is. For the
+# Raspberry Pi, see the commented block at the bottom of this file.
+
+services:
+  amber-cinema:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Only used if the default Debian mirror is unreachable from inside the
+        # build container. See docker/apt-install.sh.
+        APT_MIRROR: ${APT_MIRROR:-http://mirror.leaseweb.com}
+    image: amber-cinema:latest
+    container_name: amber-cinema
+    restart: unless-stopped
+
+    ports:
+      # Left side is the host port. 8080 by default; change HOST_PORT in .env if
+      # something else on your machine already uses it.
+      - "${HOST_PORT:-8080}:8080"
+
+    environment:
+      PORT: 8080
+      HOST: 0.0.0.0
+      MEDIA_ROOT: /data/media
+      INBOX_ROOT: /data/inbox
+      CACHE_ROOT: /data/cache
+      DB_PATH: /data/db/media.db
+      # The built Flutter Web app. Baked into the image, not a volume.
+      WEB_ROOT: /app/web
+      SITE_NAME: ${SITE_NAME:-Amber Cinema}
+
+      # CHANGE THESE before exposing the server to anyone else. The server prints
+      # a warning at startup while they are still the defaults.
+      #
+      #   openssl rand -hex 32     # for SESSION_SECRET
+      #
+      # SESSION_SECRET signs the admin session cookie. Rotating it signs everyone
+      # out, which is the intended way to invalidate a session you no longer
+      # trust — there is no session table to clear.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-secret-change-me}
+
+      # Optional. Without it, uploads and editing work fine — you just type the
+      # details by hand instead of auto-filling them from a TMDB id.
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+
+      # Keeps background ffmpeg jobs from starving playback on a Pi. ffmpeg is
+      # renice'd to this level; the original chose 10 deliberately, because an
+      # unreniced conversion competes with the very stream it is meant to support.
+      NICE_LEVEL: ${NICE_LEVEL:-10}
+
+      TZ: ${TZ:-UTC}
+
+    volumes:
+      # Named volumes by default: they work identically on macOS and Linux and
+      # avoid permission surprises. Swap to bind mounts (see below) on the Pi.
+      - media:/data/media
+      - inbox:/data/inbox
+      - cache:/data/cache
+      - db:/data/db
+
+    # The server writes posters and cache files continuously; a hard kill mid-write
+    # is what leaves a corrupt cache entry. Give it time to close the WAL.
+    stop_grace_period: 20s
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+    # ffmpeg is CPU-hungry during a conversion. On a 4-core Pi, leaving the
+    # container unconstrained means a conversion can make playback stutter, so
+    # this is a deliberate ceiling rather than a default. Raise it if you convert
+    # a large backlog and nobody is watching.
+    # cpus: "3.0"
+    # mem_limit: 2g
+
+volumes:
+  media:
+  inbox:
+  cache:
+  db:
+
+# ---------------------------------------------------------------------------
+# Raspberry Pi deployment
+# ---------------------------------------------------------------------------
+# Replace the whole `volumes:` block above with the bind mounts below, so films
+# land on an externally-mounted SSD instead of the SD card. Writing a 6 GB film
+# to an SD card is slow and wears it out; the database in particular must not live
+# on the card, because SQLite's WAL does a great deal of small writing.
+#
+# Create the directories first, then hand them to the container's UID (1000 by
+# default, which matches the first user on Raspberry Pi OS):
+#
+#   sudo mkdir -p /mnt/media/{library,inbox,cache,db}
+#   sudo chown -R 1000:1000 /mnt/media
+#
+#   volumes:
+#     - /mnt/media/library:/data/media
+#     - /mnt/media/inbox:/data/inbox
+#     - /mnt/media/cache:/data/cache
+#     - /mnt/media/db:/data/db
+#
+# A note on a Pi-specific limit that shapes the whole design: the Pi 5 has no
+# hardware H.264 *encoder* (`vcgencmd codec_enabled H264` reports `disabled`).
+# Live transcoding is therefore not an option — ffmpeg could only do it in
+# software, which is far too slow to keep up with a film. So this server never
+# transcodes on demand: it streams the original bytes and lets the browser do the
+# decoding. The only ffmpeg work is offline — probing, poster extraction, and an
+# explicit admin-triggered conversion of a file the browser cannot play.

@@ -1,0 +1,16 @@
+'Log files:
+/Users/htunaunglinn/Development/sss/projects/media-pi-server/media-server/.npm-cache/_logs/2026-09-24T04_54_18_426Z-debug-0.log
+
+# npm resolution error report
+
+While resolving: media-server@0.1.0
+Found: @types/react@19.3.0
+node_modules/@types/react
+  dev @types/react@"^19.1.0" from the root project
+
+Could not resolve dependency:
+peer @types/react@"^18.0.0" from @vidstack/react@0.6.15
+node_modules/@vidstack/react
+  @vidstack/react@"*" from the root project
+
+Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.

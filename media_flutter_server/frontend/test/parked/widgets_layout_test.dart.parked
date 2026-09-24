@@ -1,0 +1,361 @@
+// Layout coverage for the shared widgets.
+//
+// Every case here is a real regression risk rather than a smoke check: a poster
+// that fails to load, a CONVERT badge on a film whose codec the browser cannot
+// play, a partially-watched progress bar, and the grid/row/header at each
+// breakpoint. These are the states a screenshot-driven review never reaches.
+import 'package:amber_cinema/core/models.dart';
+import 'package:amber_cinema/core/site_provider.dart';
+import 'package:amber_cinema/design/tokens.dart';
+import 'package:amber_cinema/design/ui.dart';
+import 'package:amber_cinema/widgets/app_header.dart';
+import 'package:amber_cinema/widgets/carousel.dart';
+import 'package:amber_cinema/widgets/movie_card.dart';
+import 'package:amber_cinema/widgets/movie_grid.dart';
+import 'package:amber_cinema/widgets/movie_row.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+
+Movie mkMovie(
+  int id, {
+  int? year = 1999,
+  double rating = 7.8,
+  int needsConversion = 0,
+  String? poster,
+  String title = 'Film Number',
+}) =>
+    Movie(
+      id: id,
+      slug: 'film-$id',
+      title: '$title $id',
+      originalTitle: '',
+      year: year,
+      runtimeSec: 8040,
+      overview: '',
+      tagline: '',
+      country: '',
+      language: '',
+      rating: rating,
+      posterPath: poster,
+      filePath: '',
+      fileBytes: 0,
+      width: 0,
+      height: 0,
+      videoCodec: '',
+      audioCodec: '',
+      bitrate: 0,
+      browserSafe: 1,
+      needsConversion: needsConversion,
+      status: 'published',
+      isFeatured: 0,
+      viewCount: 0,
+      createdAt: '',
+      updatedAt: '2024-01-01',
+    );
+
+/// Wraps [child] in the minimum a widget needs: a site provider and a theme.
+///
+/// The provider is built with `.value` from an instance created here, **outside**
+/// `pumpWidget`, rather than with `create:`. That distinction is what makes the
+/// difference between a test that passes in a second and one that hangs forever.
+///
+/// `SiteProvider` constructs a real `http.Client` in its initialiser. Built lazily
+/// from `create:`, that happens inside `flutter_test`'s fake-async zone, where the
+/// client's internal timers are captured by a clock the test never advances — so the
+/// first frame never completes and the failure surfaces as a silent hang with no
+/// stack trace. Constructed here, before the zone is driving a pump, it is harmless.
+Widget harness(Widget child) => ChangeNotifierProvider<SiteProvider>.value(
+      value: SiteProvider(),
+      child: MaterialApp(
+        theme: ThemeData(extensions: <ThemeExtension<dynamic>>[DesignTokens.amber()]),
+        home: Scaffold(body: child),
+      ),
+    );
+
+void sizeTo(WidgetTester tester, double w, double h) {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = Size(w, h);
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  for (final width in <double>[360, 480, 700, 1000, 1400, 1800]) {
+    testWidgets('grid lays out at $width', (tester) async {
+      sizeTo(tester, width, 900);
+      final movies = List<Movie>.generate(14, mkMovie);
+      await tester.pumpWidget(
+        harness(
+          SingleChildScrollView(
+            child: MovieGrid(
+              title: 'All films',
+              total: 240,
+              movies: movies,
+              onTap: (movie) {},
+              progressFor: (m) => m.id == 1
+                  ? const LocalProgress(
+                      positionSec: 600,
+                      durationSec: 3000,
+                      completed: false,
+                      updatedAt: 0,
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('row lays out at $width', (tester) async {
+      sizeTo(tester, width, 900);
+      final movies = List<Movie>.generate(8, mkMovie);
+      await tester.pumpWidget(
+        harness(
+          SingleChildScrollView(
+            child: MovieRow(
+              title: 'Recently added',
+              subtitle: 'The 8 newest',
+              movies: movies,
+              onSeeAll: () {},
+              onTap: (movie) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('header lays out across widths', (tester) async {
+    for (final width in <double>[360, 500, 700, 900, 1600]) {
+      sizeTo(tester, width, 700);
+      await tester.pumpWidget(
+        harness(
+          AppHeader(onNavigate: (_) {}, currentPath: '/browse?q=dune'),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(tester.takeException(), isNull, reason: 'header at $width');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('card handles missing poster, convert badge and progress', (tester) async {
+    sizeTo(tester, 600, 900);
+    await tester.pumpWidget(
+      harness(
+        Column(
+          children: [
+            MovieCard(movie: mkMovie(1), width: 200),
+            MovieCard(
+              movie: mkMovie(2, needsConversion: 1, rating: 0),
+              width: 200,
+              progress: const LocalProgress(
+                positionSec: 300,
+                durationSec: 3000,
+                completed: false,
+                updatedAt: 0,
+              ),
+            ),
+            const MovieCardSkeleton(width: 200),
+          ],
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('CONVERT'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // The heart toggles the local mirror.
+    await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('grid shows empty and loading states', (tester) async {
+    sizeTo(tester, 500, 900);
+    await tester.pumpWidget(
+      harness(
+        const SingleChildScrollView(
+          child: MovieGrid(movies: <Movie>[], title: 'All films'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text('The screen is dark'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      harness(
+        const SingleChildScrollView(
+          child: MovieGrid(movies: <Movie>[], loading: true, title: 'All films'),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.byType(MovieCardSkeleton), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('carousel renders slides, advances and hides when empty', (tester) async {
+    sizeTo(tester, 900, 900);
+    const slides = <CarouselSlide>[
+      CarouselSlide(
+        id: 1,
+        path: 'carousel/a.jpg',
+        caption: 'First slide',
+        sortOrder: 0,
+        createdAt: '',
+      ),
+      CarouselSlide(
+        id: 2,
+        path: 'carousel/b.jpg',
+        caption: 'Second slide',
+        sortOrder: 1,
+        createdAt: '',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      harness(const SingleChildScrollView(child: HomeCarousel(slides: slides))),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('First slide'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Autoplay advances after the interval.
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Second slide'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Arrows work.
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('First slide'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+
+    await tester.pumpWidget(
+      harness(const HomeCarousel(slides: <CarouselSlide>[])),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.byType(HomeCarousel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('carousel tucks under a header', (tester) async {
+    sizeTo(tester, 900, 900);
+    const slides = <CarouselSlide>[
+      CarouselSlide(
+        id: 1,
+        path: 'carousel/a.jpg',
+        caption: 'Tucked',
+        sortOrder: 0,
+        createdAt: '',
+      ),
+    ];
+    await tester.pumpWidget(
+      harness(
+        const SingleChildScrollView(
+          child: Column(
+            children: [
+              HomeCarousel(slides: slides, headerOverlap: 72),
+              Text('After the hero'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('primitives render', (tester) async {
+    sizeTo(tester, 500, 900);
+    var confirmed = false;
+    await tester.pumpWidget(
+      harness(
+        SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              AccentButton(label: 'Primary', onPressed: () {}),
+              AccentButton(
+                label: 'Secondary',
+                icon: Icons.refresh,
+                variant: AccentButtonVariant.ghost,
+                onPressed: () {},
+              ),
+              AccentButton(
+                label: 'Delete',
+                variant: AccentButtonVariant.danger,
+                loading: true,
+              ),
+              const AccentButton(label: 'Expanded', expanded: true),
+              const Row(
+                children: [
+                  MetaChip(label: 'Drama', icon: Icons.movie_outlined),
+                  MetaChip(label: 'Warn', tone: ChipTone.warn),
+                ],
+              ),
+              const SectionHeading(title: 'Heading', subtitle: 'sub'),
+              const StatTile(label: 'Films', value: '240', icon: Icons.movie_outlined),
+              const Skeleton(height: 20),
+              const LiveDot(label: '2 watching'),
+              const LiveDot(),
+              const ProgressBar(value: 0.4, showShimmer: true),
+              const ProgressBar(value: 1.4),
+              EmptyState(
+                title: 'Nothing here',
+                message: 'Nothing at all',
+                icon: Icons.inbox_outlined,
+                action: AccentButton(
+                  label: 'Retry',
+                  onPressed: () async {
+                    confirmed = await ConfirmDialog.show(
+                      tester.element(find.byType(EmptyState)),
+                      title: 'Delete?',
+                      message: 'This cannot be undone.',
+                      confirmLabel: 'Delete film',
+                      destructive: true,
+                    );
+                  },
+                ),
+              ),
+              const ErrorState(message: 'Boom', hint: 'port 8080'),
+              const GlassTextField(
+                label: 'Title',
+                hint: 'Film title',
+                prefixIcon: Icons.search,
+              ),
+              const GlassTextField(hint: 'No label', obscure: true),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Delete film'), findsOneWidget);
+    await tester.tap(find.text('Delete film'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(confirmed, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

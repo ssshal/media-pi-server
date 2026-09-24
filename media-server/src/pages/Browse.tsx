@@ -1,0 +1,147 @@
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { SlidersHorizontal, Search as SearchIcon } from "lucide-react";
+import MovieCard from "../components/MovieCard";
+import { PosterSkeleton } from "../components/Skeletons";
+import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
+import { api } from "../lib/api";
+import type { Genre, Movie } from "../lib/types";
+
+const SORTS = [
+  { key: "recent", label: "Recently added" },
+  { key: "title", label: "A–Z" },
+  { key: "year", label: "Newest" },
+  { key: "rating", label: "Top rated" },
+  { key: "popular", label: "Most watched" }
+];
+
+export default function Browse() {
+  const [params, setParams] = useSearchParams();
+  const [movies, setMovies] = useState<Movie[] | null>(null);
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [total, setTotal] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const q = params.get("q") ?? "";
+  const genre = params.get("genre") ?? "";
+  const sort = params.get("sort") ?? "recent";
+
+  useEffect(() => { api.genres().then(setGenres).catch(() => {}); }, []);
+
+  useEffect(() => {
+    let alive = true;
+    setMovies(null);
+    api.movies({ q, genre, sort, limit: 100 })
+      .then((data) => {
+        if (!alive) return;
+        setMovies(data.movies);
+        setTotal(data.total);
+      })
+      .catch((err) => alive && setError(err.message));
+    return () => { alive = false; };
+  }, [q, genre, sort]);
+
+  const update = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    setParams(next, { replace: true });
+  };
+
+  const heading = useMemo(() => {
+    if (q) return `Results for “${q}”`;
+    if (genre) return genres.find((g) => g.slug === genre)?.name ?? "Browse";
+    return "The collection";
+  }, [q, genre, genres]);
+
+  if (error) return <ErrorState message={error} />;
+
+  return (
+    <div className="px-4 pt-10 sm:px-6 lg:px-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl">{heading}</h1>
+          <p className="mt-1 font-mono text-[11px] text-ink-faint">
+            {movies === null ? "Loading…" : `${total} ${total === 1 ? "film" : "films"}`}
+          </p>
+        </div>
+
+        <button
+          onClick={() => setShowFilters((v) => !v)}
+          className="glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] text-ink-dim transition hover:text-accent"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Filters
+        </button>
+      </div>
+
+      {showFilters && (
+        <div className="glass mt-5 rounded-[20px] p-4">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => update({ genre: "" })}
+              className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
+                !genre ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+              }`}
+            >
+              All genres
+            </button>
+            {genres.map((g) => (
+              <button
+                key={g.slug}
+                onClick={() => update({ genre: g.slug })}
+                className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
+                  genre === g.slug ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+                }`}
+              >
+                {g.name} <span className="font-mono text-[10px] opacity-60">{g.count}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-stroke pt-4">
+            {SORTS.map((s) => (
+              <button
+                key={s.key}
+                onClick={() => update({ sort: s.key })}
+                className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
+                  sort === s.key ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {movies === null ? (
+        <div className="mt-8 flex flex-wrap gap-4">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <PosterSkeleton key={i} width="w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] xl:w-[calc(16.666%-14px)]" />
+          ))}
+        </div>
+      ) : movies.length === 0 ? (
+        <EmptyState
+          icon={<SearchIcon className="h-6 w-6" />}
+          title="Nothing matched"
+          body={q ? `No films found for “${q}”. Try a different title or clear the filters.` : "No films match these filters yet."}
+        />
+      ) : (
+        <div className="mt-8 flex flex-wrap gap-4">
+          {movies.map((m) => (
+            <MovieCard
+              key={m.id}
+              movie={m}
+              width="w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] xl:w-[calc(16.666%-14px)]"
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

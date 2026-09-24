@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-server
+!docker
+data
+media
+.git
+.env
+*.log
+docs

@@ -1,0 +1,63 @@
+# Amber Cinema — docker compose
+#
+#   docker compose up --build     ->  http://localhost:8080
+#
+# The defaults below work on Docker Desktop (Mac/Windows) as-is. For the
+# Raspberry Pi, see the commented block at the bottom of this file.
+
+services:
+  amber-cinema:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: amber-cinema:latest
+    container_name: amber-cinema
+    restart: unless-stopped
+    ports:
+      # Left side is the host port. 8080 by default; change HOST_PORT in .env if
+      # something else on your machine already uses it.
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      MEDIA_ROOT: /data/media
+      INBOX_ROOT: /data/inbox
+      CACHE_ROOT: /data/cache
+      DB_PATH: /data/db/media.db
+      SITE_NAME: ${SITE_NAME:-Amber Cinema}
+      # CHANGE THESE before exposing the server to anyone else.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-secret-change-me}
+      # Optional. Without it, uploads work fine — you just type the details by
+      # hand instead of auto-filling them from a TMDB id.
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      # Keeps background ffmpeg jobs from starving anything else on the box.
+      NICE_LEVEL: ${NICE_LEVEL:-10}
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Named volumes by default: they work identically on macOS and Linux and
+      # avoid permission surprises. Swap to bind mounts (see below) on the Pi.
+      - media:/data/media
+      - inbox:/data/inbox
+      - cache:/data/cache
+      - db:/data/db
+
+volumes:
+  media:
+  inbox:
+  cache:
+  db:
+
+# ---------------------------------------------------------------------------
+# Raspberry Pi deployment: replace the whole `volumes:` block above with the
+# bind mounts below so films land on an externally-mounted disk instead of the
+# SD card. Create the directories first, e.g.:
+#
+#   sudo mkdir -p /mnt/media/{library,inbox,cache,db}
+#   sudo chown -R 1000:1000 /mnt/media
+#
+#   volumes:
+#     - /mnt/media/library:/data/media
+#     - /mnt/media/inbox:/data/inbox
+#     - /mnt/media/cache:/data/cache
+#     - /mnt/media/db:/data/db
+# ---------------------------------------------------------------------------

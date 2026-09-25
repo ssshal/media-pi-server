@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import {
@@ -100,7 +100,7 @@ const KEY_SHORTCUTS: MediaKeyShortcuts = {
  * and no clone-left-behind hazard to work around.
  */
 export default function Watch() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams({ from: "/watch/$slug" });
   const navigate = useNavigate();
 
   /**
@@ -354,7 +354,7 @@ export default function Watch() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || document.fullscreenElement) return;
       if (document.querySelector('[data-media-player] [role="menu"][data-open], [data-media-player] [role="menu"][data-state="open"]')) return;
-      navigate(`/movie/${movie.slug}`);
+      navigate({ to: "/movie/$slug", params: { slug: movie.slug } });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -411,10 +411,13 @@ export default function Watch() {
         // provider on screen. When that callback never arrives the source is
         // never attached at all: the shell paints, the poster stays up, and the
         // screen stays black with no error and no /stream request in the
-        // network tab. That was reproducible on desktop simply by hiding the
-        // tab, and it is the mechanism behind the Android black screen.
-        // "eager" attaches the source on mount and removes the observer from
-        // the critical path entirely.
+        // network tab. "eager" attaches the source on mount and removes the
+        // observer from the critical path entirely.
+        //
+        // Note: this was NOT the cause of the Android black screen. That turned
+        // out to be crypto.randomUUID() being undefined on a non-secure origin
+        // (see lib/device.ts). This change stands on its own as hardening —
+        // it makes the player do what the comment above claims it does.
         load="eager"
         preload="metadata"
         streamType="on-demand"
@@ -459,7 +462,7 @@ export default function Watch() {
             topControlsGroupStart: (
               <div className="player-title-bar">
                 <button
-                  onClick={() => navigate(`/movie/${movie.slug}`)}
+                  onClick={() => navigate({ to: "/movie/$slug", params: { slug: movie.slug } })}
                   className="glass pointer-events-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-dim transition hover:text-accent"
                   aria-label="Back to details"
                 >
@@ -532,7 +535,7 @@ export default function Watch() {
                   Try again
                 </button>
                 <button
-                  onClick={() => navigate(`/movie/${movie.slug}`)}
+                  onClick={() => navigate({ to: "/movie/$slug", params: { slug: movie.slug } })}
                   className="rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2 text-[13px] font-semibold text-void"
                 >
                   Back to details

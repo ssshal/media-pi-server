@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, Save, Plus, Trash2, UserPlus, Check } from "lucide-react";
 import Glass from "../../components/Glass";
@@ -29,7 +29,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function EditMovie() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams({ from: "/site/admin/movie/$id" });
   const navigate = useNavigate();
   const [movie, setMovie] = useState<Movie | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -144,7 +144,7 @@ export default function EditMovie() {
       {/* header */}
       <Glass className="flex flex-wrap items-center gap-4 p-4">
         <button
-          onClick={() => navigate("/admin/library")}
+          onClick={() => navigate({ to: "/admin/library" })}
           className="glass grid h-9 w-9 place-items-center rounded-full text-ink-dim hover:text-accent"
           aria-label="Back"
         >
@@ -164,7 +164,8 @@ export default function EditMovie() {
         </div>
 
         <Link
-          to={`/movie/${movie.slug}`}
+          to="/movie/$slug"
+          params={{ slug: movie.slug }}
           className="glass rounded-full px-4 py-2 text-[12px] text-ink-dim hover:text-accent"
         >
           View public page

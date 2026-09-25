@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { FilmIcon } from "lucide-react";
 import EmptyState from "../components/EmptyState";
 

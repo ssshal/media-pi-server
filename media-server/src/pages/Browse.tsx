@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { SlidersHorizontal, Search as SearchIcon } from "lucide-react";
 import MovieCard from "../components/MovieCard";
 import { PosterSkeleton } from "../components/Skeletons";
@@ -17,16 +17,17 @@ const SORTS = [
 ];
 
 export default function Browse() {
-  const [params, setParams] = useSearchParams();
+  const search = useSearch({ from: "/site/browse" });
+  const navigate = useNavigate();
   const [movies, setMovies] = useState<Movie[] | null>(null);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
-  const q = params.get("q") ?? "";
-  const genre = params.get("genre") ?? "";
-  const sort = params.get("sort") ?? "recent";
+  const q = search.q ?? "";
+  const genre = search.genre ?? "";
+  const sort = search.sort ?? "recent";
 
   useEffect(() => { api.genres().then(setGenres).catch(() => {}); }, []);
 
@@ -44,12 +45,20 @@ export default function Browse() {
   }, [q, genre, sort]);
 
   const update = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) {
-      if (v) next.set(k, v);
-      else next.delete(k);
-    }
-    setParams(next, { replace: true });
+    navigate({
+      to: "/browse",
+      // Functional update, so a patch merges over whatever is already in the URL
+      // — the same behaviour `new URLSearchParams(params)` gave before.
+      search: (prev) => {
+        const next: Record<string, string | undefined> = { ...prev };
+        for (const [k, v] of Object.entries(patch)) {
+          if (v) next[k] = v;
+          else delete next[k];
+        }
+        return next as { q?: string; genre?: string; sort?: string };
+      },
+      replace: true
+    });
   };
 
   const heading = useMemo(() => {

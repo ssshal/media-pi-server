@@ -1,13 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { RouterProvider } from "@tanstack/react-router";
 // The player's stylesheets have to land before the app's own: index.css
 // re-themes the player by overriding its custom properties, and those overrides
-// only win if they arrive later in the bundle. Ordering them here, ahead of App,
-// keeps that true whatever the app's own import graph grows into.
+// only win if they arrive later in the bundle. Ordering them here, ahead of the
+// router, keeps that true whatever the app's own import graph grows into.
 import "@vidstack/react/player/styles/default/theme.css";
 import "@vidstack/react/player/styles/default/layouts/video.css";
-import App from "./App";
+import { router } from "./router";
 import "./index.css";
 
 // Restore the saved accent and Lite-mode preference before first paint so the
@@ -18,8 +18,6 @@ if (localStorage.getItem("ac_lite") === "true") document.documentElement.dataset
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </React.StrictMode>
 );

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import TiltCard from "./TiltCard";
 import { artworkUrl } from "../lib/api";
@@ -27,7 +27,7 @@ export default function MovieCard({
 
   return (
     <TiltCard className={`${width} shrink-0`}>
-      <Link to={`/movie/${movie.slug}`} className="group block">
+      <Link to="/movie/$slug" params={{ slug: movie.slug }} className="group block">
         <div className="relative overflow-hidden rounded-[18px] border border-stroke/70 shadow-[0_10px_40px_rgba(0,0,0,0.55)]">
           {poster ? (
             <img

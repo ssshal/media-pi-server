@@ -1,14 +1,9 @@
-import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "@tanstack/react-router";
+import NavLink from "../../components/NavLink";
 import {
   LayoutDashboard, Film, UploadCloud, Settings as SettingsIcon, LogOut, Inbox, Clapperboard, Images
 } from "lucide-react";
 import { api } from "../../lib/api";
-import Dashboard from "./Dashboard";
-import Library from "./Library";
-import Upload from "./Upload";
-import EditMovie from "./EditMovie";
-import Settings from "./Settings";
-import CarouselPanel from "./CarouselPanel";
 import { useSite } from "../../lib/site";
 
 const NAV = [
@@ -27,7 +22,7 @@ export default function AdminLayout({ onSignOut }: { onSignOut: () => void }) {
   const signOut = async () => {
     await api.admin.logout().catch(() => {});
     onSignOut();
-    navigate("/admin");
+    navigate({ to: "/admin" });
   };
 
   return (
@@ -68,23 +63,10 @@ export default function AdminLayout({ onSignOut }: { onSignOut: () => void }) {
         </button>
       </aside>
 
-      {/* content */}
+      {/* content — the admin child routes are matched by the parent /admin route */}
       <div className="min-w-0 flex-1">
-        <Routes>
-          <Route index element={<Dashboard />} />
-          <Route path="library" element={<Library />} />
-          <Route path="upload" element={<Upload />} />
-          <Route path="carousel" element={<CarouselPanel />} />
-          <Route path="inbox" element={<Inbox2 />} />
-          <Route path="movie/:id" element={<EditMovie />} />
-          <Route path="settings" element={<Settings />} />
-        </Routes>
+        <Outlet />
       </div>
     </div>
   );
-}
-
-/** Small wrapper so the inbox route can live in the same file as the layout. */
-function Inbox2() {
-  return <Upload defaultTab="inbox" />;
 }

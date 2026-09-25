@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { Search, Pencil, Trash2, Star, Wand2, RotateCcw, Loader2, XCircle, Film } from "lucide-react";
 import Glass from "../../components/Glass";
 import { api, artworkUrl } from "../../lib/api";
@@ -111,7 +111,7 @@ export default function Library() {
                           {m.poster_path && <img src={artworkUrl(m, "poster")!} alt="" className="h-full w-full object-cover" />}
                         </div>
                         <div className="min-w-0">
-                          <Link to={`/admin/movie/${m.id}`} className="block truncate text-[13px] text-ink hover:text-accent">
+                          <Link to="/admin/movie/$id" params={{ id: String(m.id) }} className="block truncate text-[13px] text-ink hover:text-accent">
                             {m.title}
                           </Link>
                           <p className="truncate font-mono text-[10px] text-ink-faint">
@@ -171,7 +171,7 @@ export default function Library() {
                                 <Wand2 className="h-3.5 w-3.5" />
                               </button>
                             )}
-                            <Link to={`/admin/movie/${m.id}`} title="Edit" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-accent">
+                            <Link to="/admin/movie/$id" params={{ id: String(m.id) }} title="Edit" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-accent">
                               <Pencil className="h-3.5 w-3.5" />
                             </Link>
                             <button

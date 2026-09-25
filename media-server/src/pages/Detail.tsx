@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Play, Plus, Check, Clock, Star, Calendar, Globe, User } from "lucide-react";
 import MovieRow from "../components/MovieRow";
@@ -33,7 +33,7 @@ function Credit({ person }: { person: Movie["credits"][number] }) {
 }
 
 export default function Detail() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams({ from: "/site/movie/$slug" });
   const { config } = useSite();
   const [movie, setMovie] = useState<Movie | null>(null);
   const [similar, setSimilar] = useState<Movie[]>([]);
@@ -129,7 +129,8 @@ export default function Detail() {
               {movie.genres.map((g) => (
                 <Link
                   key={g}
-                  to={`/browse?genre=${g.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  to="/browse"
+                  search={{ genre: g.toLowerCase().replace(/[^a-z0-9]+/g, "-") }}
                   className="glass rounded-full px-3.5 py-1.5 text-[12px] text-ink-dim transition hover:text-accent"
                 >
                   {g}
@@ -150,7 +151,8 @@ export default function Detail() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                to={`/watch/${movie.slug}`}
+                to="/watch/$slug"
+                params={{ slug: movie.slug }}
                 className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-6 py-3 text-sm font-semibold text-void transition hover:scale-[1.03]"
               >
                 <Play className="h-4 w-4" fill="currentColor" />

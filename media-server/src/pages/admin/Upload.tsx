@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   UploadCloud, FileVideo, Loader2, CheckCircle2, XCircle, Sparkles, RefreshCw
@@ -360,7 +360,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
                 <p className="mt-1 text-[13px] text-ink-dim">“{done.title}” is now live on the public site.</p>
                 <div className="mt-3 flex gap-2">
                   <button
-                    onClick={() => navigate(`/admin/movie/${done.id}`)}
+                    onClick={() => navigate({ to: "/admin/movie/$id", params: { id: String(done.id) } })}
                     className="rounded-full bg-white/10 px-4 py-2 text-[12px] text-ink hover:bg-white/15"
                   >
                     Edit details

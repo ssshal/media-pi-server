@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Film, HardDrive, Eye, Clock, Radio, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import Glass from "../../components/Glass";
@@ -205,7 +205,7 @@ export default function Dashboard() {
           <h2 className="font-display text-lg">Recently added</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
             {stats.recent.map((m) => (
-              <Link key={m.id} to={`/admin/movie/${m.id}`} className="group">
+              <Link key={m.id} to="/admin/movie/$id" params={{ id: String(m.id) }} className="group">
                 <div className="overflow-hidden rounded-[12px] border border-stroke">
                   {m.poster_path
                     ? <img src={artworkUrl(m, "poster")!} alt={m.title} className="aspect-[2/3] w-full object-cover transition group-hover:scale-105" />

@@ -10,11 +10,56 @@ const KEY = "ac_device";
 const PROGRESS_KEY = "ac_progress";
 const WATCHLIST_KEY = "ac_watchlist";
 
+/**
+ * A 128-bit random id, as 32 lowercase hex characters.
+ *
+ * `crypto.randomUUID()` is only defined in a **secure context**. The Pi is
+ * reached over plain HTTP on a LAN IP — http://10.0.80.125:9099 — which is not
+ * one, so `crypto.randomUUID` is `undefined` there and calling it threw
+ * "crypto.randomUUID is not a function" while the watch page was rendering.
+ * That took the whole tree down with it, which is what read as a black screen.
+ *
+ * It never reproduced on the dev machine or in mobile emulation because
+ * `localhost` and `127.0.0.1` ARE secure contexts, so the API exists there.
+ *
+ * `crypto.getRandomValues` carries no such restriction and is present on plain
+ * HTTP, so it is the fallback. The final branch exists only so that an exotic
+ * browser without `crypto` degrades to a working device id instead of taking
+ * the page down; this value is an opaque local identifier for resume progress
+ * and the watchlist, never a secret or an auth token.
+ */
+function randomDeviceKey(): string {
+  const c = globalThis.crypto;
+
+  if (typeof c?.randomUUID === "function") {
+    return c.randomUUID().replace(/-/g, "");
+  }
+
+  if (typeof c?.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    c.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  let out = "";
+  while (out.length < 32) out += Math.floor(Math.random() * 16).toString(16);
+  return out;
+}
+
 export function getDeviceKey(): string {
-  let key = localStorage.getItem(KEY);
+  let key: string | null = null;
+  try {
+    key = localStorage.getItem(KEY);
+  } catch {
+    // Private mode / blocked storage: fall through to a fresh id.
+  }
   if (!key || !/^[A-Za-z0-9_-]{8,64}$/.test(key)) {
-    key = crypto.randomUUID().replace(/-/g, "");
-    localStorage.setItem(KEY, key);
+    key = randomDeviceKey();
+    try {
+      localStorage.setItem(KEY, key);
+    } catch {
+      // Not fatal — the id simply will not persist between visits.
+    }
   }
   return key;
 }

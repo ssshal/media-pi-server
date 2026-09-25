@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, Save, Plus, Trash2, UserPlus, Check } from "lucide-react";
 import Glass from "../../components/Glass";
 import ArtworkPanel from "./ArtworkPanel";
@@ -227,22 +226,17 @@ export default function EditMovie() {
 
           <Section title={`Genres (${draft.genres.length})`}>
             <div className="flex flex-wrap gap-1.5">
-              <AnimatePresence>
-                {draft.genres.map((g) => (
-                  <motion.span
-                    key={g}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1.5 text-[12px] text-accent"
-                  >
-                    {g}
-                    <button onClick={() => set({ genres: draft.genres.filter((x) => x !== g) })} className="hover:text-danger">
-                      <Trash2 className="h-3 w-3" />
-                    </button>
-                  </motion.span>
-                ))}
-              </AnimatePresence>
+              {draft.genres.map((g) => (
+                <span
+                  key={g}
+                  className="chip-in inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1.5 text-[12px] text-accent"
+                >
+                  {g}
+                  <button onClick={() => set({ genres: draft.genres.filter((x) => x !== g) })} className="hover:text-danger">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
             </div>
             <form
               onSubmit={(e) => {

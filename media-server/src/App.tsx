@@ -1,6 +1,4 @@
 import { Route, Routes, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import Aurora from "./components/Aurora";
 import Header from "./components/Header";
 import { SiteProvider } from "./lib/site";
 import Home from "./pages/Home";
@@ -19,17 +17,13 @@ import AdminGate from "./pages/admin/AdminGate";
  * `exit` variant driven by AnimatePresence around the route tree, and that
  * combination is what caused the "black screen" bug — see the note on the
  * <Routes> block below.
+ *
+ * Being enter-only, it needs nothing from an animation library: the wrapper
+ * animates itself in on mount through the `enter-page` CSS class, and leaving
+ * the route is simply the unmount.
  */
 function Page({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 260, damping: 26 }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="enter-page">{children}</div>;
 }
 
 export default function App() {
@@ -37,7 +31,7 @@ export default function App() {
   const isPlayerRoute = location.pathname.startsWith("/watch/");
 
   /*
-   * The player gets the whole window — no header, no aurora, no scroll — so it
+   * The player gets the whole window — no header, no grain, no scroll — so it
    * is cut out here rather than nested inside the site chrome.
    *
    * It still has to be rendered *through* <Routes>, though. `useParams()` reads
@@ -58,11 +52,10 @@ export default function App() {
   return (
     <SiteProvider>
       <div className="grain relative min-h-full">
-        <Aurora />
         <Header />
         <main className="relative z-10 pb-24">
           {/*
-            The route tree is rendered WITHOUT AnimatePresence on purpose, and
+            The route tree is rendered WITHOUT a presence wrapper on purpose, and
             that is the fix for the "black screen" bug.
 
             The previous version was:
@@ -73,8 +66,8 @@ export default function App() {
             With `mode="wait"` the incoming route is not mounted until the
             outgoing one has finished its exit animation. That exit never
             completed: the old page stayed parked in the DOM carrying its
-            `initial` style (`opacity: 0; transform: translateY(12px)`) and the
-            new route was never mounted at all.
+            entrance start state (`opacity: 0; transform: translateY(12px)`) and
+            the new route was never mounted at all.
 
             That produced the exact half-state that was reported: the URL and
             the history DID change — pushState/popstate fire, so the Back button

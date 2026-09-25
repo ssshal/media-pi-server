@@ -46,7 +46,6 @@
 
 /* Lite mode: for low-powered devices, drop the expensive effects. */
 [data-lite="true"] { --blur: 0px; }
-[data-lite="true"] .aurora-orb { animation: none !important; opacity: 0.35; }
 [data-lite="true"] .glass-sheen { display: none; }
 
 * { border-color: var(--stroke); }
@@ -279,19 +278,12 @@ body {
 }
 
 /* ==========================================================================
-   Aurora — the living background
-   ========================================================================== */
+   Film grain — a barely-there noise layer over the whole page.
 
-.aurora-orb {
-  position: fixed; border-radius: 50%; filter: blur(90px);
-  pointer-events: none; z-index: 0; will-change: transform;
-  animation: drift 26s ease-in-out infinite;
-}
-@keyframes drift {
-  0%, 100% { transform: translate3d(0,0,0) scale(1); }
-  33%      { transform: translate3d(6vw, -4vh, 0) scale(1.14); }
-  66%      { transform: translate3d(-5vw, 5vh, 0) scale(0.92); }
-}
+   The page background itself is just the flat `--color-void` from `body`, kept
+   deliberately plain: the posters and backdrops are the only things on screen
+   that should carry colour.
+   ========================================================================== */
 
 .grain::after {
   content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .035;
@@ -343,6 +335,77 @@ body {
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .rise { animation: rise .6s cubic-bezier(.22,1,.36,1) both; }
 
+/* ==========================================================================
+   Entrances — the app animates with CSS, not an animation library
+   --------------------------------------------------------------------------
+   Every entrance is ENTER-ONLY: an element animates itself in when it mounts,
+   and "exit" is simply the unmount. That is deliberate, and it is the same
+   reasoning as the note on <Routes> in App.tsx — an exit animation that never
+   finishes is what parked a route in the DOM and produced the black screen.
+
+   `both` fill-mode matters: the final frame sticks whether or not the
+   animation actually ran, so a skipped animation can never strand an element
+   at opacity 0. `prefers-reduced-motion` is handled globally further down.
+
+   The spring-ish curves are cubic-bezier approximations of the springs these
+   used to be, overshoot included.
+   ========================================================================== */
+
+/* Route and page entrances: a 12px lift that settles. */
+@keyframes enter-page { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.enter-page { animation: enter-page .5s cubic-bezier(.34,1.3,.64,1) both; }
+
+/* Cards and panels that scale up into place (login card, posters). */
+@keyframes enter-pop {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.enter-pop { animation: enter-pop .55s cubic-bezier(.34,1.3,.64,1) both; }
+
+/* Small lifts for things appearing inside a panel. */
+@keyframes enter-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.enter-up { animation: enter-up .35s cubic-bezier(.22,1,.36,1) both; }
+
+/* Chips pop in at full size — the genre editor. */
+@keyframes chip-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+.chip-in { animation: chip-in .22s cubic-bezier(.22,1,.36,1) both; }
+
+/* The "resumed from" notice drops in over the player. */
+@keyframes toast-in { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .4s cubic-bezier(.34,1.3,.64,1) both; }
+
+/* Reveal a block whose height is not known up front: a grid row animating
+   0fr -> 1fr. The upload page's "override title and year" panel. */
+@keyframes expand-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to   { grid-template-rows: 1fr; opacity: 1; }
+}
+.expand-in { display: grid; animation: expand-in .3s cubic-bezier(.22,1,.36,1) both; }
+.expand-in > * { overflow: hidden; min-height: 0; }
+
+/* Tab underline on the movie detail page. It grows in under the active tab
+   rather than gliding between tabs: a shared-layout glide would mean measuring
+   every tab and animating the underline by hand. */
+@keyframes underline-in { from { opacity: 0; transform: scaleX(.2); } to { opacity: 1; transform: none; } }
+.tab-underline { animation: underline-in .25s cubic-bezier(.22,1,.36,1) both; }
+
+/* Carousel cross-fade. The incoming slide fades in while zooming out of a 6%
+   overscan; the outgoing slide is held underneath it and fades out. The
+   duration is passed in as --slide-ms so the JS timer and the CSS stay in step,
+   and `data-plain` drops the zoom for Lite mode and reduced motion. */
+@keyframes slide-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes slide-in-plain { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-out { from { opacity: 1; } to { opacity: 0; } }
+.carousel-slide { position: absolute; inset: 0; }
+.carousel-slide[data-state="in"] {
+  animation: slide-in var(--slide-ms, 1100ms) cubic-bezier(.22,1,.36,1) both;
+}
+.carousel-slide[data-state="in"][data-plain="true"] { animation-name: slide-in-plain; }
+.carousel-slide[data-state="out"] { animation: slide-out var(--slide-ms, 1100ms) ease both; }
+
 /* Hide the scrollbar on horizontal rows while keeping momentum scrolling. */
 .row-scroll { scroll-snap-type: x proximity; }
 .row-scroll > * { scroll-snap-align: start; }
@@ -363,7 +426,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  .aurora-orb { animation: none !important; }
 }
 
 /* The player replaces the native controls, but the element stays block-level. */

@@ -53,7 +53,7 @@ and near-zero CPU per viewer. It is the difference between "works" and "melts".
 |---|---|---|
 | Frontend | **React 19 + Vite + TypeScript** | The richest ecosystem for exactly what you asked for: 3D, glassmorphism, animation (see [03](03-design-system.md)). |
 | Styling | **Tailwind CSS v4** + custom design tokens | Fast to build a bespoke design system; v4 is a single-pass compiler. |
-| Animation | **Framer Motion (motion)** | Declarative, spring physics, layout/shared-element transitions. |
+| Animation | **CSS keyframes + transitions** (no library) | Every entrance is enter-only, so a keyframe on mount does the whole job. This keeps the bundle small (the Pi serves it over LAN) and removes the exit-animation class of bug that previously parked a route in the DOM — see the note in `src/App.tsx`. |
 | 3D | **React Three Fiber + drei** | Real WebGL 3D in the hero, plus cheap CSS-3D card tilt elsewhere. |
 | Backend | **Fastify (Node 24)** | Very low memory (~80–120 MB), fast, excellent for byte-range streaming. |
 | Database | **SQLite** (better-sqlite3) + **Drizzle ORM** | One file, zero admin, typed queries. Perfect for this scale. |

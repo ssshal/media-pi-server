@@ -111,7 +111,7 @@ whole file in memory.
 | Layer | Choice |
 |---|---|
 | Frontend | React 19 + TypeScript + Vite + Tailwind v4 |
-| Animation / 3D | Framer Motion, CSS-3D card tilt |
+| Animation / 3D | CSS keyframes + transitions, CSS-3D card tilt — no animation library |
 | Backend | Fastify (Node 24) |
 | Database | SQLite (better-sqlite3) |
 | Media | ffmpeg / ffprobe |
@@ -184,7 +184,7 @@ real artwork.
       lib/             ffprobe, tmdb, ingest, auth, paths, activity
       db.ts            schema + query helpers
     src/               React frontend
-      components/      Glass, TiltCard, MovieCard, MovieRow, Aurora
+      components/      Glass, TiltCard, MovieCard, MovieRow, Carousel
       pages/           Home, Browse, Detail, Watch, Watchlist, admin/*
       lib/             api client, device identity, resumable uploader
     docs/              design and planning documents
@@ -230,7 +230,7 @@ uploads that would leave less than 5 GB free.
 Built and verified end-to-end **both** natively and inside the Docker image:
 chunked upload, ingest, ffprobe, poster generation, Range streaming (206/416),
 resume positions, watchlist, admin CRUD, soft delete and restore, SPA routing, and
-the rendered UI (glass blur, amber accent, aurora, 3D tilt).
+the rendered UI (glass blur, amber accent, film grain, 3D tilt).
 
 Two bugs were found and fixed by testing in Docker rather than on the host, since
 neither reproduces locally:

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Play, Plus, Check, Clock, Star, Calendar, Globe, User } from "lucide-react";
 import MovieRow from "../components/MovieRow";
 import MovieCard from "../components/MovieCard";
@@ -90,19 +89,14 @@ export default function Detail() {
 
       <div className="relative z-10 -mt-52 px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-8 md:flex-row">
-          {/* poster */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 26 }}
-            className="w-[190px] shrink-0 sm:w-[230px]"
-          >
+          {/* poster — lifts into place on mount (`rise`, index.css) */}
+          <div className="rise w-[190px] shrink-0 sm:w-[230px]">
             <div className="overflow-hidden rounded-[20px] border border-stroke shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
               {poster
                 ? <img src={poster} alt={movie.title} width={460} height={690} className="aspect-[2/3] w-full object-cover" />
                 : <div className="grid aspect-[2/3] w-full place-items-center bg-void-3 font-display text-5xl text-ink-faint">{movie.title[0]}</div>}
             </div>
-          </motion.div>
+          </div>
 
           {/* meta */}
           <div className="flex-1 pb-2">
@@ -179,10 +173,7 @@ export default function Detail() {
             >
               {t === "cast" ? `Cast (${actors.length})` : t}
               {tab === t && (
-                <motion.span
-                  layoutId="tab-underline"
-                  className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-accent to-accent-2"
-                />
+                <span className="tab-underline absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-accent to-accent-2" />
               )}
             </button>
           ))}

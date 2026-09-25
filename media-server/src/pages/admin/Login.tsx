@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Lock, Loader2, ShieldCheck } from "lucide-react";
 import Glass from "../../components/Glass";
 import { api } from "../../lib/api";
@@ -25,12 +24,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <div className="grid min-h-[80vh] place-items-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: "spring", stiffness: 240, damping: 26 }}
-        className="w-full max-w-sm"
-      >
+      <div className="enter-pop w-full max-w-sm">
         <Glass className="p-8" rounded="rounded-[28px]">
           <div className="mb-6 text-center">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-2 shadow-[0_0_28px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]">
@@ -65,7 +59,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
             Set ADMIN_PASSWORD in .env<br />then restart the container
           </p>
         </Glass>
-      </motion.div>
+      </div>
     </div>
   );
 }

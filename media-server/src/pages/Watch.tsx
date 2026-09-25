@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import {
   MediaPlayer,
@@ -463,42 +462,37 @@ export default function Watch() {
           }}
         />
 
-        {/* resumed-from notice — the film has ALREADY resumed, this is a notice */}
-        <AnimatePresence>
-          {resumedFrom !== null && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="glass absolute left-1/2 top-20 z-40 flex max-w-[94vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl px-4 py-2.5 sm:top-24 sm:gap-3 sm:rounded-full sm:px-5 sm:py-3"
+        {/* resumed-from notice — the film has ALREADY resumed, this is a notice.
+            It drops in over the player via the `toast-in` CSS class; dismissing
+            it is the unmount, so there is no exit animation to wait for. */}
+        {resumedFrom !== null && (
+          <div className="toast-in glass absolute left-1/2 top-20 z-40 flex max-w-[94vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl px-4 py-2.5 sm:top-24 sm:gap-3 sm:rounded-full sm:px-5 sm:py-3">
+            <span className="text-[13px] text-ink-dim">
+              Resumed from <span className="font-mono text-accent">{formatClock(resumedFrom)}</span>
+            </span>
+            <button
+              onClick={() => {
+                const player = playerRef.current;
+                if (player) {
+                  player.currentTime = 0;
+                  lastSavedRef.current = 0;
+                  void player.play();
+                }
+                setResumedFrom(null);
+              }}
+              className="rounded-full border border-stroke px-4 py-2 text-[12px] text-ink-dim transition hover:text-accent"
             >
-              <span className="text-[13px] text-ink-dim">
-                Resumed from <span className="font-mono text-accent">{formatClock(resumedFrom)}</span>
-              </span>
-              <button
-                onClick={() => {
-                  const player = playerRef.current;
-                  if (player) {
-                    player.currentTime = 0;
-                    lastSavedRef.current = 0;
-                    void player.play();
-                  }
-                  setResumedFrom(null);
-                }}
-                className="rounded-full border border-stroke px-4 py-2 text-[12px] text-ink-dim transition hover:text-accent"
-              >
-                Start over
-              </button>
-              <button
-                onClick={() => setResumedFrom(null)}
-                aria-label="Dismiss"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:text-ink"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              Start over
+            </button>
+            <button
+              onClick={() => setResumedFrom(null)}
+              aria-label="Dismiss"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* A decode failure is explained rather than left as a black screen. */}
         {playbackError && (

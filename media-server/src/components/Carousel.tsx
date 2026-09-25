@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { carouselImageUrl } from "../lib/api";
 import type { CarouselSlide } from "../lib/types";
@@ -7,6 +6,10 @@ import { isLite } from "../lib/device";
 
 /** How long a slide is held before the next one is brought in. */
 const INTERVAL_MS = 6500;
+/** The cross-fade itself. Kept in JS because the outgoing slide is held for
+ *  exactly this long; the CSS reads it back through --slide-ms. */
+const FADE_MS = 1100;
+const FADE_MS_PLAIN = 350;
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" &&
@@ -32,6 +35,32 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
   const [reduced] = useState(reducedMotion);
   const lite = isLite();
   const touchX = useRef<number | null>(null);
+
+  /*
+   * The slide that is currently fading out.
+   *
+   * AnimatePresence used to keep the outgoing slide mounted until its exit
+   * animation finished; with plain CSS that bookkeeping is ours. Only this one
+   * extra slide is mounted at a time, so a long carousel costs no more memory
+   * than it did before.
+   */
+  const [outgoing, setOutgoing] = useState<number | null>(null);
+  const lastIndex = useRef(0);
+  const plain = reduced || lite;
+  const fadeMs = plain ? FADE_MS_PLAIN : FADE_MS;
+
+  useEffect(() => {
+    const from = lastIndex.current;
+    lastIndex.current = index;
+    if (from === index) return;
+
+    setOutgoing(from);
+    const timer = window.setTimeout(
+      () => setOutgoing((current) => (current === from ? null : current)),
+      fadeMs
+    );
+    return () => window.clearTimeout(timer);
+  }, [index, fadeMs]);
 
   const go = useCallback(
     (next: number) => {
@@ -101,23 +130,38 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
       }}
     >
       <div className="absolute inset-0">
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={slide.id}
-            className="absolute inset-0"
-            initial={{ opacity: 0, scale: reduced || lite ? 1 : 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced || lite ? 0.35 : 1.1, ease: [0.22, 1, 0.36, 1] }}
+        {/* The outgoing slide is held underneath, still at full opacity, while
+            the incoming one fades in over it — that overlap is the dissolve.
+            Both layers animate from the `carousel-slide` CSS rules. */}
+        {outgoing !== null && outgoing !== index && slides[outgoing] && (
+          <div
+            key={`out-${slides[outgoing].id}`}
+            className="carousel-slide"
+            data-state="out"
+            style={{ "--slide-ms": `${fadeMs}ms` } as React.CSSProperties}
           >
             <img
-              src={carouselImageUrl(slide)}
+              src={carouselImageUrl(slides[outgoing])}
               alt=""
               className="h-full w-full object-cover"
               draggable={false}
             />
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        )}
+        <div
+          key={`in-${slide.id}`}
+          className="carousel-slide"
+          data-state="in"
+          data-plain={plain ? "true" : undefined}
+          style={{ "--slide-ms": `${fadeMs}ms` } as React.CSSProperties}
+        >
+          <img
+            src={carouselImageUrl(slide)}
+            alt=""
+            className="h-full w-full object-cover"
+            draggable={false}
+          />
+        </div>
       </div>
 
       {/* Scrims: one keeps the sticky header legible, one dissolves the image
@@ -127,20 +171,16 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
 
       {/* Caption */}
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-4 px-4 pb-8 sm:px-6 lg:px-10">
-        <AnimatePresence mode="wait">
-          {slide.caption && (
-            <motion.p
-              key={slide.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
-              className="max-w-2xl font-display text-[clamp(1.15rem,2.4vw,2rem)] leading-snug text-glow"
-            >
-              {slide.caption}
-            </motion.p>
-          )}
-        </AnimatePresence>
+        {/* The caption is keyed by slide, so React remounts it on every change
+            and the `enter-up` CSS animation replays. */}
+        {slide.caption && (
+          <p
+            key={slide.id}
+            className="enter-up max-w-2xl font-display text-[clamp(1.15rem,2.4vw,2rem)] leading-snug text-glow"
+          >
+            {slide.caption}
+          </p>
+        )}
 
         {count > 1 && (
           <div className="flex items-center gap-3">

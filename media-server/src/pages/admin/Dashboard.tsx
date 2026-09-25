@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Film, HardDrive, Eye, Clock, Radio, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import Glass from "../../components/Glass";
 import { api, artworkUrl } from "../../lib/api";
@@ -48,17 +47,18 @@ function StatTile({ icon, label, value, suffix, accent = false }: {
 function DiskRing({ used, total }: { used: number; total: number }) {
   const ratio = total > 0 ? Math.min(1, used / total) : 0;
   const circumference = 2 * Math.PI * 42;
+  // The ring draws itself by animating its dash offset, using the same rAF
+  // count-up as the stat tiles — no animation library involved.
+  const drawn = useCountUp(ratio, 1100);
   return (
     <div className="relative grid h-[116px] w-[116px] shrink-0 place-items-center">
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,246,232,0.10)" strokeWidth="7" />
-        <motion.circle
+        <circle
           cx="50" cy="50" r="42" fill="none"
           stroke="url(#diskGrad)" strokeWidth="7" strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: circumference * (1 - ratio) }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          strokeDashoffset={circumference * (1 - drawn)}
         />
         <defs>
           <linearGradient id="diskGrad" x1="0" y1="0" x2="1" y2="1">

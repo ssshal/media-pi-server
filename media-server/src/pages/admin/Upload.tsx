@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   UploadCloud, FileVideo, Loader2, CheckCircle2, XCircle, Sparkles, RefreshCw
 } from "lucide-react";
@@ -204,9 +203,14 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
                 className="hidden"
                 onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
               />
-              <motion.div animate={{ y: dragging ? -6 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+              {/* The icon lifts while a file is dragged over the target. A CSS
+                  transform transition, so no animation library is needed. */}
+              <div
+                className="transition-transform duration-200 ease-out"
+                style={{ transform: dragging ? "translateY(-6px)" : "none" }}
+              >
                 {file ? <FileVideo className="mx-auto h-9 w-9 text-accent" /> : <UploadCloud className="mx-auto h-9 w-9 text-ink-faint" />}
-              </motion.div>
+              </div>
               <p className="mt-3 font-display text-lg">
                 {file ? file.name : "Drop a film here, or click to choose"}
               </p>
@@ -250,14 +254,11 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
               {showAdvanced ? "− Hide" : "+ Override"} title and year manually
             </button>
 
-            <AnimatePresence>
-              {showAdvanced && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
+            {/* Reveal of unknown height: the wrapper is a grid row animating
+                0fr -> 1fr while its child clips (`expand-in`, index.css). */}
+            {showAdvanced && (
+              <div className="expand-in">
+                <div>
                   <div className="mt-3 grid gap-2 sm:grid-cols-[2fr_1fr]">
                     <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title override" className={field} />
                     <input
@@ -265,9 +266,9 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
                       placeholder="Year" inputMode="numeric" className={field}
                     />
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+            )}
           </Glass>
 
           {/* ------------------------------------------ right: preview */}
@@ -317,32 +318,32 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
             )}
 
             {/* progress */}
-            <AnimatePresence>
-              {progress && (
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6">
-                  <div className="flex items-baseline justify-between font-mono text-[11px] text-ink-dim">
-                    <span>{stage}</span>
-                    <span className="text-accent">{progress.percent.toFixed(1)}%</span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <motion.div
-                      className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2"
-                      animate={{ width: `${progress.percent}%` }}
-                      transition={{ ease: "linear", duration: 0.3 }}
-                    />
-                  </div>
-                  <div className="mt-2 flex justify-between font-mono text-[10px] text-ink-faint">
-                    <span>{formatBytes(progress.uploadedBytes)} / {formatBytes(progress.totalBytes)}</span>
-                    <span>
-                      {progress.bytesPerSecond > 0 && `${formatBytes(progress.bytesPerSecond)}/s · ${Math.ceil(progress.etaSeconds)}s left`}
-                    </span>
-                  </div>
-                  <button onClick={() => cancelRef.current?.()} className="mt-3 text-[12px] text-danger hover:underline">
-                    Cancel upload
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {progress && (
+              <div className="enter-up mt-6">
+                <div className="flex items-baseline justify-between font-mono text-[11px] text-ink-dim">
+                  <span>{stage}</span>
+                  <span className="text-accent">{progress.percent.toFixed(1)}%</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  {/* Width is a plain CSS transition — the bar follows the
+                      upload rather than jumping, and stays smooth between
+                      progress events. */}
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2 transition-[width] duration-300 ease-linear"
+                    style={{ width: `${progress.percent}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex justify-between font-mono text-[10px] text-ink-faint">
+                  <span>{formatBytes(progress.uploadedBytes)} / {formatBytes(progress.totalBytes)}</span>
+                  <span>
+                    {progress.bytesPerSecond > 0 && `${formatBytes(progress.bytesPerSecond)}/s · ${Math.ceil(progress.etaSeconds)}s left`}
+                  </span>
+                </div>
+                <button onClick={() => cancelRef.current?.()} className="mt-3 text-[12px] text-danger hover:underline">
+                  Cancel upload
+                </button>
+              </div>
+            )}
 
             {error && (
               <div className="mt-5 flex items-start gap-2 rounded-[14px] border border-danger/30 bg-danger/10 px-4 py-3 text-[12px] text-danger">

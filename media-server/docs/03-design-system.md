@@ -12,10 +12,10 @@ and a single accent colour doing all the shouting.
 
 ## 1. The concept
 
-A **private IMAX lobby at night.** Deep black-blue space, a slow-moving aurora of
-light behind frosted glass, warm amber/violet projectors, film-grain texture.
-Serif titles (classic cinema) floating over neon-lit glass (futuristic). The
-tension between those two is the whole identity.
+A **private IMAX lobby at night.** Deep black space, the room lit only by warm
+amber projectors and film-grain texture. Serif titles (classic cinema) floating
+over frosted glass (futuristic). The tension between those two is the whole
+identity.
 
 ## 2. Design tokens
 
@@ -38,8 +38,10 @@ tension between those two is the whole identity.
 
     --success: #34d399   --warn: #fbbf24   --danger: #f87171
 
-The aurora background cycles violet → indigo → cyan → magenta, always at low
-opacity, always blurred past recognition. Never a hard colour anywhere.
+The page background is a flat near-black (`--color-void`) with a faint film-grain
+overlay, and nothing else. There is deliberately no ambient colour layer: the
+posters and backdrops are the only things on screen allowed to carry colour, and
+the accent hue is spent on interactive elements. Never a hard colour anywhere.
 
 ### Glass recipe (the core primitive)
 
@@ -94,7 +96,7 @@ teleports; nothing bounces cartoonishly.
 Signature moments, each used exactly once so they stay special:
 
 - **Cinematic boot.** Logo resolves from a blur, a light streak sweeps across,
-  the aurora fades up, then the grid staggers in. ~900ms total, once per session.
+  the backdrop fades up, then the grid staggers in. ~900ms total, once per session.
 - **Card → detail morph.** The poster flies and expands into the hero backdrop.
 - **Spotlight cursor.** A soft radial glow tracks the pointer across glass panels
   and over cards, driven by CSS custom properties updated in a rAF loop.
@@ -105,7 +107,7 @@ Signature moments, each used exactly once so they stay special:
   sheen, never spinners.
 
 **Reduced motion is respected fully.** With `prefers-reduced-motion: reduce`,
-entrances become simple opacity fades and the aurora holds still.
+entrances become simple opacity fades and nothing moves on its own.
 
 ## 4. 3D strategy — where 3D earns its place
 
@@ -124,8 +126,10 @@ accent colour. Reacts subtly to cursor and scroll. Runs at a capped 60fps, pause
 when off-screen or the tab is hidden.
 
 **Tier 3 — ambient shader (optional).** A full-page low-cost fragment shader
-(gradient noise / aurora flow) as the living background. Can be swapped for a
-static gradient by the user.
+(gradient noise flow) as the living background. Can be swapped for a static
+gradient by the user. Not implemented. An amber "aurora orb" layer was built here
+first and has since been **removed** — the flat void background is the current
+answer, so this tier is now a pure proposal and would have to be opted into.
 
 **Automatic degradation.** On device detection — low `hardwareConcurrency`,
 no WebGL2, mobile UA, or `saveData` — we drop to Tier 1 only and reduce blur
@@ -201,8 +205,9 @@ compact and more mono-numerals.
 - **Touch:** no hover-only affordances — a long-press/tap fallback for every hover
   reveal; 44px minimum hit targets; the player gets large thumb-reachable controls.
 - **Accessibility:** WCAG AA contrast on text over glass (we test against the
-  brightest aurora state, the worst case), full keyboard navigation, visible focus
-  rings that match the accent, ARIA on the player, and captions track support.
+  brightest backdrop and accent state, the worst case), full keyboard navigation,
+  visible focus rings that match the accent, ARIA on the player, and captions
+  track support.
 - **Performance budgets:** first load JS < 200 KB gzipped (3D split into a lazy
   chunk that loads only when the hero is in view); glass blur capped by device
   tier; images served as AVIF/WebP with explicit dimensions to prevent layout shift.

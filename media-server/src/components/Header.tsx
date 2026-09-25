@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@tanstack/react-router";
+import NavLink from "./NavLink";
 import { Search, Zap, ZapOff, Menu, X, Bookmark } from "lucide-react";
 import { useSite } from "../lib/site";
 import { isLite, setLite } from "../lib/device";
@@ -19,7 +20,7 @@ export default function Header() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate(`/browse?q=${encodeURIComponent(query.trim())}`);
+    navigate({ to: "/browse", search: { q: query.trim() } });
     setMenuOpen(false);
   };
 

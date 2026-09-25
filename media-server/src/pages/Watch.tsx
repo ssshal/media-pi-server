@@ -403,6 +403,17 @@ export default function Watch() {
         // the geometry and duration are needed for the scrubber regardless.
         // Android Chrome is more reliable when the native element is allowed to
         // use its normal metadata-loading path while the source remains attached.
+        //
+        // `load` is Vidstack's OWN loading strategy and is a different prop from
+        // the native `preload` hint below — setting `preload` does not make the
+        // player eager. Vidstack's default strategy is "visible", which defers
+        // attaching the source until an IntersectionObserver reports the
+        // provider on screen. When that callback never arrives the source is
+        // never attached at all: the shell paints, the poster stays up, and the
+        // screen stays black with no error and no /stream request in the
+        // network tab. "eager" attaches the source on mount and removes the
+        // observer from the critical path entirely.
+        load="eager"
         preload="metadata"
         streamType="on-demand"
         keyTarget="document"

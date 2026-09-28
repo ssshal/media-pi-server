@@ -1,7 +1,8 @@
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import NavLink from "../../components/NavLink";
 import {
-  LayoutDashboard, Film, UploadCloud, Settings as SettingsIcon, LogOut, Inbox, Clapperboard, Images
+  LayoutDashboard, Film, UploadCloud, Settings as SettingsIcon, LogOut, Inbox, Clapperboard, Images,
+  Megaphone, Music, BookOpen
 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useSite } from "../../lib/site";
@@ -10,7 +11,10 @@ const NAV = [
   { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/library", end: false, label: "Library", icon: Film },
   { to: "/admin/upload", end: false, label: "Add a film", icon: UploadCloud },
+  { to: "/admin/music", end: false, label: "Music", icon: Music },
+  { to: "/admin/books", end: false, label: "Books", icon: BookOpen },
   { to: "/admin/carousel", end: false, label: "Carousel", icon: Images },
+  { to: "/admin/ads", end: false, label: "Ads banner", icon: Megaphone },
   { to: "/admin/inbox", end: false, label: "Inbox", icon: Inbox },
   { to: "/admin/settings", end: false, label: "Settings", icon: SettingsIcon }
 ];
@@ -44,7 +48,7 @@ export default function AdminLayout({ onSignOut }: { onSignOut: () => void }) {
               end={end}
               className={({ isActive }) =>
                 `flex shrink-0 items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[13px] transition ${
-                  isActive ? "bg-accent/15 text-accent" : "text-ink-dim hover:bg-white/5 hover:text-ink"
+                  isActive ? "bg-accent/15 text-accent" : "text-ink-dim hover:bg-fill-strong hover:text-ink"
                 }`
               }
             >
@@ -56,7 +60,7 @@ export default function AdminLayout({ onSignOut }: { onSignOut: () => void }) {
 
         <button
           onClick={() => void signOut()}
-          className="mt-3 flex w-full items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[13px] text-ink-faint transition hover:bg-white/5 hover:text-danger"
+          className="mt-3 flex w-full items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[13px] text-ink-faint transition hover:bg-fill-strong hover:text-danger"
         >
           <LogOut className="h-4 w-4" />
           Sign out

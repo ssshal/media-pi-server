@@ -33,7 +33,7 @@ function StatTile({ icon, label, value, suffix, accent = false }: {
   return (
     <Glass className="p-5">
       <div className="flex items-start justify-between">
-        <span className={`grid h-9 w-9 place-items-center rounded-xl ${accent ? "bg-accent/15 text-accent" : "bg-white/5 text-ink-dim"}`}>
+        <span className={`grid h-9 w-9 place-items-center rounded-xl ${accent ? "bg-accent/15 text-accent" : "bg-fill-strong text-ink-dim"}`}>
           {icon}
         </span>
       </div>
@@ -51,7 +51,7 @@ function DiskRing({ used, total }: { used: number; total: number }) {
   return (
     <div className="relative grid h-[116px] w-[116px] shrink-0 place-items-center">
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,246,232,0.10)" strokeWidth="7" />
+        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--color-track)" strokeWidth="7" />
         <motion.circle
           cx="50" cy="50" r="42" fill="none"
           stroke="url(#diskGrad)" strokeWidth="7" strokeLinecap="round"
@@ -159,7 +159,7 @@ export default function Dashboard() {
           ) : (
             <div className="mt-4 space-y-2">
               {live.viewers.map((v) => (
-                <div key={v.deviceKey} className="flex items-center gap-3 rounded-[14px] bg-white/[0.03] px-4 py-2.5">
+                <div key={v.deviceKey} className="flex items-center gap-3 rounded-[14px] bg-fill-soft px-4 py-2.5">
                   <Radio className="h-3.5 w-3.5 text-success" />
                   <span className="min-w-0 flex-1 truncate text-[13px]">{v.title}</span>
                   <span className="font-mono text-[11px] text-ink-faint">{v.minutes}m</span>
@@ -187,7 +187,7 @@ export default function Dashboard() {
                     {job.status}{job.status === "running" ? ` · ${job.progress.toFixed(0)}%` : ""}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-track">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2 transition-all duration-700"
                     style={{ width: `${job.status === "done" ? 100 : job.progress}%` }}

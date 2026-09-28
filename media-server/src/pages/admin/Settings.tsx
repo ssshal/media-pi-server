@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
-import { Check, Loader2, Palette, Info } from "lucide-react";
+import { Check, Loader2, Palette, Info, Sun, Moon } from "lucide-react";
 import Glass from "../../components/Glass";
 import { api } from "../../lib/api";
 import { useSite } from "../../lib/site";
-
-const ACCENTS = [
-  { key: "amber", label: "Amber", swatch: "linear-gradient(135deg,#f5a524,#ff7a45)" },
-  { key: "violet", label: "Violet", swatch: "linear-gradient(135deg,#8b5cf6,#d946ef)" },
-  { key: "cyan", label: "Cyan", swatch: "linear-gradient(135deg,#22d3ee,#6366f1)" },
-  { key: "crimson", label: "Crimson", swatch: "linear-gradient(135deg,#f43f5e,#fb923c)" }
-];
+import { ACCENTS, THEMES, applyAccent, applyTheme } from "../../lib/theme";
 
 export default function Settings() {
   const { config, reload } = useSite();
   const [siteName, setSiteName] = useState(config.siteName);
+  const [theme, setTheme] = useState(config.theme);
   const [accent, setAccent] = useState(config.accent);
   const [allowDownloads, setAllowDownloads] = useState(config.allowDownloads ? "true" : "false");
   const [tmdbEnabled, setTmdbEnabled] = useState(config.tmdbEnabled);
@@ -23,22 +18,30 @@ export default function Settings() {
   useEffect(() => {
     api.admin.settings().then((s) => {
       if (s.site_name) setSiteName(s.site_name);
+      if (s.theme) setTheme(s.theme);
       if (s.accent) setAccent(s.accent);
       if (s.allow_downloads) setAllowDownloads(s.allow_downloads);
     }).catch(() => {});
     api.admin.me().then((m) => setTmdbEnabled(m.tmdbEnabled)).catch(() => {});
   }, []);
 
-  // Live-preview the accent as it is selected.
+  // Live-preview both axes as they are selected. Nothing is written to the
+  // server, or to this browser's stored preference, until the button is pressed:
+  // a preview is this tab's, not the next visitor's.
+  const previewTheme = (key: string) => {
+    setTheme(key);
+    applyTheme(key);
+  };
+
   const previewAccent = (key: string) => {
     setAccent(key);
-    document.documentElement.dataset.accent = key;
+    applyAccent(key);
   };
 
   const save = async () => {
     setSaving(true);
     try {
-      await api.admin.saveSettings({ site_name: siteName, accent, allow_downloads: allowDownloads });
+      await api.admin.saveSettings({ site_name: siteName, theme, accent, allow_downloads: allowDownloads });
       setSaved(true);
       reload();
       setTimeout(() => setSaved(false), 2500);
@@ -48,22 +51,63 @@ export default function Settings() {
   };
 
   const field =
-    "w-full rounded-[14px] border border-stroke bg-white/[0.04] px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
+    "w-full rounded-[14px] border border-stroke bg-fill px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
   const label = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint";
 
   return (
     <div className="space-y-4">
       <Glass className="p-6">
         <h2 className="font-display text-xl">Appearance</h2>
-        <p className="mt-1 text-[13px] text-ink-dim">The accent colour is applied across the whole site.</p>
+        <p className="mt-1 text-[13px] text-ink-dim">
+          The theme re-skins the whole site — this panel included — and every visitor sees it.
+        </p>
 
         <div className="mt-5">
-          <span className={label}><Palette className="mr-1.5 inline h-3 w-3" />Accent</span>
+          <span className={label}><Palette className="mr-1.5 inline h-3 w-3" />Theme</span>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {THEMES.map((t) => {
+              const active = theme === t.key;
+              return (
+                <button
+                  key={t.key}
+                  onClick={() => previewTheme(t.key)}
+                  aria-pressed={active}
+                  className={`group flex items-center gap-3 rounded-[16px] border p-3 text-left transition ${
+                    active ? "border-accent/60 bg-accent/10" : "border-stroke hover:border-stroke-hi"
+                  }`}
+                >
+                  {/* A miniature of the theme: its ground, its ink, its accent. */}
+                  <span
+                    className="relative grid h-11 w-16 shrink-0 place-items-end overflow-hidden rounded-[10px] border border-stroke p-1.5"
+                    style={{ background: t.ground }}
+                  >
+                    <span className="flex w-full items-center gap-1">
+                      <span className="h-1.5 flex-1 rounded-full" style={{ background: t.ink, opacity: 0.75 }} />
+                      <span className="h-3 w-3 rounded-full" style={{ background: t.accent }} />
+                    </span>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5 text-[13px] text-ink">
+                      {t.light ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
+                      {t.name}
+                      {active && <Check className="h-3.5 w-3.5 text-accent" />}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-ink-dim">{t.note}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <span className={label}>Accent</span>
           <div className="flex flex-wrap gap-3">
             {ACCENTS.map((a) => (
               <button
                 key={a.key}
                 onClick={() => previewAccent(a.key)}
+                aria-pressed={accent === a.key}
                 className={`flex items-center gap-3 rounded-[16px] border px-4 py-3 transition ${
                   accent === a.key ? "border-accent/60 bg-accent/10" : "border-stroke hover:border-stroke-hi"
                 }`}
@@ -74,6 +118,10 @@ export default function Settings() {
               </button>
             ))}
           </div>
+          <p className="mt-2 text-[11px] text-ink-dim">
+            An accent is layered on top of the theme; <span className="text-ink">Match theme</span> hands the
+            colour back to the theme itself.
+          </p>
         </div>
 
         <div className="mt-5">
@@ -87,12 +135,18 @@ export default function Settings() {
             <option value="false">Streaming only (recommended)</option>
             <option value="true">Allow viewers to download originals</option>
           </select>
+          <p className="mt-2 text-[11px] text-ink-dim">
+            When allowed, every film, song and book gains a <span className="text-ink">Download</span> button
+            that saves the original file. The server enforces this too — with it off the download routes
+            answer <span className="font-mono text-ink">403</span>, so the files cannot be fetched by URL
+            alone.
+          </p>
         </div>
 
         <button
           onClick={() => void save()}
           disabled={saving}
-          className="accent-glow mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-6 py-3 text-[13px] font-semibold text-void disabled:opacity-40"
+          className="accent-glow mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-6 py-3 text-[13px] font-semibold text-on-accent disabled:opacity-40"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <Check className="h-3.5 w-3.5" /> : null}
           {saved ? "Saved" : "Save settings"}
@@ -101,7 +155,7 @@ export default function Settings() {
 
       <Glass className="p-6">
         <h2 className="font-display text-xl">Metadata</h2>
-        <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-white/[0.03] px-4 py-3">
+        <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-fill-soft px-4 py-3">
           <span className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${tmdbEnabled ? "bg-success" : "bg-ink-faint"}`} />
           <div className="text-[13px]">
             <p className="text-ink">TMDB auto-fill is {tmdbEnabled ? "enabled" : "disabled"}</p>

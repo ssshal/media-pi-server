@@ -16,7 +16,7 @@ type Draft = {
 };
 
 const field =
-  "w-full rounded-[14px] border border-stroke bg-white/[0.04] px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
+  "w-full rounded-[14px] border border-stroke bg-fill px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
 const label = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -174,7 +174,7 @@ export default function EditMovie() {
         <button
           onClick={() => void save()}
           disabled={saving}
-          className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2.5 text-[13px] font-semibold text-void disabled:opacity-40"
+          className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2.5 text-[13px] font-semibold text-on-accent disabled:opacity-40"
         >
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : saved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
           {saved ? "Saved" : "Save changes"}
@@ -266,7 +266,7 @@ export default function EditMovie() {
       <Section title={`Cast (${actors.length} actors & actresses)`}>
         <div className="space-y-2">
           {actors.map((c, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2 rounded-[14px] bg-white/[0.03] px-3 py-2">
+            <div key={i} className="flex flex-wrap items-center gap-2 rounded-[14px] bg-fill-soft px-3 py-2">
               <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-stroke bg-void-3">
                 {c.photo_path && <img src={mediaUrl(c.photo_path)!} alt="" className="h-full w-full object-cover" />}
               </div>
@@ -279,7 +279,7 @@ export default function EditMovie() {
                   set({ credits });
                 }}
                 placeholder="Name"
-                className="min-w-[140px] flex-1 rounded-full border border-stroke bg-white/[0.04] px-3.5 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
+                className="min-w-[140px] flex-1 rounded-full border border-stroke bg-fill px-3.5 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
               />
               <input
                 value={c.character ?? ""}
@@ -290,7 +290,7 @@ export default function EditMovie() {
                   set({ credits });
                 }}
                 placeholder="Character"
-                className="min-w-[120px] flex-1 rounded-full border border-stroke bg-white/[0.04] px-3.5 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
+                className="min-w-[120px] flex-1 rounded-full border border-stroke bg-fill px-3.5 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
               />
               <select
                 value={c.role}
@@ -300,7 +300,7 @@ export default function EditMovie() {
                   credits[target] = { ...c, role: e.target.value };
                   set({ credits });
                 }}
-                className="rounded-full border border-stroke bg-white/[0.04] px-3 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
+                className="rounded-full border border-stroke bg-fill px-3 py-2 text-[12px] focus:border-accent/60 focus:outline-none"
               >
                 <option value="actor">Actor</option>
                 <option value="actress">Actress</option>

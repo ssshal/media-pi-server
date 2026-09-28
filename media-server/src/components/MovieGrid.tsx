@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import MovieCard from "./MovieCard";
 import { PosterSkeleton } from "./Skeletons";
 import { api } from "../lib/api";
@@ -9,89 +10,52 @@ import type { Movie } from "../lib/types";
 const GRID_WIDTH = "w-[calc(50%-8px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(20%-13px)] xl:w-[calc(16.666%-14px)]";
 
 /**
- * The library grid, loaded a page at a time as the viewer scrolls.
+ * The newest films, as a grid — one page of them, and a way to the rest.
  *
- * The whole collection is never fetched in one request: a large library would
- * otherwise mean a multi-megabyte JSON payload and every poster requested at
- * once, on a box that is usually a Raspberry Pi. The sentinel below is watched
- * with a generous root margin, so the next page is normally already in flight by
- * the time it is actually needed.
+ * This used to page in the whole collection as the reader scrolled. It no
+ * longer does: the home page asks for the twenty newest and then hands over to
+ * `/browse`, which owns searching, filtering and the complete collection. That
+ * keeps the front page to one small request and one screenful of posters,
+ * instead of pulling a whole library — and a whole library's worth of images —
+ * into a page most visitors scroll past.
+ *
+ * The sort is a fixed "recent" here; Browse is where sorting is a user choice.
  */
 export default function MovieGrid({
   title,
   sort = "recent",
-  pageSize = 24,
-  emptyState
+  pageSize = 20,
+  emptyState,
+  seeMoreTo,
+  seeMoreLabel = "See more"
 }: {
   title: string;
   sort?: "recent" | "title" | "year" | "rating" | "popular";
   pageSize?: number;
   emptyState?: ReactNode;
+  seeMoreTo?: string;
+  seeMoreLabel?: string;
 }) {
-  const [movies, setMovies] = useState<Movie[]>([]);
+  const [movies, setMovies] = useState<Movie[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const sentinel = useRef<HTMLDivElement>(null);
-  // Guards against a second page being requested while one is still in flight,
-  // which is otherwise easy to trigger: the observer re-fires the moment it is
-  // re-attached after a page arrives.
-  const inFlight = useRef(false);
-
-  const load = useCallback(
-    async (nextPage: number) => {
-      if (inFlight.current) return;
-      inFlight.current = true;
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await api.movies({ sort, limit: pageSize, page: nextPage });
-        setMovies((prev) => {
-          // A retry can overlap a slow attempt, so dedupe by id rather than
-          // trusting that each page arrives exactly once.
-          const seen = new Set(prev.map((m) => m.id));
-          return [...prev, ...data.movies.filter((m) => !seen.has(m.id))];
-        });
-        setTotal(data.total);
-        setPage(nextPage);
-        setDone(nextPage * data.limit >= data.total);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        inFlight.current = false;
-        setLoading(false);
-      }
-    },
-    [sort, pageSize]
-  );
-
-  // First page, and a full reset if the sort ever changes.
   useEffect(() => {
-    setMovies([]);
-    setTotal(0);
-    setPage(0);
-    setDone(false);
+    let alive = true;
+    setMovies(null);
     setError(null);
-    void load(1);
-  }, [load]);
+    api.movies({ sort, limit: pageSize, page: 1 })
+      .then((data) => {
+        if (!alive) return;
+        setMovies(data.movies);
+        setTotal(data.total);
+      })
+      .catch((err) => alive && setError((err as Error).message));
+    return () => { alive = false; };
+  }, [sort, pageSize, reloadKey]);
 
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || done || error || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) void load(page + 1);
-      },
-      { rootMargin: "800px 0px" }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [done, error, page, load]);
-
-  const exhausted = done && movies.length > 0;
+  const remaining = Math.max(total - (movies?.length ?? 0), 0);
 
   return (
     <section className="px-4 sm:px-6 lg:px-10">
@@ -101,66 +65,65 @@ export default function MovieGrid({
           <p className="mt-0.5 font-mono text-[11px] text-ink-faint">
             {error
               ? "Could not load the library"
-              : total === 0 && loading
+              : movies === null
                 ? "Loading…"
-                : `${movies.length} of ${total} ${total === 1 ? "film" : "films"}`}
+                : `${total} ${total === 1 ? "film" : "films"} · newest first`}
           </p>
         </div>
+
+        {seeMoreTo && total > 0 && (
+          <Link
+            to={seeMoreTo}
+            className="glass group inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[12px] text-ink-dim transition hover:text-accent"
+          >
+            {seeMoreLabel}
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        )}
       </div>
 
-      {!loading && !error && movies.length === 0 ? (
+      {error ? (
+        <div className="flex min-h-[120px] items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] text-ink-dim transition hover:text-accent"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Try again
+          </button>
+        </div>
+      ) : movies === null ? (
+        <div className="flex flex-wrap gap-4">
+          {Array.from({ length: pageSize }).map((_, i) => (
+            <PosterSkeleton key={`skeleton-${i}`} width={GRID_WIDTH} />
+          ))}
+        </div>
+      ) : movies.length === 0 ? (
         emptyState ?? null
       ) : (
         <div className="flex flex-wrap gap-4">
           {movies.map((m) => (
             <MovieCard key={m.id} movie={m} width={GRID_WIDTH} />
           ))}
-          {loading &&
-            Array.from({ length: page === 0 ? pageSize : 8 }).map((_, i) => (
-              <PosterSkeleton key={`skeleton-${i}`} width={GRID_WIDTH} />
-            ))}
         </div>
       )}
 
-      {/* Scroll sentinel. It stays mounted even once the library is exhausted,
-          or the effect above would have nothing to observe. */}
-      <div ref={sentinel} aria-hidden className="h-px w-full" />
-
-      <div className="flex min-h-[64px] items-center justify-center pt-6">
-        {error ? (
-          <button
-            type="button"
-            onClick={() => void load(page + 1)}
-            className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] text-ink-dim transition hover:text-accent"
+      {/* The link is repeated below the posters, where a reader arrives after
+          looking at them — the one in the heading is for someone who already
+          knows they want the whole collection. */}
+      {seeMoreTo && remaining > 0 && movies !== null && (
+        <div className="flex justify-center pt-8">
+          <Link
+            to={seeMoreTo}
+            className="glass group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] text-ink-dim transition hover:text-accent"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Try again
-          </button>
-        ) : loading ? (
-          <span className="inline-flex items-center gap-2 font-mono text-[11px] text-ink-faint">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
-            Loading more films…
-          </span>
-        ) : exhausted ? (
-          <span className="font-mono text-[11px] text-ink-faint">
-            That is the whole collection — {total} {total === 1 ? "film" : "films"}.
-          </span>
-        ) : (
-          /* The next page normally arrives on its own as the sentinel below the
-             grid comes into range. This is the explicit control: the keyboard
-             path to it, and what is left if the observer never fires. */
-          <button
-            type="button"
-            onClick={() => void load(page + 1)}
-            className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] text-ink-dim transition hover:text-accent"
-          >
-            Load more films
-            <span className="font-mono text-[10px] text-ink-faint">
-              {Math.max(total - movies.length, 0)} left
-            </span>
-          </button>
-        )}
-      </div>
+            See all {total} {total === 1 ? "film" : "films"}
+            <span className="font-mono text-[10px] text-ink-faint">{remaining} more</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

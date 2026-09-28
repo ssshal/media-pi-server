@@ -8,6 +8,8 @@ import { isLite, setLite } from "../lib/device";
 const NAV = [
   { to: "/", label: "Home", end: true },
   { to: "/browse", label: "Browse", end: false },
+  { to: "/music", label: "Music", end: false },
+  { to: "/books", label: "Books", end: false },
   { to: "/watchlist", label: "Watchlist", end: false }
 ];
 
@@ -35,7 +37,7 @@ export default function Header() {
       <div className="glass mx-auto flex max-w-[1600px] items-center gap-3 rounded-[18px] px-3 py-2.5 sm:px-4">
         <Link to="/" className="group flex shrink-0 items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-gradient-to-br from-accent to-accent-2 shadow-[0_0_20px_color-mix(in_srgb,var(--color-accent)_50%,transparent)]">
-            <span className="font-display text-[15px] font-bold text-void">A</span>
+            <span className="font-display text-[15px] font-bold text-on-accent">A</span>
           </span>
           <span className="font-display text-[17px] tracking-tight text-ink transition group-hover:text-glow">
             {config.siteName}
@@ -50,7 +52,7 @@ export default function Header() {
               end={item.end}
               className={({ isActive }) =>
                 `rounded-full px-3.5 py-1.5 text-[13px] transition ${
-                  isActive ? "bg-accent/15 text-accent" : "text-ink-dim hover:text-ink hover:bg-white/5"
+                  isActive ? "bg-accent/15 text-accent" : "text-ink-dim hover:text-ink hover:bg-fill-strong"
                 }`
               }
             >
@@ -67,7 +69,7 @@ export default function Header() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search the collection…"
               aria-label="Search films"
-              className="w-full rounded-full border border-stroke bg-white/[0.04] py-2 pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
+              className="w-full rounded-full border border-stroke bg-fill py-2 pl-9 pr-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
             />
           </div>
         </form>
@@ -99,7 +101,7 @@ export default function Header() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search films…"
-              className="w-full rounded-full border border-stroke bg-white/[0.04] px-4 py-2 text-[13px] focus:border-accent/60 focus:outline-none"
+              className="w-full rounded-full border border-stroke bg-fill px-4 py-2 text-[13px] focus:border-accent/60 focus:outline-none"
             />
           </form>
           {NAV.map((item) => (
@@ -108,7 +110,7 @@ export default function Header() {
               to={item.to}
               end={item.end}
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-ink-dim hover:bg-white/5 hover:text-ink"
+              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-ink-dim hover:bg-fill-strong hover:text-ink"
             >
               {item.label === "Watchlist" && <Bookmark className="h-3.5 w-3.5" />}
               {item.label}

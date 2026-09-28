@@ -50,7 +50,7 @@ export default function Library() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by title…"
-                className="w-full rounded-full border border-stroke bg-white/[0.04] py-2.5 pl-10 pr-4 text-[13px] focus:border-accent/60 focus:outline-none"
+                className="w-full rounded-full border border-stroke bg-fill py-2.5 pl-10 pr-4 text-[13px] focus:border-accent/60 focus:outline-none"
               />
             </div>
           </form>
@@ -58,7 +58,7 @@ export default function Library() {
           <button
             onClick={() => setTrash((v) => !v)}
             className={`rounded-full px-4 py-2.5 text-[12px] transition ${
-              trash ? "bg-danger/15 text-danger" : "bg-white/5 text-ink-dim hover:text-ink"
+              trash ? "bg-danger/15 text-danger" : "bg-fill-strong text-ink-dim hover:text-ink"
             }`}
           >
             {trash ? "Viewing bin" : "Bin"}
@@ -66,7 +66,7 @@ export default function Library() {
 
           <Link
             to="/admin/upload"
-            className="accent-glow rounded-full bg-gradient-to-r from-accent to-accent-2 px-4 py-2.5 text-[12px] font-semibold text-void"
+            className="accent-glow rounded-full bg-gradient-to-r from-accent to-accent-2 px-4 py-2.5 text-[12px] font-semibold text-on-accent"
           >
             + Add film
           </Link>
@@ -104,7 +104,7 @@ export default function Library() {
               </thead>
               <tbody>
                 {movies.map((m) => (
-                  <tr key={m.id} className="border-b border-stroke/50 transition hover:bg-white/[0.03]">
+                  <tr key={m.id} className="border-b border-stroke/50 transition hover:bg-fill-soft">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-10 shrink-0 overflow-hidden rounded-md border border-stroke bg-void-3">
@@ -140,7 +140,7 @@ export default function Library() {
                           <>
                             <button
                               onClick={() => void act(m.id, () => api.admin.restore(m.id), `Restored "${m.title}"`)}
-                              title="Restore" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-success"
+                              title="Restore" className="rounded-lg p-2 text-ink-dim transition hover:bg-fill-strong hover:text-success"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                             </button>
@@ -150,7 +150,7 @@ export default function Library() {
                                   void act(m.id, () => api.admin.purge(m.id), `Permanently deleted "${m.title}"`);
                                 }
                               }}
-                              title="Delete forever" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-danger"
+                              title="Delete forever" className="rounded-lg p-2 text-ink-dim transition hover:bg-fill-strong hover:text-danger"
                             >
                               <XCircle className="h-3.5 w-3.5" />
                             </button>
@@ -159,24 +159,24 @@ export default function Library() {
                           <>
                             <button
                               onClick={() => void act(m.id, () => api.admin.feature(m.id), `"${m.title}" is now featured`)}
-                              title="Set as featured" className={`rounded-lg p-2 transition hover:bg-white/5 ${m.is_featured ? "text-accent" : "text-ink-dim hover:text-accent"}`}
+                              title="Set as featured" className={`rounded-lg p-2 transition hover:bg-fill-strong ${m.is_featured ? "text-accent" : "text-ink-dim hover:text-accent"}`}
                             >
                               <Star className="h-3.5 w-3.5" fill={m.is_featured ? "currentColor" : "none"} />
                             </button>
                             {m.needs_conversion === 1 && (
                               <button
                                 onClick={() => void act(m.id, () => api.admin.convert(m.id), `Queued conversion for "${m.title}"`)}
-                                title="Queue conversion" className="rounded-lg p-2 text-warn transition hover:bg-white/5"
+                                title="Queue conversion" className="rounded-lg p-2 text-warn transition hover:bg-fill-strong"
                               >
                                 <Wand2 className="h-3.5 w-3.5" />
                               </button>
                             )}
-                            <Link to="/admin/movie/$id" params={{ id: String(m.id) }} title="Edit" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-accent">
+                            <Link to="/admin/movie/$id" params={{ id: String(m.id) }} title="Edit" className="rounded-lg p-2 text-ink-dim transition hover:bg-fill-strong hover:text-accent">
                               <Pencil className="h-3.5 w-3.5" />
                             </Link>
                             <button
                               onClick={() => void act(m.id, () => api.admin.remove(m.id), `Moved "${m.title}" to the bin`)}
-                              title="Move to bin" className="rounded-lg p-2 text-ink-dim transition hover:bg-white/5 hover:text-danger"
+                              title="Move to bin" className="rounded-lg p-2 text-ink-dim transition hover:bg-fill-strong hover:text-danger"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

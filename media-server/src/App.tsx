@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import Aurora from "./components/Aurora";
 import Header from "./components/Header";
-import { SiteProvider } from "./lib/site";
 
 /**
  * Cross-fade + lift as a route comes in. Cheap, and it makes navigation feel
@@ -70,13 +69,13 @@ export function PageRoute({ children }: { children: React.ReactNode }) {
  * mode above cannot recur here. The `Page` entrance animation is unchanged.
  */
 export function SiteChrome({ children }: { children?: React.ReactNode }) {
+  // The site settings are provided at the root, in main.tsx, so that the routes
+  // outside this chrome — the player and the reader — read them too.
   return (
-    <SiteProvider>
-      <div className="grain relative min-h-full">
-        <Aurora />
-        <Header />
-        <main className="relative z-10 pb-24">{children ?? <Outlet />}</main>
-      </div>
-    </SiteProvider>
+    <div className="grain relative min-h-full">
+      <Aurora />
+      <Header />
+      <main className="relative z-10 pb-24">{children ?? <Outlet />}</main>
+    </div>
   );
 }

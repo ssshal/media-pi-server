@@ -94,7 +94,7 @@ export default function Browse() {
             <button
               onClick={() => update({ genre: "" })}
               className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
-                !genre ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+                !genre ? "bg-accent/20 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
               }`}
             >
               All genres
@@ -104,7 +104,7 @@ export default function Browse() {
                 key={g.slug}
                 onClick={() => update({ genre: g.slug })}
                 className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
-                  genre === g.slug ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+                  genre === g.slug ? "bg-accent/20 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
                 }`}
               >
                 {g.name} <span className="font-mono text-[10px] opacity-60">{g.count}</span>
@@ -118,7 +118,7 @@ export default function Browse() {
                 key={s.key}
                 onClick={() => update({ sort: s.key })}
                 className={`rounded-full px-3.5 py-1.5 text-[12px] transition ${
-                  sort === s.key ? "bg-accent/20 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+                  sort === s.key ? "bg-accent/20 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
                 }`}
               >
                 {s.label}

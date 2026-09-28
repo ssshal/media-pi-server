@@ -64,3 +64,53 @@ export function extensionOf(filename: string): string {
   const ext = path.extname(filename).toLowerCase();
   return isSafeExtension(filename) ? ext : ".mp4";
 }
+
+/**
+ * Audio the browser can be asked to play.
+ *
+ * Every one of these is decodable by current Chrome, Firefox and Safari. The
+ * upload is still probed with ffprobe — this set only decides the filename and
+ * the `Content-Type`, so an unusual but valid container is never rejected on
+ * its extension alone.
+ */
+const AUDIO_EXTENSIONS = new Set([
+  ".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga", ".opus", ".flac", ".wav", ".weba"
+]);
+
+export function isAudioExtension(filename: string): boolean {
+  return AUDIO_EXTENSIONS.has(path.extname(filename).toLowerCase());
+}
+
+export function audioExtensionOf(filename: string): string {
+  const ext = path.extname(filename).toLowerCase();
+  return isAudioExtension(filename) ? ext : ".mp3";
+}
+
+/**
+ * The MIME type for a stored audio file.
+ *
+ * This is not cosmetic: `<audio src>` gets no filename extension to sniff when
+ * the URL ends in `/stream`, and a wrong type makes Safari refuse the file
+ * outright.
+ */
+const AUDIO_MIME: Record<string, string> = {
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".m4b": "audio/mp4",
+  ".aac": "audio/aac",
+  ".ogg": "audio/ogg",
+  ".oga": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".flac": "audio/flac",
+  ".wav": "audio/wav",
+  ".weba": "audio/webm"
+};
+
+export function audioMimeType(filename: string): string {
+  return AUDIO_MIME[path.extname(filename).toLowerCase()] ?? "application/octet-stream";
+}
+
+/** Books are PDFs and nothing else — there is no reader for anything else. */
+export function isPdf(filename: string): boolean {
+  return path.extname(filename).toLowerCase() === ".pdf";
+}

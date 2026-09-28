@@ -75,8 +75,45 @@ export async function probe(filePath: string, containerExtension?: string): Prom
   };
 }
 
-/** Posters are rendered in a 2:3 portrait slot. */
-export const POSTER_SIZE = { width: 600, height: 900 };
+/**
+ * Read the properties of an audio file.
+ *
+ * Separate from `probe()` rather than a flag on it: that one answers "can a
+ * browser play this film directly", which is a question about video codecs and
+ * containers and has no meaning for a song. This one answers the only two things
+ * the music library needs — how long the track is, and what it is encoded as —
+ * and throws when the file is not audio at all, which is what the upload route
+ * turns into a readable error.
+ */
+export async function probeAudio(filePath: string): Promise<{
+  durationSec: number;
+  audioCodec: string;
+  bitrate: number;
+}> {
+  const { stdout } = await run("ffprobe", [
+    "-v", "error",
+    "-print_format", "json",
+    "-show_format",
+    "-show_streams",
+    filePath
+  ], { maxBuffer: 16 * 1024 * 1024 });
+
+  const info = JSON.parse(stdout);
+  const streams = (info.streams ?? []) as any[];
+  const audio = streams.find((s) => s.codec_type === "audio");
+
+  // A video file with no audio track, a renamed archive, a corrupt download:
+  // all land here, and all are rejected with the same message.
+  if (!audio) throw new Error("not an audio file");
+
+  return {
+    durationSec: Number(info.format?.duration ?? audio.duration ?? 0) || 0,
+    audioCodec: String(audio.codec_name ?? ""),
+    bitrate: Number(info.format?.bit_rate ?? audio.bit_rate ?? 0) || 0
+  };
+}
+
+/** Posters are rendered in a 2:3 portrait slot. */export const POSTER_SIZE = { width: 600, height: 900 };
 /** Backdrops are rendered 16:9 behind the hero and the film page. */
 export const BACKDROP_SIZE = { width: 1280, height: 720 };
 /**
@@ -85,6 +122,12 @@ export const BACKDROP_SIZE = { width: 1280, height: 720 };
  * the file being big enough to hurt on the Pi.
  */
 export const CAROUSEL_SIZE = { width: 1920, height: 1080 };
+
+/**
+ * The ads banner keeps whatever shape it was drawn in, so this is a width cap
+ * rather than a box: an upload is only ever scaled *down* to fit it.
+ */
+export const ADS_BANNER_MAX_WIDTH = 1920;
 
 /**
  * Build the ffmpeg filter that fits any source image into an exact box.
@@ -168,6 +211,68 @@ export async function normalizeArtwork(
 ): Promise<boolean> {
   const size = kind === "poster" ? POSTER_SIZE : BACKDROP_SIZE;
   return normalizeImage(sourcePath, outPath, size);
+}
+
+/**
+ * Read the pixel dimensions of an image file.
+ *
+ * Used by the ads banner, which is rendered at its own aspect ratio: the numbers
+ * have to be stored alongside the file, because the browser cannot learn the
+ * ratio of an image it has not downloaded yet — and reserving the right space up
+ * front is what stops the home page jumping as the banner arrives.
+ */
+export async function probeImageSize(filePath: string): Promise<{ width: number; height: number } | null> {
+  try {
+    const { stdout } = await run("ffprobe", [
+      "-v", "error",
+      "-select_streams", "v:0",
+      "-show_entries", "stream=width,height",
+      "-print_format", "json",
+      filePath
+    ], { maxBuffer: 1024 * 1024 });
+
+    const stream = JSON.parse(stdout)?.streams?.[0];
+    const width = Number(stream?.width ?? 0);
+    const height = Number(stream?.height ?? 0);
+    return width > 0 && height > 0 ? { width, height } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Re-encode an image the admin supplied WITHOUT changing its shape.
+ *
+ * This is the deliberate opposite of normalizeArtwork(): posters, backdrops and
+ * carousel slides are cropped into a fixed slot so the layout stays aligned,
+ * while the ads banner is the admin's own artwork and must keep the proportions
+ * it was drawn in. Only the width is capped (`force_original_aspect_ratio` is
+ * not needed at all — `scale` with `-2` computes the missing dimension from the
+ * source), and nothing is ever enlarged.
+ *
+ * Returns the size of the file that was actually written, or null when the
+ * upload could not be decoded as an image.
+ */
+export async function normalizeBanner(
+  sourcePath: string,
+  outPath: string,
+  maxWidth = ADS_BANNER_MAX_WIDTH
+): Promise<{ width: number; height: number } | null> {
+  try {
+    await run("ffmpeg", [
+      "-y", "-i", sourcePath,
+      "-frames:v", "1",
+      // `-2` keeps the source ratio and rounds the computed side to an even
+      // number, which is what the JPEG encoder wants.
+      "-vf", `scale='min(${maxWidth},iw)':-2`,
+      "-q:v", "3", outPath
+    ], { maxBuffer: 32 * 1024 * 1024 });
+  } catch {
+    return null;
+  }
+
+  if (!fs.existsSync(outPath)) return null;
+  return probeImageSize(outPath);
 }
 
 /** Re-encode any image ffmpeg can decode into an exact-size, centre-cropped JPEG. */

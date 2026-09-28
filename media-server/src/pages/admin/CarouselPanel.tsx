@@ -105,7 +105,7 @@ export default function CarouselPanel() {
   };
 
   const field =
-    "w-full rounded-[14px] border border-stroke bg-white/[0.04] px-4 py-2.5 text-[13px] text-ink " +
+    "w-full rounded-[14px] border border-stroke bg-fill px-4 py-2.5 text-[13px] text-ink " +
     "placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
   const actionButton =
     "glass grid h-9 w-9 place-items-center rounded-full text-ink-dim transition " +
@@ -134,7 +134,7 @@ export default function CarouselPanel() {
             dragOver ? "border-accent/70 bg-accent/10" : "border-stroke hover:border-stroke-hi"
           }`}
         >
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-white/[0.05] mx-auto">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-fill-strong mx-auto">
             {busy ? <Loader2 className="h-5 w-5 animate-spin text-accent" /> : <UploadCloud className="h-5 w-5 text-accent" />}
           </span>
           <p className="mt-3 text-[13px] text-ink">
@@ -172,7 +172,7 @@ export default function CarouselPanel() {
         {slides === null ? (
           <p className="mt-4 font-mono text-[11px] text-ink-faint">Loading…</p>
         ) : slides.length === 0 ? (
-          <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-white/[0.03] px-4 py-3">
+          <div className="mt-4 flex items-start gap-3 rounded-[14px] bg-fill-soft px-4 py-3">
             <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" />
             <p className="text-[13px] text-ink-dim">
               No slides yet. The home page is showing its fallback banner until you add one.
@@ -183,7 +183,7 @@ export default function CarouselPanel() {
             {slides.map((slide, index) => (
               <li
                 key={slide.id}
-                className="flex flex-col gap-3 rounded-[16px] border border-stroke bg-white/[0.02] p-3 sm:flex-row sm:items-center"
+                className="flex flex-col gap-3 rounded-[16px] border border-stroke bg-fill-soft p-3 sm:flex-row sm:items-center"
               >
                 <img
                   src={carouselImageUrl(slide)}

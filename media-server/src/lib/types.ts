@@ -58,6 +58,53 @@ export type CarouselSlide = {
   created_at: string;
 };
 
+/**
+ * The optional ad image shown under the home page hero.
+ *
+ * `width`/`height` are the pixel dimensions of the stored file, which is kept at
+ * its original aspect ratio — the home page renders it at that same ratio, so
+ * the space it will occupy is known before the image has loaded.
+ */
+export type AdsBanner = {
+  path: string;
+  width: number;
+  height: number;
+};
+
+/**
+ * A song. Name and singer, and nothing else — there is no artwork column in the
+ * schema and no cover to render, by design.
+ */
+export type Track = {
+  id: number;
+  title: string;
+  artist: string;
+  file_path: string;
+  file_bytes: number;
+  duration_sec: number;
+  audio_codec: string;
+  bitrate: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A PDF in the book library. */
+export type Book = {
+  id: number;
+  title: string;
+  author: string;
+  file_path: string;
+  file_bytes: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A distinct singer (solo or group — the same thing here) and how many songs they have. */
+export type ArtistName = { name: string; count: number };
+
+/** A distinct author, for the books filter. */
+export type AuthorName = { name: string; count: number };
+
 export type ProgressEntry = {
   movie_id: number;
   position_sec: number;
@@ -69,6 +116,8 @@ export type ProgressEntry = {
 
 export type SiteConfig = {
   siteName: string;
+  /** One of THEMES in src/lib/theme.ts. Applied as `data-theme` on <html>. */
+  theme: string;
   accent: string;
   tmdbEnabled: boolean;
   allowDownloads: boolean;
@@ -124,6 +173,13 @@ export const mediaUrl = (p: string | null | undefined) => (p ? `/media/${p}` : n
  * /media cache assumes.
  */
 export const carouselImageUrl = (slide: { path: string }) => `/media/${slide.path}`;
+
+/**
+ * The ads banner, like carousel slides, is written once under a random filename
+ * and replaced rather than mutated in place, so no cache-busting version is
+ * needed either.
+ */
+export const adsBannerUrl = (banner: { path: string }) => `/media/${banner.path}`;
 
 /**
  * Artwork URL for a film, versioned by the film's `updated_at`.

@@ -136,6 +136,39 @@ CREATE TABLE IF NOT EXISTS carousel_slides (
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_carousel_order ON carousel_slides(sort_order, id);
+
+-- Music. Deliberately the plainest table in the schema: a song is a title, a
+-- singer and a file. There is no artwork column and no album/cover concept,
+-- because the public site shows text only — see the music pages.
+CREATE TABLE IF NOT EXISTS tracks (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  title         TEXT NOT NULL,
+  artist        TEXT NOT NULL DEFAULT '',
+  file_path     TEXT NOT NULL,
+  file_bytes    INTEGER NOT NULL DEFAULT 0,
+  duration_sec  INTEGER NOT NULL DEFAULT 0,
+  audio_codec   TEXT NOT NULL DEFAULT '',
+  bitrate       INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tracks_created ON tracks(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tracks_artist  ON tracks(artist COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_tracks_title   ON tracks(title COLLATE NOCASE);
+
+-- Books. PDFs, read in the browser's own viewer. No cover art either, for the
+-- same reason: the library is a list of titles and authors.
+CREATE TABLE IF NOT EXISTS books (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  title       TEXT NOT NULL,
+  author      TEXT NOT NULL DEFAULT '',
+  file_path   TEXT NOT NULL,
+  file_bytes  INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_books_created ON books(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_books_title   ON books(title COLLATE NOCASE);
 `;
 
 export function migrate(): void {
@@ -143,8 +176,19 @@ export function migrate(): void {
   const defaults: Record<string, string> = {
     site_name: config.siteName,
     accent: "amber",
+    // The site-wide look. Validated on write in routes/admin.ts — an unknown
+    // theme would leave the page on its bare :root defaults, which looks broken
+    // rather than merely wrong.
+    theme: "amber",
     featured_movie_id: "",
-    allow_downloads: "false"
+    allow_downloads: "false",
+    // The ads banner is a single site-wide widget rather than a collection, so
+    // it lives in settings rather than a table of its own. The width and height
+    // are stored beside the path because the home page renders the image at its
+    // own aspect ratio and must know the shape before it loads.
+    ads_banner_path: "",
+    ads_banner_width: "0",
+    ads_banner_height: "0"
   };
   const insert = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
   for (const [k, v] of Object.entries(defaults)) insert.run(k, v);
@@ -166,6 +210,17 @@ export type MovieRow = {
 
 export type CarouselSlideRow = {
   id: number; path: string; caption: string; sort_order: number; created_at: string;
+};
+
+export type TrackRow = {
+  id: number; title: string; artist: string; file_path: string; file_bytes: number;
+  duration_sec: number; audio_codec: string; bitrate: number;
+  created_at: string; updated_at: string;
+};
+
+export type BookRow = {
+  id: number; title: string; author: string; file_path: string; file_bytes: number;
+  created_at: string; updated_at: string;
 };
 
 export type CreditRow = {
@@ -218,6 +273,26 @@ export function getSetting(key: string): string | null {
 export function setSetting(key: string, value: string): void {
   db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .run(key, value);
+}
+
+/** The ads banner image, as stored. Null until an admin uploads one. */
+export type AdsBanner = { path: string; width: number; height: number };
+
+/**
+ * Read the home page ads banner.
+ *
+ * Returns null when no image has been uploaded — deliberately not a default or
+ * a placeholder, because the home page is meant to skip the widget entirely
+ * rather than advertise an empty frame.
+ */
+export function readAdsBanner(): AdsBanner | null {
+  const stored = getSetting("ads_banner_path");
+  if (!stored) return null;
+  return {
+    path: stored,
+    width: Number(getSetting("ads_banner_width") ?? 0) || 0,
+    height: Number(getSetting("ads_banner_height") ?? 0) || 0
+  };
 }
 
 export function ensureGenre(name: string): number {

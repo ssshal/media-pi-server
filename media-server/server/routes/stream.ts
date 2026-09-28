@@ -4,6 +4,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { db, type MovieRow } from "../db";
 import { resolveMediaPath } from "../lib/paths";
+import { downloadsAllowed, serveFileWithRanges } from "../lib/serve-file";
 import { touch } from "../lib/activity";
 
 const MIME: Record<string, string> = {
@@ -122,6 +123,47 @@ export default async function streamRoutes(app: FastifyInstance) {
       .header("Cache-Control", "private, max-age=0");
 
     return reply.send(stream);
+  });
+
+  /**
+   * The same file, as a download rather than a stream.
+   *
+   * A separate route rather than a flag on the one above, because the two want
+   * opposite HTTP: the player is deliberately answered with a bounded `206` it
+   * can seek inside, while a save wants the ordinary `200` with the true
+   * Content-Length and an `attachment` disposition so the browser writes a real
+   * file named after the film instead of navigating to it.
+   *
+   * Nothing is buffered: this is the same disk-to-socket read as playback, so a
+   * 6 GB film costs one file descriptor and one socket on the Pi.
+   */
+  app.get("/movies/:id/download", async (req, reply) => {
+    if (!downloadsAllowed()) {
+      return reply.code(403).send({ error: "Downloads are switched off for this library" });
+    }
+
+    const movieId = Number((req.params as { id: string }).id);
+    const movie = db.prepare("SELECT * FROM movies WHERE id = ? AND deleted_at IS NULL")
+      .get(movieId) as MovieRow | undefined;
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    const absolute = resolveMediaPath(movie.file_path);
+    if (!absolute) {
+      req.log.error({ movieId, filePath: movie.file_path }, "media path escaped the media root");
+      return reply.code(400).send({ error: "Invalid media path" });
+    }
+
+    // The stored container is kept so the saved file opens in a real player. An
+    // unfamiliar extension falls back to .mp4 rather than being handed through.
+    const ext = path.extname(absolute).toLowerCase();
+    const extension = MIME[ext] ? ext : ".mp4";
+
+    return serveFileWithRanges(req, reply, absolute, {
+      contentType: MIME[ext] ?? "application/octet-stream",
+      downloadName: `${movie.title}${movie.year ? ` (${movie.year})` : ""}${extension}`,
+      disposition: "attachment",
+      missingMessage: "Media file is missing from the server"
+    });
   });
 
   /** Subtitle tracks attached to a film, as WebVTT. */

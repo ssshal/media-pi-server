@@ -54,6 +54,11 @@ export function ensureDirectories(): void {
     config.assetsRoot, path.join(config.assetsRoot, "posters"),
     path.join(config.assetsRoot, "backdrops"), path.join(config.assetsRoot, "sprites"),
     path.join(config.assetsRoot, "carousel"),
+    path.join(config.assetsRoot, "ads"),
+    // Songs and books live in the media volume beside the films, not in the
+    // asset cache: they are streamed through the API with range requests rather
+    // than served statically, and on a Pi they are the same disk either way.
+    path.join(config.mediaRoot, "music"), path.join(config.mediaRoot, "books"),
     config.uploadsRoot
   ]) {
     if (dir) fs.mkdirSync(dir, { recursive: true });

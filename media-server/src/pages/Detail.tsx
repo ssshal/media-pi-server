@@ -1,35 +1,32 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Play, Plus, Check, Clock, Star, Calendar, Globe, User } from "lucide-react";
+import { Play, Plus, Check, Clock, Star, Calendar, Globe, Download } from "lucide-react";
 import MovieRow from "../components/MovieRow";
 import MovieCard from "../components/MovieCard";
+import Glass from "../components/Glass";
 import { BlockSkeleton } from "../components/Skeletons";
 import ErrorState from "../components/ErrorState";
-import { api, artworkUrl, mediaUrl } from "../lib/api";
+import { api, artworkUrl, movieDownloadUrl } from "../lib/api";
 import type { Movie } from "../lib/types";
 import { formatRuntime } from "../lib/format";
 import { getLocalProgress, readWatchlist } from "../lib/device";
 import { useSite } from "../lib/site";
 
-function Credit({ person }: { person: Movie["credits"][number] }) {
-  const photo = mediaUrl(person.photo_path);
-  return (
-    <div className="w-[104px] shrink-0 text-center">
-      <div className="mx-auto h-[104px] w-[104px] overflow-hidden rounded-full border border-stroke bg-void-3">
-        {photo ? (
-          <img src={photo} alt={person.name} loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <div className="grid h-full w-full place-items-center text-ink-faint">
-            <User className="h-7 w-7" />
-          </div>
-        )}
-      </div>
-      <p className="mt-2 line-clamp-2 text-[13px] leading-tight text-ink">{person.name}</p>
-      {person.character && <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-faint">{person.character}</p>}
-      <p className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-accent/70">{person.role}</p>
-    </div>
-  );
+/** The film's technical and production facts, in the order they are shown. */
+function factsFor(movie: Movie): [string, string | null | undefined][] {
+  return [
+    ["Director", movie.director],
+    ["Released", movie.release_date],
+    ["Country", movie.country],
+    ["Language", movie.language?.toUpperCase()],
+    ["Runtime", formatRuntime(movie.runtime_sec)],
+    ["Resolution", movie.width ? `${movie.width}×${movie.height}` : null],
+    ["Video", movie.video_codec?.toUpperCase()],
+    ["Audio", movie.audio_codec?.toUpperCase()],
+    ["File size", movie.file_bytes ? `${(movie.file_bytes / 1e9).toFixed(2)} GB` : null],
+    ["Views", movie.view_count ? String(movie.view_count) : null]
+  ];
 }
 
 export default function Detail() {
@@ -153,7 +150,7 @@ export default function Detail() {
               <Link
                 to="/watch/$slug"
                 params={{ slug: movie.slug }}
-                className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-6 py-3 text-sm font-semibold text-void transition hover:scale-[1.03]"
+                className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-6 py-3 text-sm font-semibold text-on-accent transition hover:scale-[1.03]"
               >
                 <Play className="h-4 w-4" fill="currentColor" />
                 {canResume ? "Resume" : "Play"}
@@ -165,64 +162,106 @@ export default function Detail() {
                 {inWatchlist ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 {inWatchlist ? "In watchlist" : "Watchlist"}
               </button>
+
+              {/*
+                The film as a file, for keeping.
+
+                A plain link to the attachment route rather than a fetch: the
+                browser streams it straight to disk, shows its own progress, and
+                resumes a dropped transfer — none of which a blob in memory can
+                do for a multi-gigabyte film.
+              */}
+              {config.allowDownloads && (
+                <a
+                  href={movieDownloadUrl(movie.id)}
+                  download
+                  className="glass inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm text-ink transition hover:text-accent"
+                >
+                  <Download className="h-4 w-4" />
+                  Download
+                  {movie.file_bytes ? (
+                    <span className="font-mono text-[10px] text-ink-faint">
+                      {(movie.file_bytes / 1e9).toFixed(2)} GB
+                    </span>
+                  ) : null}
+                </a>
+              )}
             </div>
           </div>
         </div>
 
         {/* -------------------------------------------------------- tabs */}
-        <div className="mt-12 flex gap-2 border-b border-stroke pb-px">
-          {(["details", "cast"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`relative px-4 py-2.5 text-[13px] capitalize transition ${
-                tab === t ? "text-accent" : "text-ink-faint hover:text-ink"
-              }`}
-            >
-              {t === "cast" ? `Cast (${actors.length})` : t}
-              {tab === t && (
-                <motion.span
-                  layoutId="tab-underline"
-                  className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-accent to-accent-2"
-                />
-              )}
-            </button>
-          ))}
-        </div>
+        {/*
+          One glass panel holds both tabs and their content.
 
-        <div className="py-8">
-          {tab === "details" ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ["Director", movie.director],
-                ["Released", movie.release_date],
-                ["Country", movie.country],
-                ["Language", movie.language?.toUpperCase()],
-                ["Runtime", formatRuntime(movie.runtime_sec)],
-                ["Resolution", movie.width ? `${movie.width}×${movie.height}` : null],
-                ["Video", movie.video_codec?.toUpperCase()],
-                ["Audio", movie.audio_codec?.toUpperCase()],
-                ["File size", movie.file_bytes ? `${(movie.file_bytes / 1e9).toFixed(2)} GB` : null],
-                ["Views", movie.view_count ? String(movie.view_count) : null]
-              ]
-                .filter(([, v]) => v)
-                .map(([label, value]) => (
-                  <div key={String(label)} className="glass rounded-[16px] px-4 py-3">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">{label}</p>
-                    <p className="mt-1 truncate text-[14px] text-ink">{value}</p>
-                  </div>
+          This used to be a header row sitting directly on the page and, under
+          "details", a dozen separate glass tiles — each with its own border and
+          hover sheen, which made a single film's facts read as a dashboard of
+          unrelated widgets. Everything now lives inside one surface, and the
+          facts inside it are a plain definition grid rather than cards.
+        */}
+        <Glass className="mt-12 p-5 sm:p-7">
+          <div className="flex gap-2 border-b border-stroke pb-px">
+            {(["details", "cast"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`relative px-4 py-2.5 text-[13px] capitalize transition ${
+                  tab === t ? "text-accent" : "text-ink-faint hover:text-ink"
+                }`}
+              >
+                {t === "cast" ? `Cast (${actors.length})` : t}
+                {tab === t && (
+                  <motion.span
+                    layoutId="tab-underline"
+                    className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-accent to-accent-2"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div className="pt-6">
+            {tab === "details" ? (
+              <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+                {factsFor(movie)
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={String(label)} className="min-w-0">
+                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                        {label}
+                      </dt>
+                      <dd className="mt-1 truncate text-[14px] text-ink">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+            ) : actors.length === 0 ? (
+              <p className="text-sm text-ink-faint">
+                No cast information yet{config.tmdbEnabled ? " — add a TMDB id in the admin panel to fill this automatically." : "."}
+              </p>
+            ) : (
+              /*
+                Names and roles only. TMDB supplies a photo for some people and
+                none for others, and a wall of empty avatar placeholders read as
+                a broken page; the text alone is what a viewer actually scans.
+              */
+              <ul className="grid gap-x-8 sm:grid-cols-2">
+                {actors.map((person) => (
+                  <li
+                    key={person.id}
+                    className="flex items-baseline justify-between gap-4 border-b border-stroke/70 py-3 last:border-b-0"
+                  >
+                    <span className="min-w-0 truncate text-[14px] text-ink">{person.name}</span>
+                    <span className="shrink-0 truncate font-mono text-[11px] text-ink-faint">
+                      {person.character ? `${person.character} · ` : ""}
+                      <span className="capitalize text-accent/70">{person.role}</span>
+                    </span>
+                  </li>
                 ))}
-            </div>
-          ) : actors.length === 0 ? (
-            <p className="text-sm text-ink-faint">
-              No cast information yet{config.tmdbEnabled ? " — add a TMDB id in the admin panel to fill this automatically." : "."}
-            </p>
-          ) : (
-            <div className="no-scrollbar flex gap-5 overflow-x-auto pb-2">
-              {actors.map((c) => <Credit key={c.id} person={c} />)}
-            </div>
-          )}
-        </div>
+              </ul>
+            )}
+          </div>
+        </Glass>
       </div>
 
       {similar.length > 0 && (

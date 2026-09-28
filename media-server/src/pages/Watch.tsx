@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Loader2, X } from "lucide-react";
+import { ArrowLeft, Download, Loader2, VolumeX, X } from "lucide-react";
 import {
   MediaPlayer,
   MediaProvider,
@@ -12,10 +12,11 @@ import {
 } from "@vidstack/react";
 import { DefaultVideoLayout, defaultLayoutIcons } from "@vidstack/react/player/layouts/default";
 
-import { api, artworkUrl, streamUrlWithDevice } from "../lib/api";
+import { api, artworkUrl, movieDownloadUrl, streamUrlWithDevice } from "../lib/api";
 import type { Movie } from "../lib/types";
 import { formatClock } from "../lib/format";
 import { getDeviceKey, getLocalProgress, saveLocalProgress, shouldCountView } from "../lib/device";
+import { useSite } from "../lib/site";
 import ErrorState from "../components/ErrorState";
 
 /** How far playback has to move before the position is written to localStorage. */
@@ -33,6 +34,44 @@ const SETTINGS_KEY = "ac_player";
 
 /** The app's speed ladder, which is narrower than the library's default. */
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+/**
+ * Below this width the player is treated as a phone, and the cover switches to
+ * the portrait poster. It matches Tailwind's `md` breakpoint, so the image
+ * changes at the same width the rest of the layout does.
+ */
+const NARROW_QUERY = "(max-width: 767px)";
+
+function isNarrowScreen(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(NARROW_QUERY).matches;
+}
+
+/**
+ * Pick the cover image that suits the screen rather than the film.
+ *
+ * A film has two artworks of very different shapes: a 2:3 portrait poster and a
+ * 16:9 backdrop. The player fills the whole viewport, so which one is the better
+ * cover depends entirely on the window: on a phone held upright the backdrop has
+ * to be scaled up hard to fill a tall frame, while on a laptop the poster would
+ * have to be cropped to a sliver. Both are the same film — this just chooses the
+ * one that needs the least cropping — and it re-chooses when the window is
+ * resized or the device is rotated.
+ */
+function useCoverSource(movie: Movie | null): string {
+  const [narrow, setNarrow] = useState(isNarrowScreen);
+
+  useEffect(() => {
+    const query = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  if (!movie) return "";
+  const poster = artworkUrl(movie, "poster");
+  const backdrop = artworkUrl(movie, "backdrop");
+  return narrow ? poster ?? backdrop ?? "" : backdrop ?? poster ?? "";
+}
 
 type SavedSettings = { volume?: number; muted?: boolean; rate?: number };
 
@@ -102,6 +141,7 @@ const KEY_SHORTCUTS: MediaKeyShortcuts = {
 export default function Watch() {
   const { slug } = useParams({ from: "/watch/$slug" });
   const navigate = useNavigate();
+  const { config } = useSite();
 
   /**
    * The player is reached through this handle for the handful of things a
@@ -116,6 +156,42 @@ export default function Watch() {
   const [resumedFrom, setResumedFrom] = useState<number | null>(null);
   const [deviceKey] = useState(() => getDeviceKey());
 
+  // Playback starts on its own, so the frame is never a black rectangle with no
+  // explanation: the overlay below covers the wait from opening the page to the
+  // first frame actually moving.
+  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [overlayDismissed, setOverlayDismissed] = useState(false);
+  /**
+   * How long the overlay has been up.
+   *
+   * The browser reports nothing useful while a progressive MP4 is being
+   * buffered — not a percentage, not an estimate — so the overlay cannot show a
+   * progress bar. A ticking count is the honest substitute: a large film over a
+   * slow link looks exactly like a broken page without it, and "12s" at least
+   * says the page is alive and still working.
+   */
+  const [waitedSec, setWaitedSec] = useState(0);
+  // Set only when the browser refused to autoplay with sound and the player
+  // restarted muted, which is a state the viewer has to be told about or the
+  // film appears to have no audio at all.
+  const [soundBlocked, setSoundBlocked] = useState(false);
+
+  // One forced-mute retry per page: a second attempt after a genuine playback
+  // failure would only mute the film for no reason.
+  const autoPlayRetryRef = useRef(false);
+  /**
+   * True while the mute in effect was imposed by the browser, not chosen by the
+   * viewer. Read by the storage adapter below so that this forced mute is never
+   * written to localStorage — otherwise a browser policy would silently become
+   * the viewer's saved preference and every later film would open silent.
+   */
+  const forcedMuteRef = useRef(false);
+
+  // The cover image, chosen for the shape of this screen. A hook, so it has to
+  // run above the early returns below.
+  const cover = useCoverSource(movie);
+
   // Where playback should begin, read before the player exists and applied the
   // moment the media will accept a seek. Cleared once it has been honoured.
   const resumeAtRef = useRef<number | null>(null);
@@ -124,10 +200,51 @@ export default function Watch() {
   const lastSavedRef = useRef(0);
   const movieIdRef = useRef<number | null>(null);
 
+  /**
+   * Whether the loading overlay should be on screen.
+   *
+   * It covers three waits at once, and each has its own exit: the film has not
+   * started (the player has not reported a first moving frame), the viewer has
+   * not dismissed it, and the file has not failed outright. Defined up here
+   * rather than next to the JSX because the counter below is a hook, and hooks
+   * cannot sit after the early returns further down.
+   */
+  const showLoading = !started && !overlayDismissed && !playbackError;
+
+  // Tick the wait counter for as long as — and only as long as — the overlay is
+  // up. Restarted for each film by the reset in the slug effect below.
+  useEffect(() => {
+    if (!showLoading) return;
+    const beganAt = Date.now();
+    setWaitedSec(0);
+    const id = window.setInterval(
+      () => setWaitedSec(Math.round((Date.now() - beganAt) / 1000)),
+      1000
+    );
+    return () => window.clearInterval(id);
+  }, [showLoading]);
+
   // ------------------------------------------------------------- load film
   useEffect(() => {
     if (!slug) return;
     let alive = true;
+
+    // The route component survives a move from one film to the next, so the
+    // player's own states are reset here rather than left over from the last
+    // film — otherwise the second film would open with no loading overlay and a
+    // stale "sound is off" pill.
+    setStarted(false);
+    setReady(false);
+    setOverlayDismissed(false);
+    setSoundBlocked(false);
+    // A decode failure belongs to the film that caused it, not to the next one:
+    // left in place it would suppress the new film's loading overlay and show the
+    // old film's error instead.
+    setPlaybackError(null);
+    setWaitedSec(0);
+    autoPlayRetryRef.current = false;
+    forcedMuteRef.current = false;
+
     api.movie(slug)
       .then((m) => {
         if (!alive) return;
@@ -240,6 +357,9 @@ export default function Watch() {
         return typeof saved === "boolean" ? saved : null;
       },
       async setMuted(muted) {
+        // A mute imposed by the browser's autoplay policy is not a preference;
+        // see forcedMuteRef.
+        if (forcedMuteRef.current && muted) return;
         writeSettings({ muted });
       },
       async getPlaybackRate() {
@@ -320,8 +440,68 @@ export default function Watch() {
 
   const onCanPlay = useCallback(() => {
     setPlaybackError(null);
+    setReady(true);
     applyResume();
   }, [applyResume]);
+
+  /** The first frame is moving: the loading overlay has done its job. */
+  const onPlaying = useCallback(() => {
+    setReady(true);
+    setStarted(true);
+  }, []);
+
+  /**
+   * Autoplay is a request, not a promise.
+   *
+   * Browsers refuse to start an unmuted film on their own until the reader has
+   * shown enough interest in the site — Safari on iOS refuses outright, while
+   * Chrome allows it once the domain is engaged enough. When that happens the
+   * film is started again with the sound off, which is always permitted, and a
+   * "tap to unmute" pill is put on screen: the alternative is a still poster
+   * that looks like the page simply did not work.
+   */
+  const onAutoPlayFail = useCallback((detail: { muted: boolean }) => {
+    const player = playerRef.current;
+    if (!player || autoPlayRetryRef.current) return;
+    // Already muted and still refused: this is not a policy refusal, and muting
+    // again cannot help.
+    if (detail.muted) return;
+
+    autoPlayRetryRef.current = true;
+    forcedMuteRef.current = true;
+    player.muted = true;
+    setSoundBlocked(true);
+    void player.play().catch(() => { /* the overlay keeps the play button reachable */ });
+  }, []);
+
+  const unmute = useCallback(() => {
+    // The viewer has now acted, so the sound setting is theirs to keep again.
+    forcedMuteRef.current = false;
+    const player = playerRef.current;
+    if (player) player.muted = false;
+    setSoundBlocked(false);
+  }, []);
+
+  /**
+   * What the loading overlay does when it is clicked.
+   *
+   * The overlay is a state, not a wall: clicking it asks for playback from the
+   * gesture the browser is waiting for and then gets out of the way, so the
+   * ordinary controls are usable even if the source cannot be played at all.
+   */
+  const startPlayback = useCallback(() => {
+    setOverlayDismissed(true);
+    const player = playerRef.current;
+    if (!player) return;
+    void player.play().catch(() => {
+      if (autoPlayRetryRef.current) return;
+      autoPlayRetryRef.current = true;
+      forcedMuteRef.current = true;
+      player.muted = true;
+      setSoundBlocked(true);
+      void player.play().catch(() => {});
+    });
+  }, []);
 
   /**
    * A file this browser cannot decode used to fail silently — a black rectangle
@@ -373,13 +553,12 @@ export default function Watch() {
       <div className="grid h-screen place-items-center bg-black text-white">
         <div className="text-center">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-accent" />
-          <p className="mt-3 text-sm">Loading movie…</p>
+          <p className="mt-3 text-sm">Loading film…</p>
+          <p className="mt-1 font-mono text-[11px] text-ink-faint">Fetching the details and the stream</p>
         </div>
       </div>
     );
   }
-
-  const poster = artworkUrl(movie, "backdrop") ?? artworkUrl(movie, "poster") ?? "";
 
   return (
     <div className="player-shell relative w-full overflow-hidden bg-black">
@@ -394,7 +573,12 @@ export default function Watch() {
         className="player-media"
         title={movie.title}
         src={{ src: streamUrlWithDevice(movie.id, deviceKey), type: "video/mp4" }}
-        poster={poster}
+        poster={cover}
+        // The film starts on its own: this page exists to be watched, and it is
+        // reached by pressing Play on the film page. Browsers may still refuse
+        // an unmuted start (see onAutoPlayFail), in which case playback is
+        // retried muted rather than left sitting on a still image.
+        autoPlay
         // Without this, iOS and Android Safari take the film fullscreen into
         // their own player the moment it starts, taking the amber chrome with it.
         playsInline
@@ -419,12 +603,18 @@ export default function Watch() {
         // (see lib/device.ts). This change stands on its own as hardening —
         // it makes the player do what the comment above claims it does.
         load="eager"
-        preload="metadata"
+        // Autoplay needs more than metadata: with `metadata` the picture stays
+        // on the poster until the browser decides to fetch the rest, which is
+        // exactly the stall the loading overlay below is here to cover. The
+        // player only ever requests one file, so this costs nothing extra.
+        preload="auto"
         streamType="on-demand"
         keyTarget="document"
         keyShortcuts={KEY_SHORTCUTS}
         storage={storage}
         onCanPlay={onCanPlay}
+        onPlaying={onPlaying}
+        onAutoPlayFail={onAutoPlayFail}
         onLoadedMetadata={applyResume}
         onTimeUpdate={onTimeUpdate}
         onSeeked={onSeeked}
@@ -433,7 +623,7 @@ export default function Watch() {
         onError={onError}
       >
         <MediaProvider>
-          <Poster className="vds-poster" src={poster} alt={movie.title} />
+          <Poster className="vds-poster" src={cover} alt={movie.title} />
         </MediaProvider>
 
         {/*
@@ -474,10 +664,114 @@ export default function Watch() {
                     {movie.year} · {movie.video_codec?.toUpperCase()} {movie.width}×{movie.height}
                   </p>
                 </div>
+
+                {/*
+                  Saving the film from the film itself.
+
+                  It sits inside the player's own chrome rather than over the top
+                  of it, so it travels into fullscreen with the picture, and it
+                  keeps the film's name — the server names the saved file after
+                  the title, not after the route.
+                */}
+                {config.allowDownloads && (
+                  <a
+                    href={movieDownloadUrl(movie.id)}
+                    download
+                    aria-label={`Download ${movie.title}`}
+                    title={`Download ${movie.title}`}
+                    className="glass pointer-events-auto ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-dim transition hover:text-accent"
+                  >
+                    <Download className="h-4 w-4" />
+                  </a>
+                )}
               </div>
             ),
           }}
         />
+
+        {/*
+          The wait, made visible.
+
+          Opening a film is never instant: the page fetches the record, the
+          player attaches a stream, and the browser buffers enough of it to
+          start. Without this the viewer stares at a still poster and cannot tell
+          a slow start from a page that has failed. The overlay names the film,
+          says what is happening, and — because it is also a button — hands the
+          browser the tap it needs if autoplay was refused outright.
+        */}
+        <AnimatePresence>
+          {showLoading && (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              role="button"
+              tabIndex={0}
+              aria-label="Start playback"
+              onClick={startPlayback}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  startPlayback();
+                }
+              }}
+              className="absolute inset-0 z-40 grid cursor-pointer place-items-center bg-scrim/70 px-6 text-center backdrop-blur-sm"
+            >
+              <div className="flex max-w-md flex-col items-center">
+                <Loader2 className="h-8 w-8 animate-spin text-accent" />
+                <p className="mt-4 font-display text-xl leading-tight text-art-ink sm:text-2xl">
+                  {movie.title}
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] text-art-faint">
+                  {ready ? "Starting playback…" : "Loading the film…"}
+                </p>
+
+                {/*
+                  The wait, explained once it has gone on long enough to look
+                  like a fault. Nothing here is a progress bar, because the
+                  browser genuinely does not expose one for a progressive MP4
+                  before playback begins; the film's own size is the fact that
+                  actually explains the delay.
+                */}
+                {waitedSec >= 5 && (
+                  <div className="mt-3 max-w-xs space-y-1 text-[12px] leading-relaxed text-art-dim">
+                    <p>Still working — {waitedSec}s.</p>
+                    <p>
+                      {movie.file_bytes
+                        ? `This film is ${(movie.file_bytes / 1e9).toFixed(2)} GB and starts once the browser has buffered enough of it.`
+                        : "This film starts once the browser has buffered enough of it."}
+                    </p>
+                    <p>Tap anywhere to ask it to start now.</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/*
+          The browser refused to start the film with sound, so it was started
+          muted. Said plainly, with the fix one tap away — silent playback with
+          no explanation reads as a broken film.
+        */}
+        <AnimatePresence>
+          {soundBlocked && (
+            <motion.button
+              key="sound-blocked"
+              type="button"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              onClick={unmute}
+              className="glass accent-glow absolute bottom-24 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full px-5 py-2.5 text-[13px] text-ink"
+            >
+              <VolumeX className="h-4 w-4 text-accent" />
+              Playing muted — tap for sound
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* resumed-from notice — the film has ALREADY resumed, this is a notice */}
         <AnimatePresence>
@@ -518,7 +812,7 @@ export default function Watch() {
 
         {/* A decode failure is explained rather than left as a black screen. */}
         {playbackError && (
-          <div className="absolute inset-0 z-50 grid place-items-center bg-void/85 px-6 backdrop-blur-sm">
+          <div className="absolute inset-0 z-50 grid place-items-center bg-scrim/85 px-6 backdrop-blur-sm">
             <div className="glass max-w-md rounded-2xl p-6 text-center">
               <p className="font-display text-lg text-ink">Cannot play this film</p>
               <p className="mt-2 text-[13px] leading-relaxed text-ink-dim">{playbackError}</p>
@@ -536,7 +830,7 @@ export default function Watch() {
                 </button>
                 <button
                   onClick={() => navigate({ to: "/movie/$slug", params: { slug: movie.slug } })}
-                  className="rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2 text-[13px] font-semibold text-void"
+                  className="rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2 text-[13px] font-semibold text-on-accent"
                 >
                   Back to details
                 </button>

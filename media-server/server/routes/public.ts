@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { db, hydrate, getSetting, type MovieRow } from "../db";
+import { db, hydrate, getSetting, readAdsBanner, type MovieRow } from "../db";
 import { tmdbEnabled } from "../lib/tmdb";
 import { touch, detach, snapshot } from "../lib/activity";
 
@@ -25,10 +25,18 @@ export default async function publicRoutes(app: FastifyInstance) {
 
   app.get("/config", async () => ({
     siteName: getSetting("site_name") ?? "Amber Cinema",
+    theme: getSetting("theme") ?? "amber",
     accent: getSetting("accent") ?? "amber",
     tmdbEnabled: tmdbEnabled(),
     allowDownloads: getSetting("allow_downloads") === "true"
   }));
+
+  // ------------------------------------------------------------ ads banner
+  //
+  // One optional image shown on the home page. Returns null rather than a
+  // placeholder when the admin has not uploaded one — the widget is skipped
+  // entirely in that case, so an empty slot never appears on the public site.
+  app.get("/ads", async () => ({ banner: readAdsBanner() }));
 
   // ------------------------------------------------------------ carousel
   //

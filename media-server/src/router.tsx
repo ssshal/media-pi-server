@@ -8,6 +8,10 @@ import Browse from "./pages/Browse";
 import Detail from "./pages/Detail";
 import Watch from "./pages/Watch";
 import Watchlist from "./pages/Watchlist";
+import Music from "./pages/Music";
+import TrackPage from "./pages/Track";
+import Books from "./pages/Books";
+import BookReader from "./pages/BookReader";
 import NotFound from "./pages/NotFound";
 import AdminGate from "./pages/admin/AdminGate";
 import Dashboard from "./pages/admin/Dashboard";
@@ -16,6 +20,9 @@ import Upload from "./pages/admin/Upload";
 import EditMovie from "./pages/admin/EditMovie";
 import Settings from "./pages/admin/Settings";
 import CarouselPanel from "./pages/admin/CarouselPanel";
+import AdsPanel from "./pages/admin/AdsPanel";
+import MusicPanel from "./pages/admin/MusicPanel";
+import BooksPanel from "./pages/admin/BooksPanel";
 
 /** Wraps a page in the keyed entrance animation, matching the old route tree. */
 const page = (node: ReactNode) => () => <PageRoute>{node}</PageRoute>;
@@ -93,6 +100,29 @@ const watchlistRoute = createRoute({
   component: page(<Watchlist />)
 });
 
+/*
+ * Music. The list is an ordinary site page — it wants the header and the search
+ * box — while the player mirrors `/music/$id` as its own route so a song can be
+ * linked to, bookmarked and reloaded directly.
+ */
+const musicRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: "/music",
+  component: page(<Music />)
+});
+
+const trackRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: "/music/$id",
+  component: page(<TrackPage />)
+});
+
+const booksRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: "/books",
+  component: page(<Books />)
+});
+
 // --------------------------------------------------------------- admin subtree
 
 const adminRoute = createRoute({
@@ -123,6 +153,24 @@ const adminCarouselRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "carousel",
   component: CarouselPanel
+});
+
+const adminMusicRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "music",
+  component: MusicPanel
+});
+
+const adminBooksRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "books",
+  component: BooksPanel
+});
+
+const adminAdsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "ads",
+  component: AdsPanel
 });
 
 const adminInboxRoute = createRoute({
@@ -165,6 +213,19 @@ const watchRoute = createRoute({
   )
 });
 
+/*
+ * The reader gets the window too, but it is a page rather than a takeover: it
+ * renders its own small bar and fills the rest with the document. Being outside
+ * the site layout means the sticky header and the aurora are not competing with
+ * a 300-page PDF for space, and an iframe that fills `h-screen` behaves the same
+ * on a phone and on a desktop.
+ */
+const bookReaderRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/books/$id",
+  component: BookReader
+});
+
 // --------------------------------------------------------------------- router
 
 const routeTree = rootRoute.addChildren([
@@ -173,17 +234,24 @@ const routeTree = rootRoute.addChildren([
     browseRoute,
     movieRoute,
     watchlistRoute,
+    musicRoute,
+    trackRoute,
+    booksRoute,
     adminRoute.addChildren([
       adminIndexRoute,
       adminLibraryRoute,
       adminUploadRoute,
       adminCarouselRoute,
+      adminAdsRoute,
+      adminMusicRoute,
+      adminBooksRoute,
       adminInboxRoute,
       adminMovieRoute,
       adminSettingsRoute
     ])
   ]),
-  watchRoute
+  watchRoute,
+  bookReaderRoute
 ]);
 
 export const router = createRouter({ routeTree });

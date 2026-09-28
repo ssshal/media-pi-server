@@ -149,7 +149,7 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
                 type="button"
                 onClick={() => go(index - 1)}
                 aria-label="Previous image"
-                className="grid h-8 w-8 place-items-center rounded-full text-ink-dim transition hover:bg-white/5 hover:text-accent"
+                className="grid h-8 w-8 place-items-center rounded-full text-ink-dim transition hover:bg-fill-strong hover:text-accent"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -157,7 +157,7 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
                 type="button"
                 onClick={() => go(index + 1)}
                 aria-label="Next image"
-                className="grid h-8 w-8 place-items-center rounded-full text-ink-dim transition hover:bg-white/5 hover:text-accent"
+                className="grid h-8 w-8 place-items-center rounded-full text-ink-dim transition hover:bg-fill-strong hover:text-accent"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -177,7 +177,7 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
                     className={`block h-1.5 rounded-full transition-all duration-300 ${
                       i === index
                         ? "w-6 bg-gradient-to-r from-accent to-accent-2"
-                        : "w-1.5 bg-white/30 group-hover:bg-white/60"
+                        : "w-1.5 bg-ink/30 group-hover:bg-ink/60"
                     }`}
                   />
                 </button>
@@ -190,7 +190,7 @@ export default function Carousel({ slides }: { slides: CarouselSlide[] }) {
       {/* Time until the next slide. Paused rather than unmounted on hover, so
           the bar does not disappear under the pointer. Omitted in Lite mode. */}
       {count > 1 && !reduced && !lite && (
-        <div className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-white/10">
+        <div className="absolute inset-x-0 bottom-0 z-10 h-[3px] bg-ink/10">
           <div
             key={index}
             className="carousel-progress h-full origin-left bg-gradient-to-r from-accent to-accent-2"

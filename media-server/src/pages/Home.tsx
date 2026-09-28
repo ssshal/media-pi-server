@@ -2,88 +2,73 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import Carousel from "../components/Carousel";
-import MovieRow from "../components/MovieRow";
-import MovieCard from "../components/MovieCard";
+import AdsBannerWidget from "../components/AdsBanner";
 import MovieGrid from "../components/MovieGrid";
-import { HeroSkeleton, RowSkeleton } from "../components/Skeletons";
+import ListSection from "../components/ListSection";
+import TrackList from "../components/TrackList";
+import BookList from "../components/BookList";
+import { HeroSkeleton } from "../components/Skeletons";
 import ErrorState from "../components/ErrorState";
 import { api } from "../lib/api";
-import type { CarouselSlide, Movie, ProgressEntry } from "../lib/types";
-import { percent } from "../lib/format";
+import type { AdsBanner, Book, CarouselSlide, Track } from "../lib/types";
 import { useSite } from "../lib/site";
-import { getAllLocalProgress } from "../lib/device";
 
-/** How many films the "Recently added" shelf holds. The grid below carries the rest. */
-const RECENT_SHELF = 16;
+/** How much of each library the home page shows before the "see more" link. */
+const PREVIEW = 20;
 
 /**
- * The home page, in three bands.
+ * The home page, in five bands.
  *
  *   1. A carousel of images the admin uploaded — this replaced the old
  *      full-bleed hero, which showed a featured film's backdrop and title.
- *   2. The "Recently added" shelf.
- *   3. The whole library as a grid, paged in as the viewer scrolls.
+ *   2. An optional ad image, if the admin has uploaded one.
+ *   3. The twenty newest films, as a grid.
+ *   4. The twenty newest songs, as a tracklist.
+ *   5. The twenty newest books, as a list.
  *
- * "Continue watching" rides between the two shelves. It is built from THIS
- * browser's own progress: the server is never told what this viewer has watched
- * or how far they got, only asked to resolve ids the browser already holds.
+ * The two shelves that used to sit here — "Recently added" and "Continue
+ * watching" — were removed on request: the newest films are already the first
+ * thing the grid shows, and a per-browser resume list belongs on the film page
+ * rather than on the front door.
+ *
+ * Each band is a window, not the whole library. Films, music and books all end
+ * in the same "see more" link through to the page that searches and filters
+ * them, which keeps one home page request per library instead of paging whole
+ * collections into the reader's scroll.
  */
 export default function Home() {
   const { config } = useSite();
   const [slides, setSlides] = useState<CarouselSlide[] | null>(null);
-  const [recent, setRecent] = useState<Movie[] | null>(null);
-  const [recentTotal, setRecentTotal] = useState(0);
-  const [continueWatching, setContinueWatching] = useState<ProgressEntry[]>([]);
+  const [banner, setBanner] = useState<AdsBanner | null>(null);
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [trackTotal, setTrackTotal] = useState(0);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [bookTotal, setBookTotal] = useState(0);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
 
-    const entries = Object.entries(getAllLocalProgress())
-      .map(([id, p]) => ({ movieId: Number(id), ...p }))
-      .filter(
-        (p) =>
-          Number.isInteger(p.movieId) &&
-          !p.completed &&
-          p.positionSec > 10 &&
-          p.durationSec > 0 &&
-          percent(p.positionSec, p.durationSec) < 92
-      )
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, 20);
-
-    const ids = entries.map((e) => e.movieId);
-
     Promise.all([
-      api.movies({ sort: "recent", limit: RECENT_SHELF }),
-      // A missing carousel must never take the home page down with it — the
-      // slides are decoration, the library is the page.
+      api.stats(),
+      // Every one of these is decoration beside the film grid, so a failure in
+      // any of them degrades to an empty section rather than taking the page
+      // down. The film grid loads itself and reports its own errors.
       api.carousel().catch(() => ({ slides: [] as CarouselSlide[] })),
-      ids.length
-        ? api.lookupMovies(ids).catch(() => ({ movies: [] as Movie[] }))
-        : Promise.resolve({ movies: [] as Movie[] })
+      api.ads().catch(() => ({ banner: null as AdsBanner | null })),
+      api.tracks({ sort: "recent", limit: PREVIEW }).catch(() => ({ tracks: [] as Track[], total: 0 })),
+      api.books({ sort: "recent", limit: PREVIEW }).catch(() => ({ books: [] as Book[], total: 0 }))
     ])
-      .then(([recentData, carouselData, found]) => {
+      .then(([stats, carouselData, adsData, trackData, bookData]) => {
         if (!alive) return;
-        setRecent(recentData.movies);
-        setRecentTotal(recentData.total);
+        setTotal(stats.movies);
         setSlides(carouselData.slides);
-
-        const byId = new Map(found.movies.map((m) => [m.id, m]));
-        setContinueWatching(
-          entries.flatMap<ProgressEntry>((e) => {
-            const movie = byId.get(e.movieId);
-            if (!movie) return [];
-            return [{
-              movie_id: e.movieId,
-              position_sec: e.positionSec,
-              duration_sec: e.durationSec,
-              completed: 0,
-              updated_at: new Date(e.updatedAt).toISOString(),
-              movie
-            }];
-          })
-        );
+        setBanner(adsData.banner);
+        setTracks(trackData.tracks);
+        setTrackTotal(trackData.total);
+        setBooks(bookData.books);
+        setBookTotal(bookData.total);
       })
       .catch((err) => alive && setError(err.message));
 
@@ -100,45 +85,76 @@ export default function Home() {
       ) : slides.length > 0 ? (
         <Carousel slides={slides} />
       ) : (
-        <BrandStrip siteName={config.siteName} total={recentTotal} />
+        <BrandStrip siteName={config.siteName} total={total} />
       )}
 
-      {/* ----------------------------------------------------------- shelves */}
-      <div className="relative z-10 mt-10 space-y-12">
-        {recent === null ? (
-          <>
-            <RowSkeleton />
-            <RowSkeleton />
-          </>
-        ) : (
-          recent.length > 0 && (
-            <MovieRow
-              title="Recently added"
-              subtitle={`The ${recent.length} newest of ${recentTotal}`}
-            >
-              {recent.map((m) => <MovieCard key={m.id} movie={m} />)}
-            </MovieRow>
-          )
-        )}
+      {/* Ads banner — rendered only when an admin has actually uploaded one. */}
+      {banner && <AdsBannerWidget banner={banner} />}
 
-        {continueWatching.length > 0 && (
-          <MovieRow title="Continue watching" subtitle="Picks up exactly where you stopped">
-            {continueWatching.map((entry) => (
-              <MovieCard
-                key={entry.movie_id}
-                movie={entry.movie}
-                progress={{ positionSec: entry.position_sec, durationSec: entry.duration_sec }}
-              />
-            ))}
-          </MovieRow>
-        )}
+      {/* ----------------------------------------------------------- films */}
+      <div className="relative z-10 mt-14">
+        <MovieGrid
+          title="Latest films"
+          sort="recent"
+          pageSize={PREVIEW}
+          seeMoreTo="/browse"
+          seeMoreLabel="See more films"
+          emptyState={<EmptyLibrary />}
+        />
       </div>
 
-      {/* -------------------------------------------------------- full grid */}
-      <div className="relative z-10 mt-14">
-        <MovieGrid title="All films" sort="recent" emptyState={<EmptyLibrary />} />
+      {/* ----------------------------------------------------------- music */}
+      <div className="relative z-10 mt-16">
+        <ListSection
+          title="Latest music"
+          count={
+            trackTotal > 0
+              ? `${trackTotal} ${trackTotal === 1 ? "song" : "songs"} · newest first`
+              : undefined
+          }
+          seeMoreTo="/music"
+          seeMoreLabel="See more music"
+        >
+          {tracks.length > 0 ? (
+            <TrackList tracks={tracks} />
+          ) : (
+            <EmptyNote>
+              No music yet. Songs added in the admin panel appear here as a tracklist — names and
+              singers, nothing else.
+            </EmptyNote>
+          )}
+        </ListSection>
+      </div>
+
+      {/* ----------------------------------------------------------- books */}
+      <div className="relative z-10 mt-16">
+        <ListSection
+          title="Latest books"
+          count={
+            bookTotal > 0
+              ? `${bookTotal} ${bookTotal === 1 ? "book" : "books"} · newest first`
+              : undefined
+          }
+          seeMoreTo="/books"
+          seeMoreLabel="See more books"
+        >
+          {books.length > 0 ? (
+            <BookList books={books} />
+          ) : (
+            <EmptyNote>
+              No books yet. PDFs uploaded in the admin panel appear here, and open in the reader.
+            </EmptyNote>
+          )}
+        </ListSection>
       </div>
     </div>
+  );
+}
+
+/** A quiet placeholder for a section that has nothing in it yet. */
+function EmptyNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="glass rounded-[18px] px-5 py-6 text-[13px] text-ink-dim">{children}</div>
   );
 }
 

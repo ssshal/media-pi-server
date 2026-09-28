@@ -135,10 +135,17 @@ required, works instantly:
 
 - Saved every ~5 s while playing, plus on pause, seek, and page-hide
   (`navigator.sendBeacon` so it survives tab close).
-- The home page renders a **"Continue Watching"** row, newest first, each card
-  showing a progress bar and "12 min left".
-- The player shows **"Resume from 42:17"** with a "Start over" option.
-- Mostly-watched films (>92%) are marked finished and drop out of the row.
+- The player shows **"Resume from 42:17"** with a "Start over" option, and the
+  film page's own button reads **Resume** instead of **Play**.
+- Mostly-watched films (>92%) are treated as finished and are not offered to
+  resume.
+
+**The home page row is gone.** A "Continue watching" shelf used to sit on the
+front page, resolved through `/api/movies/lookup`. It was removed on request, so
+the home page no longer reads a viewer's history at all — it now makes five
+requests, none of which mention this browser: the library count, the carousel, the
+ads banner, and the twenty newest songs and books. Resume still works everywhere
+it did, from the film page and in the player.
 
 **Its limitation, stated plainly:** localStorage belongs to one browser on one
 device. Clearing site data loses history, and progress does not follow you to
@@ -212,10 +219,24 @@ default.
       id, filename, bytes_total, bytes_received, status, created_at
 
     settings
-      key, value            -- site name, accent colour, featured film, toggles
+      key, value            -- site name, theme, accent, featured film, toggles
+
+    tracks                  -- music; text only, on purpose
+      id, title, artist, file_path, file_bytes, duration_sec,
+      audio_codec, bitrate, created_at, updated_at
+
+    books                   -- PDFs, read by the browser's own viewer
+      id, title, author, file_path, file_bytes, created_at, updated_at
 
 Indexes on `movies.slug`, `movies.status`, full-text search over title/overview,
 and `playback_progress(device_key, movie_id)`.
+
+The two library tables are the smallest in the schema, and that is the design.
+There is no artwork, no album, no series, no reading position and no page count:
+a song is a title and a singer, a book is a title and an author, and the public
+pages render exactly those. Nothing is derived on upload beyond one ffprobe (for
+a song's duration and codec), so adding a hundred songs costs a hundred file
+writes and no image work at all.
 
 ---
 
@@ -227,12 +248,28 @@ and `playback_progress(device_key, movie_id)`.
     GET    /api/movies/:slug           full detail + credits
     GET    /api/movies/:slug/similar
     GET    /api/movies/:id/stream      Range-aware video  ← the hot path
+    GET    /api/movies/:id/download    the same bytes, Content-Disposition: attachment
     GET    /api/movies/:id/subtitles   list of .vtt tracks
     GET    /api/genres
     GET    /api/progress/:deviceKey    resume positions for this device
     POST   /api/progress               save resume position
     POST   /api/watchlist              add / remove
     GET    /api/stats/public           library counters for the home page
+
+    GET    /api/tracks                 ?q &artist &sort &page &limit
+    GET    /api/tracks/artists         distinct singers + song counts
+    GET    /api/tracks/:id
+    GET    /api/tracks/:id/stream      Range-aware audio
+    GET    /api/tracks/:id/download    the same bytes, Content-Disposition: attachment
+    GET    /api/books                  ?q &author &sort &page &limit
+    GET    /api/books/authors          distinct authors + book counts
+    GET    /api/books/:id
+    GET    /api/books/:id/file         Range-aware PDF, inline, for the viewer
+    GET    /api/books/:id/download     the same PDF, Content-Disposition: attachment
+
+`q` on both libraries searches the title **and** the person in one pass. There is
+no separate "search by singer" endpoint because nobody thinks of those as two
+different questions — you type a name and you want the song either way.
 
 **Admin** (cookie-protected)
 
@@ -248,23 +285,43 @@ and `playback_progress(device_key, movie_id)`.
     GET    /api/admin/settings | PUT
     GET    /api/activity/stream        SSE — live viewer count & playback events
 
+    GET    /api/admin/tracks           ?q
+    POST   /api/admin/tracks           raw body; ?filename &title &artist
+    PATCH  /api/admin/tracks/:id       rename / re-credit
+    DELETE /api/admin/tracks/:id       row and file
+    GET    /api/admin/books            ?q
+    POST   /api/admin/books            raw body; ?filename &title &author
+    PATCH  /api/admin/books/:id
+    DELETE /api/admin/books/:id        row and file
+
+Uploads follow the same convention as artwork, carousel and ads: the body *is*
+the file, streamed to disk, with the metadata in the query string. No multipart
+parser anywhere in the project. Delete is a hard delete here, unlike films — a
+song or a book has no bin, because there is nothing to recover but a file the
+admin still has.
+
 ---
 
 ## 9. Docker topology
 
-    # docker-compose.yml (single service — deliberately simple)
+One service, one container. Every path the app writes is a **bind mount onto the
+Pi's own filesystem** — the container holds none of the library, so a rebuild is
+never a data-loss event:
+
+    # docker-compose.yml, as deployed on the Pi
     services:
-      mediastream:
-        image: media-pi-server:arm64
-        container_name: mediastream
+      amber-cinema:
+        build: .
+        image: amber-cinema:latest
+        container_name: amber-cinema
         restart: unless-stopped
         ports:
-          - "8080:8080"
+          - "${HOST_PORT:-8080}:8080"          # 80 on this Pi
         volumes:
-          - /mnt/media/library:/data/media      # movies (external SSD preferred)
-          - /mnt/media/inbox:/data/inbox        # watch folder
-          - ./data/db:/data/db                  # SQLite
-          - ./data/cache:/data/cache            # posters, sprites, derivatives
+          - /mnt/media/library:/data/media     # films, music/, books/
+          - /mnt/media/inbox:/data/inbox       # watch folder
+          - /mnt/media/cache:/data/cache       # posters, sprites, derivatives
+          - /mnt/media/db:/data/db             # media.db
         environment:
           - PORT=8080
           - MEDIA_ROOT=/data/media
@@ -275,7 +332,22 @@ and `playback_progress(device_key, movie_id)`.
           - NICE_LEVEL=10                 # keep background jobs polite
         healthcheck: curl -f http://localhost:8080/api/health
 
-Reachable at **http://raspberrypi.local:8080** (or http://10.0.80.38:8080).
+They are bind mounts and not copies — the host and the container see the same
+inode. Verified on the running Pi:
+
+    host:      267628  /mnt/media/library/top-gun-maverick-2022.mp4
+    container: 267628  /data/media/top-gun-maverick-2022.mp4
+
+The image still declares `VOLUME ["/data"]`, so Docker creates one anonymous
+volume mounted at `/data`. The four bind mounts above shadow its subdirectories,
+so it stays empty (0 B) and is inert — it is not where anything is stored.
+
+Songs and books are not separate volumes: the server creates `media/music` and
+`media/books` inside `MEDIA_ROOT` on first start (`ensureDirectories()` in
+`server/config.ts`), so they land on the same disk as the films.
+
+Reachable at **http://entertainment.local/** — this Pi publishes the container on
+host port 80 (`HOST_PORT` in its `.env`).
 
 Why one container: fewer moving parts on a 4 GB board. No separate reverse proxy,
 no separate database container. Docker's own healthcheck + `restart: unless-stopped`
@@ -290,7 +362,7 @@ arm64.** Options, in order of preference:
 
 | | Approach | Trade-off |
 |---|---|---|
-| **1 (recommended)** | **Build natively on the Pi** via a deploy script over the existing pi.sh SSH path. Multi-stage Dockerfile; the Node build gets `--max-old-space-size=2048` and the 2 GB swap absorbs peaks. | Native speed, no emulation. Slower than a laptop build (~5–15 min) and memory-tight — mitigated by Vite's light build. |
+| **1 (recommended)** | **Build natively on the Pi** via `scripts/deploy-pi.sh` over SSH. Multi-stage Dockerfile; the Node build gets `--max-old-space-size=2048` and the 2 GB swap absorbs peaks. | Native speed, no emulation. Slower than a laptop build (~5–15 min) and memory-tight — mitigated by Vite's light build. |
 | 2 | **buildx with the Pi as a remote builder** (`--driver docker-container`, ssh endpoint). Driven from the Mac, executed on the Pi. | Same cost as #1 but fully scripted from the Mac. Slightly more setup. |
 | 3 | **Cross-build on the Intel Mac via QEMU** (buildx + binfmt), ship `docker save` → scp → `docker load`. | Keeps the Pi pristine, but QEMU-emulated arm64 builds are **very** slow. Fallback only. |
 
@@ -300,9 +372,16 @@ arm64.
 
 Deployment is one script:
 
-    ./scripts/deploy.sh          # SSH to Pi, build image, restart container
-    ./scripts/logs.sh            # tail container logs
-    ./scripts/pi.sh '...'        # reuses the proven askpass SSH wrapper
+    ./scripts/deploy-pi.sh       # rsync source, build on the Pi, restart, health-check
+
+It targets `entertainment.local` as `sss` at `/home/sss/media-server`, using the
+`~/.ssh/pi_ed25519` key. Everything is overridable: `PI_HOST`, `PI_USER`,
+`PI_DIR`, `SSH_KEY`, and `SKIP_BUILD=1` to restart without rebuilding. Two files
+on the Pi are excluded from the sync and must stay that
+way: `.env` and `docker-compose.yml` — the latter because the Pi's copy holds
+the bind mounts in §9 while this repo's copy still declares named volumes, so
+syncing it over would start the container on empty volumes with an apparently
+empty library. The script checks for that mount and aborts if it is missing.
 
 ---
 

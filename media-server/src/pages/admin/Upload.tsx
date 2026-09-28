@@ -57,7 +57,7 @@ function Inbox() {
           </p>
         ) : (
           data.files.map((f) => (
-            <div key={f.name} className="flex flex-wrap items-center gap-3 rounded-[14px] bg-white/[0.03] px-4 py-3">
+            <div key={f.name} className="flex flex-wrap items-center gap-3 rounded-[14px] bg-fill-soft px-4 py-3">
               <FileVideo className="h-4 w-4 shrink-0 text-accent" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px]">{f.suggestedTitle}</p>
@@ -67,7 +67,7 @@ function Inbox() {
                 value={ids[f.name] ?? ""}
                 onChange={(e) => setIds({ ...ids, [f.name]: e.target.value })}
                 placeholder="TMDB id (optional)"
-                className="w-36 rounded-full border border-stroke bg-white/[0.04] px-3.5 py-2 font-mono text-[11px] focus:border-accent/60 focus:outline-none"
+                className="w-36 rounded-full border border-stroke bg-fill px-3.5 py-2 font-mono text-[11px] focus:border-accent/60 focus:outline-none"
               />
               <button
                 onClick={() => void importOne(f.name)}
@@ -153,7 +153,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
       .finally(() => { setBusy(false); setProgress(null); cancelRef.current = null; });
   };
 
-  const field = "w-full rounded-full border border-stroke bg-white/[0.04] px-5 py-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
+  const field = "w-full rounded-full border border-stroke bg-fill px-5 py-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
 
   return (
     <div className="space-y-4">
@@ -166,7 +166,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
             key={key}
             onClick={() => setTab(key)}
             className={`rounded-full px-4 py-2 text-[12px] transition ${
-              tab === key ? "bg-accent/15 text-accent" : "bg-white/5 text-ink-dim hover:text-ink"
+              tab === key ? "bg-accent/15 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
             }`}
           >
             {label}
@@ -194,7 +194,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
               }}
               onClick={() => fileInput.current?.click()}
               className={`mt-5 cursor-pointer rounded-[20px] border-2 border-dashed px-6 py-12 text-center transition ${
-                dragging ? "border-accent bg-accent/10" : "border-stroke hover:border-accent/50 hover:bg-white/[0.03]"
+                dragging ? "border-accent bg-accent/10" : "border-stroke hover:border-accent/50 hover:bg-fill-soft"
               }`}
             >
               <input
@@ -299,7 +299,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {preview.genres.map((g) => (
-                    <span key={g} className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-ink-dim">{g}</span>
+                    <span key={g} className="rounded-full bg-fill-strong px-2.5 py-1 text-[11px] text-ink-dim">{g}</span>
                   ))}
                 </div>
 
@@ -324,7 +324,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
                     <span>{stage}</span>
                     <span className="text-accent">{progress.percent.toFixed(1)}%</span>
                   </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-track">
                     <motion.div
                       className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2"
                       animate={{ width: `${progress.percent}%` }}
@@ -361,7 +361,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={() => navigate({ to: "/admin/movie/$id", params: { id: String(done.id) } })}
-                    className="rounded-full bg-white/10 px-4 py-2 text-[12px] text-ink hover:bg-white/15"
+                    className="rounded-full bg-fill-strong px-4 py-2 text-[12px] text-ink hover:bg-fill-max"
                   >
                     Edit details
                   </button>
@@ -378,7 +378,7 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
             <button
               onClick={start}
               disabled={!file || busy}
-              className="accent-glow mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 py-3.5 text-sm font-semibold text-void transition hover:scale-[1.02] disabled:opacity-35 disabled:hover:scale-100"
+              className="accent-glow mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 py-3.5 text-sm font-semibold text-on-accent transition hover:scale-[1.02] disabled:opacity-35 disabled:hover:scale-100"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
               {busy ? "Uploading…" : "Upload film"}

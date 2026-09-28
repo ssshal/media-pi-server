@@ -34,7 +34,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
         <Glass className="p-8" rounded="rounded-[28px]">
           <div className="mb-6 text-center">
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-2 shadow-[0_0_28px_color-mix(in_srgb,var(--color-accent)_45%,transparent)]">
-              <Lock className="h-5 w-5 text-void" />
+              <Lock className="h-5 w-5 text-on-accent" />
             </span>
             <h1 className="mt-4 font-display text-2xl">Control room</h1>
             <p className="mt-1 text-[13px] text-ink-dim">Enter the admin password to continue</p>
@@ -48,13 +48,13 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
               autoFocus
               placeholder="Admin password"
               aria-label="Admin password"
-              className="w-full rounded-full border border-stroke bg-white/[0.04] px-5 py-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
+              className="w-full rounded-full border border-stroke bg-fill px-5 py-3 text-sm text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40"
             />
             {error && <p className="px-2 text-[12px] text-danger">{error}</p>}
             <button
               type="submit"
               disabled={busy || !password}
-              className="accent-glow inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 py-3 text-sm font-semibold text-void transition hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
+              className="accent-glow inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 py-3 text-sm font-semibold text-on-accent transition hover:scale-[1.02] disabled:opacity-40 disabled:hover:scale-100"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               Sign in

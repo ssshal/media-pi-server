@@ -1,9 +1,12 @@
 import { getDeviceKey } from "./device";
-import type { AdminStats, CarouselSlide, Genre, Movie, SiteConfig, TmdbPreview, ConversionJob } from "./types";
+import type {
+  AdminStats, AdsBanner, ArtistName, AuthorName, Book, CarouselSlide, Genre, Movie, SiteConfig,
+  TmdbPreview, Track, ConversionJob
+} from "./types";
 
 // Re-exported so components can import the API client and the media URL helper
 // from a single place.
-export { mediaUrl, artworkUrl, carouselImageUrl } from "./types";
+export { mediaUrl, artworkUrl, carouselImageUrl, adsBannerUrl } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -47,12 +50,32 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const post = <T,>(p: string, body?: unknown) => request<T>(p, { method: "POST", body: JSON.stringify(body ?? {}) });
 
+/**
+ * Build a query string from the parameters that actually have a value.
+ *
+ * `limit: 20` and `q: undefined` have to be distinguished: an empty search box
+ * must send nothing at all, not `q=`, or the server would filter on the empty
+ * string.
+ */
+function toQuery(params: Record<string, string | number | undefined>): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== "") qs.set(k, String(v));
+  }
+  return qs.toString();
+}
+
 export const api = {
   // ---- public ----------------------------------------------------------
   config: () => request<SiteConfig>("/config"),
   stats: () => request<{ movies: number; genres: number; hours: number }>("/stats/public"),
   genres: () => request<Genre[]>("/genres"),
   carousel: () => request<{ slides: CarouselSlide[] }>("/carousel"),
+  /**
+   * The home page ad image. `banner` is null until an admin uploads one, and the
+   * home page renders nothing at all in that case.
+   */
+  ads: () => request<{ banner: AdsBanner | null }>("/ads"),
   movies: (params: Record<string, string | number | undefined> = {}) => {
     const qs = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") qs.set(k, String(v));
@@ -60,6 +83,26 @@ export const api = {
   },
   movie: (slug: string) => request<Movie>(`/movies/${slug}`),
   similar: (slug: string) => request<Movie[]>(`/movies/${slug}/similar`),
+
+  // ---- music -----------------------------------------------------------
+  //
+  // `q` searches song names AND singers, because a listener who types a name is
+  // asking about both at once. `artist` is the exact-match filter behind the
+  // list of singers on the music page.
+  tracks: (params: Record<string, string | number | undefined> = {}) =>
+    request<{ tracks: Track[]; total: number; page: number; limit: number }>(
+      `/tracks?${toQuery(params)}`
+    ),
+  track: (id: number) => request<Track>(`/tracks/${id}`),
+  trackArtists: () => request<ArtistName[]>("/tracks/artists"),
+
+  // ---- books -----------------------------------------------------------
+  books: (params: Record<string, string | number | undefined> = {}) =>
+    request<{ books: Book[]; total: number; page: number; limit: number }>(
+      `/books?${toQuery(params)}`
+    ),
+  book: (id: number) => request<Book>(`/books/${id}`),
+  bookAuthors: () => request<AuthorName[]>("/books/authors"),
 
   // Watch progress is NOT fetched from or sent to the server — it lives only in
   // this browser. "Continue watching" resolves the ids the browser already holds.
@@ -142,6 +185,54 @@ export const api = {
       remove: (id: number) => request<{ ok: true }>(`/admin/carousel/${id}`, { method: "DELETE" })
     },
 
+    // The single home page ads banner. `upload` posts the raw image bytes,
+    // exactly like the artwork and carousel endpoints, and doubles as the
+    // replace action: the server swaps the file and deletes the old one.
+    ads: {
+      status: () => request<{ banner: AdsBanner | null }>("/admin/ads"),
+      upload: (file: Blob) =>
+        request<{ banner: AdsBanner | null }>("/admin/ads", {
+          method: "POST",
+          body: file,
+          headers: { "Content-Type": "application/octet-stream" }
+        }),
+      remove: () => request<{ ok: true }>("/admin/ads", { method: "DELETE" })
+    },
+
+    // Music and books. Same raw-body upload convention as the artwork,
+    // carousel and ads endpoints; the metadata the file needs (a song's title
+    // and singer, a book's title and author) rides in the query string, so no
+    // multipart encoding is involved anywhere in the admin panel.
+    music: {
+      list: (q = "") => request<{ tracks: Track[] }>(`/admin/tracks${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+      upload: (file: File, meta: { title: string; artist: string }) => {
+        const qs = new URLSearchParams({ filename: file.name, title: meta.title, artist: meta.artist });
+        return request<Track>(`/admin/tracks?${qs}`, {
+          method: "POST",
+          body: file,
+          headers: { "Content-Type": "application/octet-stream" }
+        });
+      },
+      update: (id: number, patch: { title?: string; artist?: string }) =>
+        request<Track>(`/admin/tracks/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+      remove: (id: number) => request<{ ok: true }>(`/admin/tracks/${id}`, { method: "DELETE" })
+    },
+
+    books: {
+      list: (q = "") => request<{ books: Book[] }>(`/admin/books${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+      upload: (file: File, meta: { title: string; author: string }) => {
+        const qs = new URLSearchParams({ filename: file.name, title: meta.title, author: meta.author });
+        return request<Book>(`/admin/books?${qs}`, {
+          method: "POST",
+          body: file,
+          headers: { "Content-Type": "application/octet-stream" }
+        });
+      },
+      update: (id: number, patch: { title?: string; author?: string }) =>
+        request<Book>(`/admin/books/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+      remove: (id: number) => request<{ ok: true }>(`/admin/books/${id}`, { method: "DELETE" })
+    },
+
     // Chunked resumable upload. The raw chunk is sent by lib/upload.ts.
     uploads: {
       create: (filename: string, size: number) =>
@@ -176,4 +267,43 @@ export function streamUrl(movieId: number): string {
 export function streamUrlWithDevice(movieId: number, deviceKey: string): string {
   const params = new URLSearchParams({ device: deviceKey });
   return `/api/movies/${movieId}/stream?${params}`;
+}
+
+/**
+ * The song file, for an `<audio src>`.
+ *
+ * No device key, unlike the film stream: nothing about a track is tracked, so
+ * there is no identity to carry and no query string at all.
+ */
+export function trackStreamUrl(trackId: number): string {
+  return `/api/tracks/${trackId}/stream`;
+}
+
+/** The PDF, for the reader's iframe. */
+export function bookFileUrl(bookId: number): string {
+  return `/api/books/${bookId}/file`;
+}
+
+/*
+ * The download URLs.
+ *
+ * Each one is the same bytes as the stream or file URL beside it, on a route
+ * whose only difference is a `Content-Disposition: attachment` header — so the
+ * browser saves the file under the title the server chose, with the real
+ * extension, instead of navigating to it. Nothing is generated or re-encoded:
+ * a download is a file transfer, and the server hands over exactly what plays.
+ *
+ * A plain <a href> rather than a fetch: the browser's own downloader streams to
+ * disk and shows its progress, which is the only sane way to save a 6 GB film.
+ */
+export function movieDownloadUrl(movieId: number): string {
+  return `/api/movies/${movieId}/download`;
+}
+
+export function trackDownloadUrl(trackId: number): string {
+  return `/api/tracks/${trackId}/download`;
+}
+
+export function bookDownloadUrl(bookId: number): string {
+  return `/api/books/${bookId}/download`;
 }

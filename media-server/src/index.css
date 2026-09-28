@@ -5,6 +5,15 @@
    Warm projector light on near-black. One accent hue doing all the shouting.
    ========================================================================== */
 
+/*
+ * Colours, shape and type. The colour values here are the **Amber** theme — the
+ * default — and every other theme overrides them under
+ * `:root[data-theme="…"]` below. Nothing in this file or in a component may
+ * assume any of them is dark: `--color-void` means "the ground", which is paper
+ * in a light theme, and `text-void` is for text on an accent or status fill,
+ * where it contrasts in both directions because the status colours invert with
+ * the theme.
+ */
 @theme {
   --color-void:      #0a0705;
   --color-void-2:    #120c07;
@@ -18,9 +27,36 @@
   --color-accent-2:  #ff7a45;
   --color-accent-3:  #e8c35a;
 
+  /* Text and icons sitting *on* an accent gradient. Per theme, because an accent
+     that is bright on a dark ground is deep on a light one. */
+  --color-on-accent: #1a1209;
+
+  /* Bright on a dark ground, deep on a light one, so `text-void` on a filled
+     status chip always contrasts without needing a token of its own. */
   --color-success:   #4ade80;
   --color-danger:    #f87171;
   --color-warn:      #fbbf24;
+
+  /* Semantic surfaces. Replaces the `bg-white/[0.04]`-style literals the app
+     used before there were themes. */
+  --color-fill:        rgba(255, 246, 232, 0.04);  /* inputs */
+  --color-fill-soft:   rgba(255, 246, 232, 0.03);  /* info rows, list rows */
+  --color-fill-strong: rgba(255, 246, 232, 0.05);  /* icon discs, hovers */
+  --color-track:       rgba(255, 246, 232, 0.12);  /* progress / storage bars */
+  --color-fill-max:    rgba(255, 246, 232, 0.10);  /* chips, and hovers on them */
+
+  /*
+   * FIXED — deliberately never overridden by a theme.
+   *
+   * These are drawn *over artwork or over the video*: a carousel dot on a slide,
+   * a badge on a poster, the watch page's loading overlay. A theme-coloured wash
+   * over a film would be a defect, not a theme, so a light theme keeps these dark.
+   */
+  --color-scrim:      #0a0705;
+  --color-art-ink:    #f7f1e6;
+  --color-art-dim:    #b3a493;
+  --color-art-faint:  #7a6b5c;
+  --color-art-accent: #f5a524;
 
   --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -28,21 +64,333 @@
 
   --radius-card: 20px;
   --radius-panel: 28px;
+
+  --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Alternate accent presets, selectable in admin settings. */
-[data-accent="cyan"]   { --color-accent: #22d3ee; --color-accent-2: #6366f1; --color-accent-3: #67e8f9; }
-[data-accent="violet"] { --color-accent: #8b5cf6; --color-accent-2: #d946ef; --color-accent-3: #a78bfa; }
-[data-accent="crimson"]{ --color-accent: #f43f5e; --color-accent-2: #fb923c; --color-accent-3: #fda4af; }
-
+/*
+ * The default theme. `data-theme="amber"` matches no block below and lands here
+ * on purpose: the default is one place, not two.
+ *
+ * The glass, grain and orb values are plain custom properties rather than theme
+ * colours, so they live here instead of in `@theme`.
+ */
 :root {
-  --glass:      rgba(255, 246, 232, 0.055);
-  --glass-hi:   rgba(255, 246, 232, 0.10);
   --stroke:     rgba(255, 233, 200, 0.13);
   --stroke-hi:  rgba(255, 233, 200, 0.30);
+
+  --glass-grad:        linear-gradient(135deg, rgba(255,246,232,0.09), rgba(255,246,232,0.028));
+  --glass-strong-grad: linear-gradient(135deg, rgba(255,246,232,0.14), rgba(255,246,232,0.05));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(255,214,150,0.55), rgba(255,255,255,0.05) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(255,214,150,0.13), transparent 62%);
+  --glass-shadow:
+    0 8px 32px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,246,232,0.14),
+    inset 0 -1px 0 rgba(0,0,0,0.20);
+
+  --skeleton-bg:         rgba(255,246,232,0.055);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(255,235,200,0.13), transparent);
+
+  --grain-opacity: 0.035;
+  --orb-opacity:   1;
+
   --blur: 22px;
+
+  /* The film player is a dark theatre in every theme. See the .player-shell block. */
+  --player-ground: #0a0705;
+  --player-ink:    #f7f1e6;
+
   color-scheme: dark;
 }
+
+/* ==========================================================================
+   Themes
+   ==========================================================================
+   A theme is a *complete token set*, not a filter. `filter: invert()` was
+   rejected: it would invert the artwork, the player and the PDF viewer.
+
+   Rules for adding one:
+     1. Set every token below. A missing one silently inherits Amber's.
+     2. Declare `color-scheme`. It governs what the browser draws — scrollbars,
+        <select> popups and the native <audio controls> on /music/:id — and
+        nothing in CSS can fix its absence.
+     3. Never set --color-scrim, --color-art-* or --player-*: those are fixed.
+     4. Status colours invert with the ground (bright on dark, deep on light) so
+        `text-void` on a filled chip keeps contrasting.
+   ========================================================================== */
+
+/* Midnight — the neutral dark: no warm cast, cooler ink, brighter accents. */
+:root[data-theme="midnight"] {
+  --color-void:      #0a0b0e;
+  --color-void-2:    #0f1116;
+  --color-void-3:    #151922;
+
+  --color-ink:       #eceff5;
+  --color-ink-dim:   #a6adbb;
+  --color-ink-faint: #6d7482;
+
+  --color-accent:    #5ea9ff;
+  --color-accent-2:  #8b7bff;
+  --color-accent-3:  #7fd4ff;
+  --color-on-accent: #0a0b0e;
+  --color-art-accent: #7fd4ff;
+
+  --color-success:   #34d399;
+  --color-danger:    #fb7185;
+  --color-warn:      #fbbf24;
+
+  --color-fill:        rgba(226, 236, 250, 0.04);
+  --color-fill-soft:   rgba(226, 236, 250, 0.03);
+  --color-fill-strong: rgba(226, 236, 250, 0.055);
+  --color-track:       rgba(226, 236, 250, 0.13);
+  --color-fill-max:    rgba(226, 236, 250, 0.10);
+
+  --stroke:    rgba(214, 224, 240, 0.12);
+  --stroke-hi: rgba(214, 224, 240, 0.28);
+
+  --glass-grad:        linear-gradient(135deg, rgba(226,236,250,0.075), rgba(226,236,250,0.025));
+  --glass-strong-grad: linear-gradient(135deg, rgba(226,236,250,0.13), rgba(226,236,250,0.05));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(150,190,255,0.50), rgba(255,255,255,0.05) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(160,200,255,0.12), transparent 62%);
+  --glass-shadow:
+    0 8px 32px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(226,236,250,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.22);
+
+  --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.55);
+
+  --skeleton-bg:         rgba(226,236,250,0.05);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(190,215,255,0.12), transparent);
+
+  --grain-opacity: 0.03;
+  --orb-opacity:   1;
+
+  color-scheme: dark;
+}
+
+/* Nord — cold and quiet, for a room with a lot of daylight. */
+:root[data-theme="nord"] {
+  --color-void:      #0d141c;
+  --color-void-2:    #121b26;
+  --color-void-3:    #182430;
+
+  --color-ink:       #e5eaf2;
+  --color-ink-dim:   #a3b1c2;
+  --color-ink-faint: #6b7a8c;
+
+  --color-accent:    #88c0d0;
+  --color-accent-2:  #81a1c1;
+  --color-accent-3:  #a3be8c;
+  --color-on-accent: #0d141c;
+  --color-art-accent: #a8d4e0;
+
+  --color-success:   #a3be8c;
+  --color-danger:    #bf616a;
+  --color-warn:      #ebcb8b;
+
+  --color-fill:        rgba(216, 230, 244, 0.04);
+  --color-fill-soft:   rgba(216, 230, 244, 0.03);
+  --color-fill-strong: rgba(216, 230, 244, 0.055);
+  --color-track:       rgba(216, 230, 244, 0.13);
+  --color-fill-max:    rgba(216, 230, 244, 0.10);
+
+  --stroke:    rgba(200, 215, 230, 0.13);
+  --stroke-hi: rgba(200, 215, 230, 0.30);
+
+  --glass-grad:        linear-gradient(135deg, rgba(216,230,244,0.08), rgba(216,230,244,0.026));
+  --glass-strong-grad: linear-gradient(135deg, rgba(216,230,244,0.13), rgba(216,230,244,0.05));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(136,192,208,0.50), rgba(255,255,255,0.05) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(136,192,208,0.12), transparent 62%);
+  --glass-shadow:
+    0 8px 32px rgba(4,8,14,0.50),
+    inset 0 1px 0 rgba(216,230,244,0.13),
+    inset 0 -1px 0 rgba(0,0,0,0.22);
+
+  --shadow-card: 0 10px 40px rgba(3, 7, 12, 0.55);
+
+  --skeleton-bg:         rgba(216,230,244,0.05);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(136,192,208,0.12), transparent);
+
+  --grain-opacity: 0.03;
+  --orb-opacity:   1;
+
+  color-scheme: dark;
+}
+
+/* Forest — a warm dark without the orange. */
+:root[data-theme="forest"] {
+  --color-void:      #07110c;
+  --color-void-2:    #0b1a12;
+  --color-void-3:    #10231a;
+
+  --color-ink:       #e7f0e8;
+  --color-ink-dim:   #a2b6a8;
+  --color-ink-faint: #6b7f72;
+
+  --color-accent:    #8ed15f;
+  --color-accent-2:  #3fae7a;
+  --color-accent-3:  #d7e06a;
+  --color-on-accent: #07110c;
+  --color-art-accent: #a8e07a;
+
+  --color-success:   #6ee7a8;
+  --color-danger:    #f87171;
+  --color-warn:      #fcd34d;
+
+  --color-fill:        rgba(226, 244, 232, 0.04);
+  --color-fill-soft:   rgba(226, 244, 232, 0.03);
+  --color-fill-strong: rgba(226, 244, 232, 0.055);
+  --color-track:       rgba(226, 244, 232, 0.13);
+  --color-fill-max:    rgba(226, 244, 232, 0.10);
+
+  --stroke:    rgba(206, 232, 214, 0.13);
+  --stroke-hi: rgba(206, 232, 214, 0.30);
+
+  --glass-grad:        linear-gradient(135deg, rgba(226,244,232,0.075), rgba(226,244,232,0.026));
+  --glass-strong-grad: linear-gradient(135deg, rgba(226,244,232,0.13), rgba(226,244,232,0.05));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(142,209,95,0.50), rgba(255,255,255,0.05) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(142,209,95,0.13), transparent 62%);
+  --glass-shadow:
+    0 8px 32px rgba(0,0,0,0.50),
+    inset 0 1px 0 rgba(226,244,232,0.13),
+    inset 0 -1px 0 rgba(0,0,0,0.22);
+
+  --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.50);
+
+  --skeleton-bg:         rgba(226,244,232,0.05);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(142,209,95,0.12), transparent);
+
+  --grain-opacity: 0.035;
+  --orb-opacity:   0.95;
+
+  color-scheme: dark;
+}
+
+/*
+ * Daylight — the light theme. Ink on paper, glass as frosted white.
+ *
+ * Note what happens to the shared primitives here: the glass gradient becomes
+ * white-on-white (a lit panel), the panel shadow becomes a soft warm grey rather
+ * than black, the edge hairline goes dark so it still reads as an edge, and the
+ * orbs and grain drop to about half strength because a wash that is subtle on
+ * near-black is a stain on paper.
+ */
+:root[data-theme="daylight"] {
+  --color-void:      #f7f3ec;
+  --color-void-2:    #efe9de;
+  --color-void-3:    #e5ddd0;
+
+  --color-ink:       #1d1811;
+  --color-ink-dim:   #5c5348;
+  --color-ink-faint: #7d7466;
+
+  --color-accent:    #a34d07;
+  --color-accent-2:  #c2410c;
+  --color-accent-3:  #7c2d12;
+  --color-on-accent: #fffaf0;
+  --color-art-accent: #f5a524;
+
+  --color-success:   #15803d;
+  --color-danger:    #b91c1c;
+  --color-warn:      #92400e;
+
+  --color-fill:        rgba(29, 24, 17, 0.045);
+  --color-fill-soft:   rgba(29, 24, 17, 0.035);
+  --color-fill-strong: rgba(29, 24, 17, 0.06);
+  --color-track:       rgba(29, 24, 17, 0.14);
+  --color-fill-max:    rgba(29, 24, 17, 0.10);
+
+  --stroke:    rgba(29, 24, 17, 0.14);
+  --stroke-hi: rgba(29, 24, 17, 0.32);
+
+  --glass-grad:        linear-gradient(135deg, rgba(255,255,255,0.72), rgba(255,255,255,0.44));
+  --glass-strong-grad: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(255,255,255,0.62));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(29,24,17,0.16), rgba(29,24,17,0.02) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(255,255,255,0.90), transparent 62%);
+  --glass-shadow:
+    0 8px 26px rgba(74,58,34,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.90),
+    inset 0 -1px 0 rgba(74,58,34,0.05);
+
+  --shadow-card: 0 10px 30px rgba(74, 58, 34, 0.16);
+
+  --skeleton-bg:         rgba(29,24,17,0.06);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+
+  --grain-opacity: 0.018;
+  --orb-opacity:   0.45;
+
+  color-scheme: light;
+}
+
+/* Blush — the second light theme, with a rose cast. */
+:root[data-theme="blush"] {
+  --color-void:      #fdf3f4;
+  --color-void-2:    #f7e8ea;
+  --color-void-3:    #f0dce0;
+
+  --color-ink:       #241a1d;
+  --color-ink-dim:   #6b565b;
+  --color-ink-faint: #8b7378;
+
+  --color-accent:    #be185d;
+  --color-accent-2:  #a21caf;
+  --color-accent-3:  #9d174d;
+  --color-on-accent: #fff5f8;
+  --color-art-accent: #f0a0c0;
+
+  --color-success:   #15803d;
+  --color-danger:    #be123c;
+  --color-warn:      #b45309;
+
+  --color-fill:        rgba(36, 26, 29, 0.045);
+  --color-fill-soft:   rgba(36, 26, 29, 0.035);
+  --color-fill-strong: rgba(36, 26, 29, 0.06);
+  --color-track:       rgba(36, 26, 29, 0.14);
+  --color-fill-max:    rgba(36, 26, 29, 0.10);
+
+  --stroke:    rgba(36, 26, 29, 0.14);
+  --stroke-hi: rgba(36, 26, 29, 0.32);
+
+  --glass-grad:        linear-gradient(135deg, rgba(255,255,255,0.75), rgba(255,255,255,0.48));
+  --glass-strong-grad: linear-gradient(135deg, rgba(255,255,255,0.90), rgba(255,255,255,0.65));
+  --glass-edge-grad:   linear-gradient(140deg, rgba(36,26,29,0.16), rgba(36,26,29,0.02) 40%, transparent 70%);
+  --glass-sheen-grad:  radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+                                       rgba(255,255,255,0.90), transparent 62%);
+  --glass-shadow:
+    0 8px 26px rgba(80,40,55,0.13),
+    inset 0 1px 0 rgba(255,255,255,0.92),
+    inset 0 -1px 0 rgba(80,40,55,0.05);
+
+  --shadow-card: 0 10px 30px rgba(80, 40, 55, 0.17);
+
+  --skeleton-bg:         rgba(36,26,29,0.06);
+  --skeleton-shine-grad: linear-gradient(90deg, transparent, rgba(255,255,255,0.80), transparent);
+
+  --grain-opacity: 0.018;
+  --orb-opacity:   0.45;
+
+  color-scheme: light;
+}
+
+/*
+ * Accent presets, selectable in admin settings. They layer *on top of* the theme,
+ * so they are declared after the theme blocks — same specificity, later wins. Each
+ * one also carries the light variant used over artwork (`--color-art-accent`),
+ * because a deep accent that reads on paper does not read on a film.
+ *
+ * `accent = "theme"` writes no `data-accent` attribute at all, which is how a theme
+ * keeps its own trio.
+ */
+:root[data-accent="cyan"]    { --color-accent: #22d3ee; --color-accent-2: #6366f1; --color-accent-3: #67e8f9; --color-art-accent: #67e8f9; }
+:root[data-accent="violet"]  { --color-accent: #8b5cf6; --color-accent-2: #d946ef; --color-accent-3: #a78bfa; --color-art-accent: #a78bfa; }
+:root[data-accent="crimson"] { --color-accent: #f43f5e; --color-accent-2: #fb923c; --color-accent-3: #fda4af; --color-art-accent: #fda4af; }
+:root[data-accent="amber"]   { --color-accent: #f5a524; --color-accent-2: #ff7a45; --color-accent-3: #e8c35a; --color-art-accent: #f5a524; }
 
 /* Lite mode: for low-powered devices, drop the expensive effects. */
 [data-lite="true"] { --blur: 0px; }
@@ -80,17 +428,14 @@ body {
 
 .glass {
   position: relative;
-  background: linear-gradient(135deg, rgba(255,246,232,0.09), rgba(255,246,232,0.028));
+  background: var(--glass-grad);
   /* Declared unprefixed only: the build pipeline (Lightning CSS) adds the
      -webkit- prefix itself. Writing both by hand made it treat them as
      duplicates and emit only the prefixed form, which silently disabled the
      blur in Chromium. */
   backdrop-filter: blur(var(--blur)) saturate(180%);
   border: 1px solid var(--stroke);
-  box-shadow:
-    0 8px 32px rgba(0,0,0,0.45),
-    inset 0 1px 0 rgba(255,246,232,0.14),
-    inset 0 -1px 0 rgba(0,0,0,0.20);
+  box-shadow: var(--glass-shadow);
 }
 
 /* Gradient hairline: light catches the top-left edge and fades away. */
@@ -99,8 +444,7 @@ body {
   position: absolute; inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg,
-              rgba(255,214,150,0.55), rgba(255,255,255,0.05) 40%, transparent 70%);
+  background: var(--glass-edge-grad);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
           mask-composite: exclude;
@@ -110,13 +454,12 @@ body {
 /* Specular sheen that follows the pointer (set --mx/--my in JS). */
 .glass-sheen {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
-              rgba(255,214,150,0.13), transparent 62%);
+  background: var(--glass-sheen-grad);
   opacity: 0; transition: opacity .35s ease;
 }
 .glass:hover .glass-sheen { opacity: 1; }
 
-.glass-strong { background: linear-gradient(135deg, rgba(255,246,232,0.14), rgba(255,246,232,0.05)); }
+.glass-strong { background: var(--glass-strong-grad); }
 
 /* Amber glow used on primary actions and active states. */
 .accent-glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent),
@@ -159,10 +502,12 @@ body {
 .player-shell {
   --media-brand: var(--color-accent);
 
-  --media-controls-color: var(--color-ink);
-  --media-button-color: var(--color-ink);
+  /* Fixed dark-theatre values, NOT --color-ink/--color-void: in a light theme
+     those invert and the controls become black on black over the picture. */
+  --media-controls-color: var(--player-ink);
+  --media-button-color: var(--player-ink);
   --media-button-hover-bg: var(--color-accent);
-  --media-button-hover-color: var(--color-void);
+  --media-button-hover-color: var(--player-ground);
   --media-button-border-radius: 999px;
   /* The library's default touch target is already generous; this keeps it that
      way on the phones this player is mostly used from. */
@@ -200,7 +545,7 @@ body {
  */
 @media (pointer: fine) {
   .player-shell .vds-button:hover {
-    color: var(--color-void);
+    color: var(--player-ground);
   }
 }
 
@@ -217,6 +562,29 @@ body {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
+}
+
+/*
+ * The cover fills the frame, whatever shape the frame is.
+ *
+ * Two things are worth knowing about the element this lands on. Vidstack
+ * renders the poster as an `<img class="vds-poster">` directly — the class is on
+ * the image itself, not on a wrapper around it — and its own rules give that
+ * image `width/height: 100%` with no `object-fit` at all. The default for an
+ * `<img>` is `fill`, so the artwork was being *stretched* to the exact viewport
+ * at every window size: barely noticeable for a 16:9 backdrop on a laptop, and
+ * badly squashed on a phone held upright.
+ *
+ * `cover` crops to fill instead, and never distorts. It is set on `.vds-poster`
+ * rather than only on a descendant `img` because the library's inner-image rule
+ * is `object-fit: inherit` — so one declaration covers both shapes of poster
+ * markup. Which of the film's two artworks is used is decided in Watch.tsx,
+ * where the screen's orientation is known: the portrait poster on phones, the
+ * wide backdrop elsewhere, which is also what keeps the crop small on both.
+ */
+.player-shell .vds-poster {
+  object-fit: cover;
+  object-position: center;
 }
 
 /* Only the dedicated watch page needs full-viewport native-video sizing. */
@@ -294,7 +662,8 @@ body {
 }
 
 .grain::after {
-  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .035;
+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -324,12 +693,12 @@ body {
 
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 .skeleton {
-  position: relative; overflow: hidden; background: rgba(255,246,232,0.055);
+  position: relative; overflow: hidden; background: var(--skeleton-bg);
   border-radius: 12px;
 }
 .skeleton::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255,235,200,0.13), transparent);
+  background: var(--skeleton-shine-grad);
   animation: shimmer 1.6s infinite;
 }
 

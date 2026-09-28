@@ -4,15 +4,16 @@ import type { Readable } from "node:stream";
 import path from "node:path";
 import fsp from "node:fs/promises";
 import fs from "node:fs";
-import { db, hydrate, getSetting, setSetting, setMovieGenres, replaceCredits, type MovieRow, type CreditRow, type CarouselSlideRow } from "../db";
+import { db, hydrate, getSetting, setSetting, setMovieGenres, replaceCredits, readAdsBanner, type MovieRow, type CreditRow, type CarouselSlideRow, type AdsBanner } from "../db";
 import { config } from "../config";
 import { checkPassword, setSessionCookie, clearSessionCookie, isAdmin } from "../lib/auth";
 import { slugify } from "../lib/paths";
 import { lookupById, tmdbEnabled, downloadImage, resetArtworkHost, artworkHostBlocked } from "../lib/tmdb";
 import { ingestFile, titleFromFilename } from "../lib/ingest";
-import { convertToWebMp4, probe, extractArtwork, normalizeArtwork, normalizeImage, CAROUSEL_SIZE } from "../lib/ffprobe";
+import { convertToWebMp4, probe, extractArtwork, normalizeArtwork, normalizeImage, normalizeBanner, CAROUSEL_SIZE } from "../lib/ffprobe";
 import { subscribe, snapshot, broadcast } from "../lib/activity";
 import { pipeline } from "node:stream/promises";
+import adminLibraryRoutes from "./admin-library";
 
 const MAX_CHUNK_BYTES = 64 * 1024 * 1024;
 
@@ -24,6 +25,14 @@ async function freeBytes(): Promise<number> {
     return Number.MAX_SAFE_INTEGER;
   }
 }
+
+/**
+ * The themes the client knows how to render. Kept here as well as in index.css so
+ * a bad value is refused at the API instead of silently falling through to the
+ * default palette. Adding a theme means adding it in both places, plus a row in
+ * the admin Settings picker.
+ */
+const THEMES = ["amber", "midnight", "nord", "forest", "daylight", "blush"];
 
 export default async function adminRoutes(app: FastifyInstance) {
   // -------------------------------------------------------------- session
@@ -56,6 +65,12 @@ export default async function adminRoutes(app: FastifyInstance) {
   });
 
   app.get("/me", async () => ({ ok: true, tmdbEnabled: tmdbEnabled() }));
+
+  // Music and books are handled in their own module — this file is long enough
+  // with films alone. Registering it as a child plugin of this one means it
+  // inherits both the `/api/admin` prefix and the sign-in hook above, rather
+  // than having to repeat either.
+  await app.register(adminLibraryRoutes);
 
   // ---------------------------------------------------------------- stats
   app.get("/stats", async () => {
@@ -638,18 +653,99 @@ export default async function adminRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  // ---------------------------------------------------------- ads banner
+  //
+  // A single optional image on the home page, directly under the carousel. It is
+  // the one image on the site that is NOT cropped into a fixed slot: the admin
+  // draws their own artwork, so it is stored at its original proportions and the
+  // home page renders it at that same ratio. Uploading again replaces it (the
+  // previous file is deleted), and removing it clears the settings keys, which
+  // is what makes the home page drop the section entirely.
+
+  /** Where the current banner lives on disk, or null when there is none. */
+  function adsBannerAbsolute(): { absolute: string; banner: AdsBanner } | null {
+    const banner = readAdsBanner();
+    if (!banner) return null;
+    // Rebuilt from the asset root rather than trusted as a path: the value came
+    // out of our own database, but it is still a stored string.
+    const absolute = path.resolve(config.assetsRoot, banner.path);
+    const root = path.resolve(config.assetsRoot) + path.sep;
+    if (!absolute.startsWith(root)) return null;
+    return { absolute, banner };
+  }
+
+  async function deleteAdsBannerFile(): Promise<void> {
+    const existing = adsBannerAbsolute();
+    if (existing) await fsp.rm(existing.absolute, { force: true });
+  }
+
+  app.get("/ads", async () => ({ banner: readAdsBanner() }));
+
+  // Upload or replace. The body is the raw image, matching the carousel route.
+  app.post("/ads", { bodyLimit: MAX_IMAGE_BYTES }, async (req, reply) => {
+    await fsp.mkdir(config.uploadsRoot, { recursive: true });
+    const temp = path.join(config.uploadsRoot, "ads-" + crypto.randomUUID());
+
+    try {
+      await pipeline(req.body as unknown as Readable, fs.createWriteStream(temp));
+
+      // A fresh random name each time: that is what makes replacing the banner
+      // safe under the long /media cache, exactly as with carousel slides.
+      const name = crypto.randomUUID() + ".jpg";
+      const absolute = path.join(config.assetsRoot, "ads", name);
+      await fsp.mkdir(path.dirname(absolute), { recursive: true });
+
+      const size = await normalizeBanner(temp, absolute);
+      if (!size) {
+        await fsp.rm(absolute, { force: true });
+        return reply.code(400).send({
+          error: "That file could not be read as an image. Use a JPEG, PNG or WebP."
+        });
+      }
+
+      // Only once the new file is safely written is the old one removed.
+      await deleteAdsBannerFile();
+
+      setSetting("ads_banner_path", "ads/" + name);
+      setSetting("ads_banner_width", String(size.width));
+      setSetting("ads_banner_height", String(size.height));
+
+      return reply.code(201).send({ banner: readAdsBanner() });
+    } finally {
+      await fsp.rm(temp, { force: true });
+    }
+  });
+
+  app.delete("/ads", async () => {
+    await deleteAdsBannerFile();
+    setSetting("ads_banner_path", "");
+    setSetting("ads_banner_width", "0");
+    setSetting("ads_banner_height", "0");
+    return { ok: true };
+  });
+
   // ------------------------------------------------------------- settings
   app.get("/settings", async () => ({
     site_name: getSetting("site_name"),
+    theme: getSetting("theme"),
     accent: getSetting("accent"),
     featured_movie_id: getSetting("featured_movie_id"),
     allow_downloads: getSetting("allow_downloads"),
     tmdbEnabled: tmdbEnabled()
   }));
 
-  app.put("/settings", async (req) => {
+  app.put("/settings", async (req, reply) => {
     const body = req.body as Record<string, unknown>;
-    for (const key of ["site_name", "accent", "featured_movie_id", "allow_downloads"]) {
+
+    // The theme is checked against the list rather than stored as given: an
+    // unknown `data-theme` matches no block in index.css, so the site would fall
+    // back to its bare :root defaults — a broken-looking page rather than an
+    // error anyone could act on.
+    if (body.theme !== undefined && !THEMES.includes(String(body.theme))) {
+      return reply.code(400).send({ error: `Unknown theme: ${String(body.theme)}` });
+    }
+
+    for (const key of ["site_name", "theme", "accent", "featured_movie_id", "allow_downloads"]) {
       if (body[key] !== undefined) setSetting(key, String(body[key]));
     }
     broadcast();

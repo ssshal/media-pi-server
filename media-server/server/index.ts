@@ -9,6 +9,8 @@ import { config, ensureDirectories, auditConfig } from "./config";
 import { migrate } from "./db";
 import publicRoutes from "./routes/public";
 import streamRoutes from "./routes/stream";
+import musicRoutes from "./routes/music";
+import bookRoutes from "./routes/books";
 import adminRoutes from "./routes/admin";
 
 async function main() {
@@ -39,6 +41,10 @@ async function main() {
 
   await app.register(publicRoutes, { prefix: "/api" });
   await app.register(streamRoutes, { prefix: "/api" });
+  // Music and books are public in exactly the way the film library is: anyone
+  // who can reach the site can stream and read. Only the admin area is gated.
+  await app.register(musicRoutes, { prefix: "/api" });
+  await app.register(bookRoutes, { prefix: "/api" });
   await app.register(adminRoutes, { prefix: "/api/admin" });
 
   // Posters, backdrops and people photos. `immutable` is safe because filenames

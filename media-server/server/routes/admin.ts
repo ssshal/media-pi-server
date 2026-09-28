@@ -10,12 +10,75 @@ import { checkPassword, setSessionCookie, clearSessionCookie, isAdmin } from "..
 import { slugify } from "../lib/paths";
 import { lookupById, tmdbEnabled, downloadImage, resetArtworkHost, artworkHostBlocked } from "../lib/tmdb";
 import { ingestFile, titleFromFilename } from "../lib/ingest";
+import { saveTrack, saveBook } from "../lib/library";
+import { parseIds } from "../lib/parse-ids";
 import { convertToWebMp4, probe, extractArtwork, normalizeArtwork, normalizeImage, normalizeBanner, CAROUSEL_SIZE } from "../lib/ffprobe";
 import { subscribe, snapshot, broadcast } from "../lib/activity";
 import { pipeline } from "node:stream/promises";
 import adminLibraryRoutes from "./admin-library";
 
 const MAX_CHUNK_BYTES = 64 * 1024 * 1024;
+
+/**
+ * What an upload session can be carrying. One transfer protocol serves all
+ * three, and each kind has its own ingest at the end of it.
+ */
+const UPLOAD_KINDS = ["movie", "track", "book"] as const;
+type UploadKind = (typeof UPLOAD_KINDS)[number];
+
+/** Trimmed string from a completion body; empty means "not supplied". */
+function bodyText(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim();
+  return text === "" ? null : text;
+}
+
+/**
+ * Turn a finished upload session into a library record.
+ *
+ * One transfer protocol carries three kinds of media, and this is the single
+ * place that knows what each kind means. The kind is read from the session row
+ * rather than the request, so a session opened for a song can only ever become a
+ * song — the completion body carries metadata, never a decision about storage.
+ */
+async function finishUpload(
+  session: { filename: string; kind: string },
+  partPath: string,
+  body: Record<string, unknown>,
+  log: (message: string) => void
+): Promise<unknown> {
+  if (session.kind === "track") {
+    return saveTrack({
+      tempPath: partPath,
+      originalFilename: session.filename,
+      title: bodyText(body.title),
+      artist: bodyText(body.artist)
+    });
+  }
+
+  if (session.kind === "book") {
+    return saveBook({
+      tempPath: partPath,
+      originalFilename: session.filename,
+      title: bodyText(body.title),
+      author: bodyText(body.author)
+    });
+  }
+
+  const rawId = body.tmdbId;
+  const parsedId = rawId !== undefined && rawId !== null && String(rawId).trim() !== "" ? Number(rawId) : null;
+
+  const movie = await ingestFile({
+    tempPath: partPath,
+    originalFilename: session.filename,
+    tmdbId: parsedId !== null && Number.isFinite(parsedId) ? parsedId : null,
+    titleOverride: bodyText(body.title),
+    yearOverride: body.year !== undefined && body.year !== null && body.year !== "" ? Number(body.year) : null,
+    overviewOverride: bodyText(body.overview),
+    log
+  });
+  return hydrate([movie])[0];
+}
 
 async function freeBytes(): Promise<number> {
   try {
@@ -206,21 +269,83 @@ export default async function adminRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
-  /** Permanent deletion: removes the database row AND the file on disk. */
-  app.delete("/movies/:id/purge", async (req, reply) => {
-    const id = Number((req.params as { id: string }).id);
-    const movie = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
-    if (!movie) return reply.code(404).send({ error: "Film not found" });
-
+  /**
+   * Remove a film's file and its generated artwork.
+   *
+   * The path came out of our own database, but it is still a stored string that
+   * becomes an unlink, so it goes through the same containment check the streaming
+   * routes use. Shared with the bulk purge so the two cannot drift.
+   */
+  async function purgeMovieFiles(movie: MovieRow): Promise<void> {
     const root = path.resolve(config.mediaRoot) + path.sep;
     const absolute = path.resolve(config.mediaRoot, movie.file_path);
     if (absolute.startsWith(root)) await fsp.rm(absolute, { force: true });
 
     if (movie.poster_path) await fsp.rm(path.join(config.assetsRoot, movie.poster_path), { force: true });
     if (movie.backdrop_path) await fsp.rm(path.join(config.assetsRoot, movie.backdrop_path), { force: true });
+  }
 
+  /** Permanent deletion: removes the database row AND the file on disk. */
+  app.delete("/movies/:id/purge", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const movie = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+    if (!movie) return reply.code(404).send({ error: "Film not found" });
+
+    await purgeMovieFiles(movie);
     db.prepare("DELETE FROM movies WHERE id = ?").run(id);
     return { ok: true };
+  });
+
+  // ------------------------------------------------------ bulk actions
+  /**
+   * One action applied to a selection of films.
+   *
+   * Deliberately the *same* three actions as the single row — bin, restore, purge —
+   * rather than a new, more powerful "bulk delete". Selecting twenty films is not
+   * consent to delete their files; only `purge` does that, in bulk or not.
+   *
+   * The answer is per item. A stale list is the realistic failure here (a film
+   * binned in another tab), and the admin should read "17 moved to the bin, 1 was
+   * already there" rather than a bare ok or an unexplained error.
+   */
+  app.post("/movies/bulk", async (req, reply) => {
+    const { ids, action } = (req.body ?? {}) as { ids?: unknown; action?: unknown };
+    const clean = parseIds(ids);
+    if (clean === null) return reply.code(400).send({ error: "ids must be an array of numbers" });
+    if (action !== "bin" && action !== "restore" && action !== "purge") {
+      return reply.code(400).send({ error: "action must be bin, restore or purge" });
+    }
+
+    const failed: { id: number; error: string }[] = [];
+    let done = 0;
+
+    for (const id of clean) {
+      const movie = db.prepare("SELECT * FROM movies WHERE id = ?").get(id) as MovieRow | undefined;
+      if (!movie) {
+        failed.push({ id, error: "Film not found" });
+        continue;
+      }
+
+      try {
+        if (action === "bin") {
+          const info = db.prepare("UPDATE movies SET deleted_at = datetime('now') WHERE id = ? AND deleted_at IS NULL").run(id);
+          if (info.changes === 0) {
+            failed.push({ id, error: "Already in the bin" });
+            continue;
+          }
+        } else if (action === "restore") {
+          db.prepare("UPDATE movies SET deleted_at = NULL WHERE id = ?").run(id);
+        } else {
+          await purgeMovieFiles(movie);
+          db.prepare("DELETE FROM movies WHERE id = ?").run(id);
+        }
+        done += 1;
+      } catch (err) {
+        failed.push({ id, error: (err as Error).message });
+      }
+    }
+
+    return { requested: clean.length, done, failed };
   });
 
   app.post("/movies/:id/feature", async (req) => {
@@ -395,8 +520,15 @@ export default async function adminRoutes(app: FastifyInstance) {
   // Chunked rather than multipart so a multi-GB file over Wi-Fi survives a
   // dropped connection: the client asks where it got to and continues.
   app.post("/uploads", async (req, reply) => {
-    const { filename, size } = req.body as { filename?: string; size?: number };
+    const { filename, size, kind } = req.body as { filename?: string; size?: number; kind?: string };
     if (!filename) return reply.code(400).send({ error: "filename is required" });
+
+    // Films are the default because they were the only caller before round 5;
+    // an unknown kind is refused rather than quietly treated as a film.
+    const uploadKind: UploadKind = kind === undefined || kind === "" ? "movie" : (kind as UploadKind);
+    if (!UPLOAD_KINDS.includes(uploadKind)) {
+      return reply.code(400).send({ error: `Unknown upload kind: ${String(kind)}` });
+    }
 
     const total = Number(size ?? 0);
     if (total > 0) {
@@ -409,8 +541,8 @@ export default async function adminRoutes(app: FastifyInstance) {
     }
 
     const id = crypto.randomUUID();
-    db.prepare("INSERT INTO upload_sessions (id, filename, total_bytes, received_bytes) VALUES (?, ?, ?, 0)")
-      .run(id, path.basename(filename), total);
+    db.prepare("INSERT INTO upload_sessions (id, filename, kind, total_bytes, received_bytes) VALUES (?, ?, ?, ?, 0)")
+      .run(id, path.basename(filename), uploadKind, total);
     await fsp.writeFile(path.join(config.uploadsRoot, id + ".part"), Buffer.alloc(0));
     return { id, received: 0 };
   });
@@ -479,24 +611,12 @@ export default async function adminRoutes(app: FastifyInstance) {
     const partPath = path.join(config.uploadsRoot, id + ".part");
     if (!fs.existsSync(partPath)) return reply.code(410).send({ error: "Upload data is gone" });
 
-    const body = (req.body ?? {}) as {
-      tmdbId?: number | string | null; title?: string | null; year?: number | string | null; overview?: string | null;
-    };
-    const rawId = body.tmdbId;
-    const parsedId = rawId !== undefined && rawId !== null && String(rawId).trim() !== "" ? Number(rawId) : null;
+    const body = (req.body ?? {}) as Record<string, unknown>;
 
     try {
-      const movie = await ingestFile({
-        tempPath: partPath,
-        originalFilename: session.filename,
-        tmdbId: parsedId !== null && Number.isFinite(parsedId) ? parsedId : null,
-        titleOverride: body.title ?? null,
-        yearOverride: body.year !== undefined && body.year !== null && body.year !== "" ? Number(body.year) : null,
-        overviewOverride: body.overview ?? null,
-        log: (m) => app.log.info("[" + id + "] " + m)
-      });
+      const record = await finishUpload(session, partPath, body, (m) => app.log.info("[" + id + "] " + m));
       db.prepare("UPDATE upload_sessions SET status = 'complete', updated_at = datetime('now') WHERE id = ?").run(id);
-      return hydrate([movie])[0];
+      return record;
     } catch (err) {
       const message = (err as Error).message;
       db.prepare("UPDATE upload_sessions SET status = 'failed', error = ?, updated_at = datetime('now') WHERE id = ?")

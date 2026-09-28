@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search, Pencil, Trash2, Star, Wand2, RotateCcw, Loader2, XCircle, Film } from "lucide-react";
 import Glass from "../../components/Glass";
+import BulkBar from "../../components/BulkBar";
 import { api, artworkUrl } from "../../lib/api";
+import { bulkMessage } from "../../lib/bulk";
 import type { Movie } from "../../lib/types";
 import { formatBytes, formatRuntime } from "../../lib/format";
 
@@ -12,6 +14,9 @@ export default function Library() {
   const [trash, setTrash] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // Round 6: a selection, and the count of it, is what the bulk bar acts on.
+  const [selected, setSelected] = useState<number[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = () => {
     setMovies(null);
@@ -21,6 +26,11 @@ export default function Library() {
   };
 
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [trash]);
+
+  // A selection only ever contains rows that are on screen. Leaving the bin, or
+  // filtering, therefore drops it rather than leaving ids that the next bulk action
+  // would hit blind.
+  useEffect(() => { setSelected([]); }, [trash, query]);
 
   const act = async (id: number, fn: () => Promise<unknown>, note: string) => {
     setBusyId(id);
@@ -33,6 +43,43 @@ export default function Library() {
       setMessage((err as Error).message);
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const toggle = (id: number) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const toggleAll = (ids: number[]) =>
+    setSelected((prev) => (prev.length === ids.length ? [] : ids));
+
+  /**
+   * The same three actions as a single row — bin, restore, purge — applied to the
+   * selection, and reported back per item. Nothing new is offered here: a bulk
+   * delete of films still only bins them, because only a purge touches a file.
+   */
+  const runBulk = async (action: "bin" | "restore" | "purge") => {
+    if (selected.length === 0) return;
+    const verb = action === "bin" ? "moved to the bin" : action === "restore" ? "restored" : "deleted forever";
+    if (action !== "bin") {
+      const question =
+        action === "purge"
+          ? `Permanently delete ${selected.length} film${selected.length === 1 ? "" : "s"} and their files? This cannot be undone.`
+          : `Restore ${selected.length} film${selected.length === 1 ? "" : "s"}?`;
+      if (!confirm(question)) return;
+    }
+
+    setBulkBusy(true);
+    setMessage(null);
+    try {
+      const result = await api.admin.bulk(selected, action);
+      const summary = bulkMessage(result, verb);
+      setMessage(summary.text);
+      setSelected([]);
+      load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setBulkBusy(false);
     }
   };
 
@@ -73,6 +120,43 @@ export default function Library() {
         </div>
 
         {message && <p className="mt-3 font-mono text-[11px] text-accent">{message}</p>}
+
+        {/* The bulk bar sits above the table and offers only what a row offers. */}
+        <BulkBar count={selected.length} onClear={() => setSelected([])} busy={bulkBusy}>
+          {trash ? (
+            <>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => void runBulk("restore")}
+                className="inline-flex items-center gap-1.5 rounded-full bg-fill-strong px-3.5 py-1.5 text-[12px] text-ink-dim transition hover:text-success disabled:opacity-40"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Restore {selected.length}
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => void runBulk("purge")}
+                className="inline-flex items-center gap-1.5 rounded-full bg-danger/15 px-3.5 py-1.5 text-[12px] text-danger transition hover:bg-danger/25 disabled:opacity-40"
+              >
+                <XCircle className="h-3.5 w-3.5" />
+                Delete {selected.length} forever
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={() => void runBulk("bin")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-fill-strong px-3.5 py-1.5 text-[12px] text-ink-dim transition hover:text-danger disabled:opacity-40"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Move {selected.length} to bin
+            </button>
+          )}
+          {bulkBusy && <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />}
+        </BulkBar>
       </Glass>
 
       {movies === null ? (
@@ -93,6 +177,15 @@ export default function Library() {
             <table className="w-full min-w-[840px] text-left">
               <thead>
                 <tr className="border-b border-stroke font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                  <th className="w-10 pl-5 pr-0 py-3.5">
+                    <input
+                      type="checkbox"
+                      aria-label={selected.length === movies.length ? "Deselect all films" : "Select all films"}
+                      checked={selected.length > 0 && selected.length === movies.length}
+                      onChange={() => toggleAll(movies.map((m) => m.id))}
+                      className="h-3.5 w-3.5 accent-accent"
+                    />
+                  </th>
                   <th className="px-5 py-3.5">Film</th>
                   <th className="px-3 py-3.5">Year</th>
                   <th className="px-3 py-3.5">Runtime</th>
@@ -105,6 +198,15 @@ export default function Library() {
               <tbody>
                 {movies.map((m) => (
                   <tr key={m.id} className="border-b border-stroke/50 transition hover:bg-fill-soft">
+                    <td className="w-10 pl-5 pr-0 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${m.title}`}
+                        checked={selected.includes(m.id)}
+                        onChange={() => toggle(m.id)}
+                        className="h-3.5 w-3.5 accent-accent"
+                      />
+                    </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-10 shrink-0 overflow-hidden rounded-md border border-stroke bg-void-3">

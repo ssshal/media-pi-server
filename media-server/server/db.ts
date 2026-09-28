@@ -103,6 +103,10 @@ CREATE TABLE IF NOT EXISTS watchlist (
 CREATE TABLE IF NOT EXISTS upload_sessions (
   id             TEXT PRIMARY KEY,
   filename       TEXT NOT NULL,
+  -- What the session is carrying: 'movie', 'track' or 'book'. Written when the
+  -- session is created and never read from the client again, so a session cannot
+  -- be completed as something other than what it was opened as.
+  kind           TEXT NOT NULL DEFAULT 'movie',
   total_bytes    INTEGER NOT NULL DEFAULT 0,
   received_bytes INTEGER NOT NULL DEFAULT 0,
   status         TEXT NOT NULL DEFAULT 'in_progress',
@@ -192,6 +196,15 @@ export function migrate(): void {
   };
   const insert = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
   for (const [k, v] of Object.entries(defaults)) insert.run(k, v);
+
+  // Round 5 added `kind` to an existing table. CREATE TABLE IF NOT EXISTS does
+  // nothing to a database that already exists, so the column is added explicitly
+  // here — and the default of 'movie' is exactly right for the sessions that
+  // predate it, because films were the only thing using this protocol.
+  const columns = db.prepare("PRAGMA table_info(upload_sessions)").all() as { name: string }[];
+  if (!columns.some((column) => column.name === "kind")) {
+    db.exec("ALTER TABLE upload_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT 'movie'");
+  }
 }
 
 // ---------------------------------------------------------------- row shapes

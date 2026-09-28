@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ExternalLink, Loader2, Trash2, UploadCloud } from "lucide-react";
+import { BookOpen, CheckCircle2, ExternalLink, FolderOpen, Loader2, Trash2, UploadCloud, XCircle } from "lucide-react";
 import Glass from "../../components/Glass";
+import BulkBar from "../../components/BulkBar";
+import UploadBar from "../../components/UploadBar";
 import { api, bookFileUrl } from "../../lib/api";
+import { bulkMessage } from "../../lib/bulk";
+import { filesFromDrop, filesFromPicker, isPdfFile } from "../../lib/drop";
+import { useUploadQueue } from "../../lib/use-upload-queue";
+import { uploadFile } from "../../lib/upload";
 import type { Book } from "../../lib/types";
 import { formatBytes } from "../../lib/format";
 
-type Staged = { file: File; title: string; author: string };
+/** The two fields a book has. */
+type Meta = { title: string; author: string };
 
 /** "Author - Title.pdf" or just "Title.pdf", same convention as the music side. */
-function guessFromFilename(name: string): { title: string; author: string } {
+function guessFromFilename(name: string): Meta {
   const base = name.replace(/\.[^.]+$/, "").replace(/_+/g, " ").replace(/\s{2,}/g, " ").trim();
   const match = /^(.*?)\s+[-–—]\s+(.*)$/.exec(base);
   if (match && match[1].trim() && match[2].trim()) {
@@ -25,16 +32,26 @@ function guessFromFilename(name: string): { title: string; author: string } {
  * file plus two text fields. The "Open" link is here for the same reason: it is
  * the only way to check that a PDF actually renders before letting readers see
  * it, and it is exactly what a viewer will get.
+ *
+ * Round 5 gave this panel the same transfer as everything else, so an upload shows
+ * a real progress bar — which matters more here than the file size suggests,
+ * because a scanned book can be a couple of hundred megabytes.
+ *
+ * Round 6 gave it a selection and a bulk delete: a shelf of books is more often
+ * removed wholesale than one at a time, and each of those deletes takes a PDF with
+ * it, so the confirmation says the count out loud.
  */
 export default function BooksPanel() {
   const [books, setBooks] = useState<Book[] | null>(null);
-  const [staged, setStaged] = useState<Staged[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<string | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [skipped, setSkipped] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const [filter, setFilter] = useState("");
+  const [removing, setRemoving] = useState(false);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const folderInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -48,48 +65,17 @@ export default function BooksPanel() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const queue = useUploadQueue<Meta>((file, meta, onProgress, onStage) =>
+    uploadFile<Book>(file, "book", meta, onProgress, onStage)
+  );
+
   const stage = (files: File[]) => {
-    const pdfs = files.filter((f) => /\.pdf$/i.test(f.name));
-    const rejected = files.length - pdfs.length;
-    if (rejected > 0) {
-      setNote({ ok: false, text: `${rejected} file${rejected === 1 ? " was" : "s were"} skipped — only PDFs can be added.` });
-    } else {
-      setNote(null);
-    }
-    if (pdfs.length === 0) return;
-    setStaged((prev) => [...prev, ...pdfs.map((file) => ({ file, ...guessFromFilename(file.name) }))]);
-  };
-
-  const patchStaged = (index: number, patch: Partial<Staged>) => {
-    setStaged((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
-  };
-
-  const uploadAll = async () => {
-    if (staged.length === 0) return;
-    setBusy(true);
+    if (files.length === 0) return;
+    const pdfs = files.filter(isPdfFile);
+    setSkipped(files.length - pdfs.length);
     setNote(null);
-
-    let added = 0;
-    const failures: string[] = [];
-    for (const [index, item] of staged.entries()) {
-      setProgress(`Uploading ${index + 1} of ${staged.length}…`);
-      try {
-        await api.admin.books.upload(item.file, { title: item.title, author: item.author });
-        added += 1;
-      } catch (err) {
-        failures.push(`${item.file.name}: ${(err as Error).message}`);
-      }
-    }
-
-    setProgress(null);
-    setBusy(false);
-    setStaged([]);
-    setNote(
-      failures.length > 0
-        ? { ok: false, text: failures.join(" · ") }
-        : { ok: true, text: added === 1 ? "Book added." : `${added} books added.` }
-    );
-    await load();
+    if (pdfs.length === 0) return;
+    queue.add(pdfs, (file) => guessFromFilename(file.name));
   };
 
   const save = async (book: Book, patch: { title?: string; author?: string }) => {
@@ -104,7 +90,7 @@ export default function BooksPanel() {
 
   const remove = async (book: Book) => {
     if (!window.confirm(`Delete “${book.title}”? The PDF is removed from the server too.`)) return;
-    setBusy(true);
+    setRemoving(true);
     setNote(null);
     try {
       await api.admin.books.remove(book.id);
@@ -113,9 +99,43 @@ export default function BooksPanel() {
     } catch (err) {
       setNote({ ok: false, text: (err as Error).message });
     } finally {
-      setBusy(false);
+      setRemoving(false);
     }
   };
+
+  const run = async () => {
+    await queue.start();
+    await load();
+  };
+
+  const toggle = (id: number) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  /** Delete every selected book, PDFs included — the same hard delete as one row. */
+  const removeSelected = async () => {
+    if (selected.length === 0) return;
+    if (!window.confirm(
+      `Delete ${selected.length} book${selected.length === 1 ? "" : "s"}? The PDFs are removed from the server too.`
+    )) return;
+
+    setBulkBusy(true);
+    setNote(null);
+    try {
+      const result = await api.admin.books.bulkRemove(selected);
+      const summary = bulkMessage(result, "deleted");
+      setNote({ ok: summary.ok, text: summary.text });
+      setSelected([]);
+      await load();
+    } catch (err) {
+      setNote({ ok: false, text: (err as Error).message });
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  // A selection only means anything against what is on screen, so narrowing the
+  // list drops it rather than leaving ids a bulk delete would hit blind.
+  useEffect(() => { setSelected([]); }, [filter]);
 
   const shown = useMemo(() => {
     const needle = filter.trim().toLowerCase();
@@ -126,16 +146,17 @@ export default function BooksPanel() {
   }, [books, filter]);
 
   const field =
-    "w-full rounded-[12px] border border-stroke bg-fill px-3 py-2 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40";
+    "w-full rounded-[12px] border border-stroke bg-fill px-3 py-2 text-[13px] text-ink placeholder:text-ink-faint focus:border-accent/60 focus:outline-none focus:ring-1 focus:ring-accent/40 disabled:opacity-50";
 
   return (
     <div className="space-y-4">
       <Glass className="p-6">
         <h2 className="font-display text-xl">Add books</h2>
         <p className="mt-1 max-w-[70ch] text-[13px] leading-relaxed text-ink-dim">
-          Drop PDFs here. Names are guessed from the filename — “Author - Title.pdf” — and you can
-          correct them before uploading. Readers open them in the browser’s own PDF viewer, so
-          there is nothing to convert and no cover image to supply.
+          Drop PDFs here — or a folder of them. Names are guessed from the filename,
+          “Author - Title.pdf”, and you can correct them before uploading. Each file shows its
+          own progress bar while it transfers. Readers open them in the browser’s own PDF
+          viewer, so there is nothing to convert and no cover image to supply.
         </p>
 
         <div
@@ -144,22 +165,49 @@ export default function BooksPanel() {
           onDrop={(e) => {
             e.preventDefault();
             setDragOver(false);
-            stage(Array.from(e.dataTransfer.files));
+            if (queue.running) return;
+            void filesFromDrop(e.dataTransfer).then(stage);
           }}
-          onClick={() => !busy && input.current?.click()}
+          onClick={() => !queue.running && input.current?.click()}
           className={`mt-5 cursor-pointer rounded-[20px] border border-dashed px-6 py-9 text-center transition ${
             dragOver ? "border-accent/70 bg-accent/10" : "border-stroke hover:border-stroke-hi"
-          }`}
+          } ${queue.running ? "opacity-60" : ""}`}
         >
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-fill-strong">
-            {busy ? <Loader2 className="h-5 w-5 animate-spin text-accent" /> : <UploadCloud className="h-5 w-5 text-accent" />}
+            {queue.running ? <Loader2 className="h-5 w-5 animate-spin text-accent" /> : <UploadCloud className="h-5 w-5 text-accent" />}
           </span>
           <p className="mt-3 text-[13px] text-ink">
-            {progress ?? "Drop PDF files here, or click to choose"}
+            {queue.running ? "Uploading — see each file below" : "Drop PDF files or a folder here, or click to choose"}
           </p>
           <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
             PDF only
           </p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={queue.running}
+            onClick={() => input.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-fill-strong px-3.5 py-2 text-[12px] text-ink-dim transition hover:text-ink disabled:opacity-40"
+          >
+            <UploadCloud className="h-3.5 w-3.5" />
+            Choose files
+          </button>
+          <button
+            type="button"
+            disabled={queue.running}
+            onClick={() => folderInput.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-fill-strong px-3.5 py-2 text-[12px] text-ink-dim transition hover:text-ink disabled:opacity-40"
+          >
+            <FolderOpen className="h-3.5 w-3.5" />
+            Choose a folder
+          </button>
+          {skipped > 0 && (
+            <span className="font-mono text-[10px] text-ink-faint">
+              {skipped} file{skipped === 1 ? "" : "s"} skipped — not a PDF
+            </span>
+          )}
         </div>
 
         <input
@@ -169,70 +217,142 @@ export default function BooksPanel() {
           multiple
           className="hidden"
           onChange={(e) => {
-            stage(Array.from(e.target.files ?? []));
+            stage(filesFromPicker(e.target));
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={folderInput}
+          type="file"
+          multiple
+          className="hidden"
+          {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+          onChange={(e) => {
+            stage(filesFromPicker(e.target));
             e.target.value = "";
           }}
         />
 
-        {staged.length > 0 && (
+        {queue.items.length > 0 && (
           <div className="mt-5 rounded-[18px] border border-stroke p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
-                Ready to upload · {staged.length}
+                Ready to upload · {queue.pendingCount}
+                {queue.summary && ` · ${queue.summary.added} added`}
+                {queue.summary?.failed ? ` · ${queue.summary.failed} failed` : ""}
               </p>
-              <button
-                type="button"
-                onClick={() => setStaged([])}
-                className="text-[12px] text-ink-faint transition hover:text-danger"
-              >
-                Clear all
-              </button>
-            </div>
-
-            <ul className="space-y-2">
-              {staged.map((item, index) => (
-                <li key={`${item.file.name}-${index}`} className="flex flex-wrap items-center gap-2">
-                  <input
-                    value={item.author}
-                    onChange={(e) => patchStaged(index, { author: e.target.value })}
-                    placeholder="Author"
-                    aria-label={`Author of ${item.file.name}`}
-                    className={`${field} sm:w-[32%]`}
-                  />
-                  <input
-                    value={item.title}
-                    onChange={(e) => patchStaged(index, { title: e.target.value })}
-                    placeholder="Title"
-                    aria-label={`Title of ${item.file.name}`}
-                    className={`${field} sm:flex-1`}
-                  />
-                  <span className="hidden max-w-[26%] truncate font-mono text-[10px] text-ink-faint lg:block">
-                    {item.file.name}
-                  </span>
+              <div className="flex items-center gap-3">
+                {queue.summary && (queue.summary.added > 0 || queue.summary.failed > 0) && (
                   <button
                     type="button"
-                    aria-label={`Remove ${item.file.name}`}
-                    onClick={() => setStaged((prev) => prev.filter((_, i) => i !== index))}
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:text-danger"
+                    onClick={queue.clearFinished}
+                    className="text-[12px] text-ink-faint transition hover:text-ink"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    Clear finished
                   </button>
-                </li>
-              ))}
+                )}
+                <button
+                  type="button"
+                  onClick={queue.clear}
+                  disabled={queue.running}
+                  className="text-[12px] text-ink-faint transition hover:text-danger disabled:opacity-40"
+                >
+                  Clear all
+                </button>
+              </div>
+            </div>
+
+            <ul className="space-y-3">
+              {queue.items.map((item) => {
+                const state = queue.stateOf(item.key);
+                const locked = state.phase === "uploading";
+                return (
+                  <li key={item.key} className="rounded-[14px] bg-fill-soft px-3 py-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        value={item.meta.author}
+                        disabled={locked}
+                        onChange={(e) => queue.patchMeta(item.key, { author: e.target.value })}
+                        placeholder="Author"
+                        aria-label={`Author of ${item.file.name}`}
+                        className={`${field} sm:w-[30%]`}
+                      />
+                      <input
+                        value={item.meta.title}
+                        disabled={locked}
+                        onChange={(e) => queue.patchMeta(item.key, { title: e.target.value })}
+                        placeholder="Title"
+                        aria-label={`Title of ${item.file.name}`}
+                        className={`${field} sm:flex-1`}
+                      />
+
+                      {state.phase === "done" && (
+                        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-success">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Added
+                        </span>
+                      )}
+                      {state.phase === "failed" && (
+                        <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-danger">
+                          <XCircle className="h-3.5 w-3.5" /> Failed
+                        </span>
+                      )}
+                      {state.phase === "queued" && queue.running && (
+                        <span className="shrink-0 font-mono text-[10px] text-ink-faint">Waiting…</span>
+                      )}
+
+                      <span className="hidden max-w-[24%] truncate font-mono text-[10px] text-ink-faint lg:block">
+                        {item.file.name} · {formatBytes(item.file.size)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.file.name}`}
+                        disabled={locked}
+                        onClick={() => queue.remove(item.key)}
+                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:text-danger disabled:opacity-30"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    {locked && state.progress && (
+                      <div className="mt-2">
+                        <UploadBar rows={1} progress={state.progress} stage={state.stage} />
+                      </div>
+                    )}
+                    {state.phase === "failed" && state.error && (
+                      <p className="mt-1.5 text-[11px] text-danger">{state.error}</p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
 
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void uploadAll()}
-              className="accent-glow mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2.5 text-[13px] font-semibold text-on-accent disabled:opacity-40"
-            >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
-              Add {staged.length} {staged.length === 1 ? "book" : "books"}
-            </button>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={queue.running || queue.pendingCount === 0}
+                onClick={() => void run()}
+                className="accent-glow inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-2 px-5 py-2.5 text-[13px] font-semibold text-on-accent disabled:opacity-40"
+              >
+                {queue.running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <UploadCloud className="h-3.5 w-3.5" />}
+                Add {queue.pendingCount} {queue.pendingCount === 1 ? "book" : "books"}
+              </button>
+              {queue.running && (
+                <button
+                  type="button"
+                  onClick={queue.stop}
+                  className="text-[12px] text-ink-faint transition hover:text-danger"
+                >
+                  Stop after this file
+                </button>
+              )}
+            </div>
           </div>
         )}
 
+        {queue.summary && queue.summary.failed > 0 && (
+          <p className="mt-4 text-[11px] text-danger">{queue.summary.failures.join(" · ")}</p>
+        )}
         {note && <p className={`mt-4 text-[11px] ${note.ok ? "text-accent" : "text-danger"}`}>{note.text}</p>}
       </Glass>
 
@@ -244,6 +364,18 @@ export default function BooksPanel() {
               {books === null ? "Loading…" : `${books.length} ${books.length === 1 ? "book" : "books"}`}
             </p>
           </div>
+          <label className="flex items-center gap-2 text-[12px] text-ink-faint">
+            <input
+              type="checkbox"
+              aria-label={selected.length === shown.length && shown.length > 0 ? "Deselect all books" : "Select all books shown"}
+              checked={shown.length > 0 && selected.length === shown.length}
+              onChange={() =>
+                setSelected(selected.length === shown.length ? [] : shown.map((b) => b.id))
+              }
+              className="h-3.5 w-3.5 accent-accent"
+            />
+            Select all
+          </label>
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
@@ -261,6 +393,13 @@ export default function BooksPanel() {
           <ul className="mt-4 divide-y divide-stroke/60">
             {shown.map((book) => (
               <li key={book.id} className="flex flex-wrap items-center gap-2 py-3">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${book.title}`}
+                  checked={selected.includes(book.id)}
+                  onChange={() => toggle(book.id)}
+                  className="h-3.5 w-3.5 shrink-0 accent-accent"
+                />
                 <input
                   defaultValue={book.author}
                   placeholder="Author"
@@ -294,7 +433,7 @@ export default function BooksPanel() {
                 <button
                   type="button"
                   aria-label={`Delete ${book.title}`}
-                  disabled={busy}
+                  disabled={removing}
                   onClick={() => void remove(book)}
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:text-danger disabled:opacity-40"
                 >
@@ -304,6 +443,19 @@ export default function BooksPanel() {
             ))}
           </ul>
         )}
+
+        <BulkBar count={selected.length} onClear={() => setSelected([])} busy={bulkBusy}>
+          <button
+            type="button"
+            disabled={bulkBusy}
+            onClick={() => void removeSelected()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-danger/15 px-3.5 py-1.5 text-[12px] text-danger transition hover:bg-danger/25 disabled:opacity-40"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Delete {selected.length} book{selected.length === 1 ? "" : "s"}
+          </button>
+          {bulkBusy && <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />}
+        </BulkBar>
 
         {books !== null && books.length > 0 && shown.length === 0 && (
           <p className="mt-4 text-[13px] text-ink-dim">Nothing matches “{filter}”.</p>
@@ -316,7 +468,7 @@ export default function BooksPanel() {
           <p className="text-[12px] leading-relaxed text-ink-faint">
             Fields save when you click away from them. The server checks the file’s own header, not
             its name, so a document that is not really a PDF is refused. Deleting a book removes
-            the file as well.
+            the file as well. A block of books uploads one at a time, with a progress bar on each.
           </p>
         </div>
       </Glass>

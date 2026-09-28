@@ -1,4 +1,5 @@
 import { getDeviceKey } from "./device";
+import type { UploadKind } from "./upload";
 import type {
   AdminStats, AdsBanner, ArtistName, AuthorName, Book, CarouselSlide, Genre, Movie, SiteConfig,
   TmdbPreview, Track, ConversionJob
@@ -7,6 +8,19 @@ import type {
 // Re-exported so components can import the API client and the media URL helper
 // from a single place.
 export { mediaUrl, artworkUrl, carouselImageUrl, adsBannerUrl } from "./types";
+
+/**
+ * The answer to a bulk action, per item.
+ *
+ * Deliberately not a bare `ok`: a stale selection is the realistic failure — a film
+ * binned in another tab, a song already deleted — and the panel needs to say
+ * "17 moved to the bin, 1 was already there" rather than claim the whole batch.
+ */
+export type BulkResult = {
+  requested: number;
+  done: number;
+  failed: { id: number; error: string }[];
+};
 
 export class ApiError extends Error {
   status: number;
@@ -136,6 +150,10 @@ export const api = {
     remove: (id: number) => request<{ ok: true }>(`/admin/movies/${id}`, { method: "DELETE" }),
     restore: (id: number) => post<{ ok: true }>(`/admin/movies/${id}/restore`),
     purge: (id: number) => request<{ ok: true }>(`/admin/movies/${id}/purge`, { method: "DELETE" }),
+    // The same three actions, over a selection. Not a different, stronger delete:
+    // only "purge" touches files, however many films are selected.
+    bulk: (ids: number[], action: "bin" | "restore" | "purge") =>
+      post<BulkResult>("/admin/movies/bulk", { ids, action }),
     feature: (id: number) => post<{ ok: true }>(`/admin/movies/${id}/feature`),
     convert: (id: number) => post<{ jobId: number }>(`/admin/movies/${id}/convert`),
     jobs: () => request<ConversionJob[]>("/admin/jobs"),
@@ -215,7 +233,8 @@ export const api = {
       },
       update: (id: number, patch: { title?: string; artist?: string }) =>
         request<Track>(`/admin/tracks/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
-      remove: (id: number) => request<{ ok: true }>(`/admin/tracks/${id}`, { method: "DELETE" })
+      remove: (id: number) => request<{ ok: true }>(`/admin/tracks/${id}`, { method: "DELETE" }),
+      bulkRemove: (ids: number[]) => post<BulkResult>("/admin/tracks/bulk-delete", { ids })
     },
 
     books: {
@@ -230,18 +249,21 @@ export const api = {
       },
       update: (id: number, patch: { title?: string; author?: string }) =>
         request<Book>(`/admin/books/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
-      remove: (id: number) => request<{ ok: true }>(`/admin/books/${id}`, { method: "DELETE" })
+      remove: (id: number) => request<{ ok: true }>(`/admin/books/${id}`, { method: "DELETE" }),
+      bulkRemove: (ids: number[]) => post<BulkResult>("/admin/books/bulk-delete", { ids })
     },
 
-    // Chunked resumable upload. The raw chunk is sent by lib/upload.ts.
+    // Chunked resumable upload — one protocol for every media type. The raw
+    // chunk is sent by lib/upload.ts; the kind is fixed when the session is
+    // created, and the metadata that kind needs rides in the completion body.
     uploads: {
-      create: (filename: string, size: number) =>
-        post<{ id: string; received: number }>("/admin/uploads", { filename, size }),
+      create: (filename: string, size: number, kind: UploadKind = "movie") =>
+        post<{ id: string; received: number }>("/admin/uploads", { filename, size, kind }),
       status: (id: string) =>
         request<{ id: string; received: number; total: number; status: string }>(`/admin/uploads/${id}`),
       cancel: (id: string) => post<{ ok: true }>(`/admin/uploads/${id}/cancel`),
-      complete: (id: string, meta: { tmdbId?: string; title?: string; year?: string; overview?: string }) =>
-        post<Movie>(`/admin/uploads/${id}/complete`, meta)
+      complete: <T>(id: string, meta: Record<string, unknown>) =>
+        post<T>(`/admin/uploads/${id}/complete`, meta)
     },
 
     settings: () => request<Record<string, string | null>>("/admin/settings"),

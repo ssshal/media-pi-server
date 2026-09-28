@@ -8,6 +8,7 @@ import { pipeline } from "node:stream/promises";
 import { db, type TrackRow, type BookRow } from "../db";
 import { config } from "../config";
 import { resolveMediaPath } from "../lib/paths";
+import { parseIds } from "../lib/parse-ids";
 import { saveTrack, saveBook } from "../lib/library";
 
 /**
@@ -133,6 +134,38 @@ export default async function adminLibraryRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  /**
+   * Delete a selection of songs.
+   *
+   * The same hard delete as the single row — the file goes with it, because music
+   * has no bin — run over a list. Answers per item so a stale selection reports
+   * itself instead of pretending the whole batch worked.
+   */
+  app.post("/tracks/bulk-delete", async (req, reply) => {
+    const clean = parseIds((req.body as { ids?: unknown } | undefined)?.ids);
+    if (clean === null) return reply.code(400).send({ error: "ids must be an array of numbers" });
+
+    const failed: { id: number; error: string }[] = [];
+    let done = 0;
+
+    for (const id of clean) {
+      const track = db.prepare("SELECT * FROM tracks WHERE id = ?").get(id) as TrackRow | undefined;
+      if (!track) {
+        failed.push({ id, error: "Song not found" });
+        continue;
+      }
+      try {
+        db.prepare("DELETE FROM tracks WHERE id = ?").run(id);
+        await removeStoredFile(track.file_path);
+        done += 1;
+      } catch (err) {
+        failed.push({ id, error: (err as Error).message });
+      }
+    }
+
+    return { requested: clean.length, done, failed };
+  });
+
   // ------------------------------------------------------------------ books
   app.get("/books", async (req) => {
     const q = req.query as Record<string, string | undefined>;
@@ -203,5 +236,31 @@ export default async function adminLibraryRoutes(app: FastifyInstance) {
     db.prepare("DELETE FROM books WHERE id = ?").run(id);
     await removeStoredFile(book.file_path);
     return { ok: true };
+  });
+
+  /** Delete a selection of books, PDFs included — the same shape as the songs. */
+  app.post("/books/bulk-delete", async (req, reply) => {
+    const clean = parseIds((req.body as { ids?: unknown } | undefined)?.ids);
+    if (clean === null) return reply.code(400).send({ error: "ids must be an array of numbers" });
+
+    const failed: { id: number; error: string }[] = [];
+    let done = 0;
+
+    for (const id of clean) {
+      const book = db.prepare("SELECT * FROM books WHERE id = ?").get(id) as BookRow | undefined;
+      if (!book) {
+        failed.push({ id, error: "Book not found" });
+        continue;
+      }
+      try {
+        db.prepare("DELETE FROM books WHERE id = ?").run(id);
+        await removeStoredFile(book.file_path);
+        done += 1;
+      } catch (err) {
+        failed.push({ id, error: (err as Error).message });
+      }
+    }
+
+    return { requested: clean.length, done, failed };
   });
 }

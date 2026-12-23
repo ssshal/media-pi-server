@@ -22,10 +22,11 @@
 #   .env                  the Pi's own site name, HOST_PORT, TMDB key and admin
 #                         password. The repo's copy is a development one.
 #   docker-compose.yml    the Pi's copy carries the BIND MOUNTS that put films,
-#                         music, books and the database on /mnt/media. The copy
-#                         in this repo still declares named volumes, so syncing
-#                         it over would mount empty volumes instead of the real
-#                         library and every film would appear to be gone.
+#                         music, books, uploads and the cache on the NVMe, and
+#                         the catalogue database on the SD card. The copy in this
+#                         repo still declares named volumes, so syncing it over
+#                         would mount empty volumes instead of the real library
+#                         and every film would appear to be gone.
 #
 # The guard below fails the deploy rather than let that happen quietly.
 # ---------------------------------------------------------------------------
@@ -95,13 +96,51 @@ rsync -az --delete \
 
 # The whole point of excluding the compose file is lost if the Pi's copy is not
 # the one with the bind mounts. Check rather than assume.
+#
+# ⚠️ The paths are no longer hard-coded. The layout has moved once already (the
+# media went from the SD card to the NVMe), and a guard that greps for one
+# literal path silently refuses **every** deploy the day the layout changes
+# again — which is how this check failed the first time round.
 echo "==> Checking the Pi's storage mounts"
-if ! remote "grep -q '/mnt/media/library:/data/media' $PI_DIR/docker-compose.yml"; then
-  echo "REFUSING to continue: $PI_DIR/docker-compose.yml does not bind-mount" >&2
-  echo "/mnt/media/library onto /data/media, so the container would come up" >&2
-  echo "with an empty library. Fix that file on the Pi first." >&2
+COMPOSE="$PI_DIR/docker-compose.yml"
+
+for target in /data/media /data/uploads /data/inbox /data/cache /data/db; do
+  if ! remote "grep -q -- ':$target\$' $COMPOSE"; then
+    echo "REFUSING to continue: $COMPOSE has no bind mount for $target, so the" >&2
+    echo "container would come up pointing somewhere unintended." >&2
+    exit 1
+  fi
+done
+
+MEDIA_SRC=$(remote "sed -n 's|^ *- *\([^:]*\):/data/media *\$|\1|p' $COMPOSE" | tr -d '\r')
+UPLOADS_SRC=$(remote "sed -n 's|^ *- *\([^:]*\):/data/uploads *\$|\1|p' $COMPOSE" | tr -d '\r')
+
+# ⚠️ A bind-mount source that does NOT exist is the dangerous case, not the
+# harmless one: Docker creates the missing directory on the root filesystem, the
+# container starts perfectly happily, and the library looks EMPTY rather than
+# broken. That is exactly what an unmounted NVMe would do.
+for src in "$MEDIA_SRC" "$UPLOADS_SRC"; do
+  if [ -z "$src" ] || ! remote "test -d $src"; then
+    echo "REFUSING to continue: the bind-mount source '${src:-<unreadable>}' is not a" >&2
+    echo "directory on the Pi. If it should be on the NVMe, the drive is probably" >&2
+    echo "not mounted. Check with:  lsblk && findmnt /mnt/nvme" >&2
+    exit 1
+  fi
+done
+
+# ⚠️ media and uploads must share a filesystem. The upload free-space check in
+# routes/admin.ts measures MEDIA_ROOT, so across two disks it would report
+# plenty of room while the bytes filled the other one — and every finished
+# upload would be copied in full instead of renamed into place.
+MEDIA_DEV=$(remote "stat -c %d $MEDIA_SRC" | tr -d '\r')
+UPLOADS_DEV=$(remote "stat -c %d $UPLOADS_SRC" | tr -d '\r')
+if [ "$MEDIA_DEV" != "$UPLOADS_DEV" ]; then
+  echo "REFUSING to continue: $MEDIA_SRC and $UPLOADS_SRC are on different" >&2
+  echo "filesystems (device $MEDIA_DEV vs $UPLOADS_DEV). An upload would fill one" >&2
+  echo "disk while the free-space check measured the other." >&2
   exit 1
 fi
+echo "    media + uploads both on device $MEDIA_DEV"
 
 # Keep the image that is running now, so a bad build is a rename away from being
 # undone rather than a rebuild on a Pi.

@@ -1,8 +1,12 @@
 import path from "node:path";
 import fsp from "node:fs/promises";
 import { config } from "../config";
-import { db, setMovieGenres, replaceCredits, type MovieRow } from "../db";
+import {
+  db, setMovieGenres, replaceCredits, categoryById, ensureUnknownCategory,
+  UNKNOWN_CATEGORY_NAME, type MovieRow
+} from "../db";
 import { probe, extractArtwork } from "./ffprobe";
+import { ensureProgressiveMp4 } from "./mp4";
 import { lookupById, downloadImage, tmdbEnabled } from "./tmdb";
 import { slugify, extensionOf, moveFile } from "./paths";
 
@@ -68,6 +72,13 @@ export type IngestOptions = {
   titleOverride?: string | null;
   yearOverride?: number | null;
   overviewOverride?: string | null;
+  /**
+   * The owner's category for this film. Optional because two callers exist: the
+   * admin upload screen always supplies one (its dropdown is never empty), while
+   * the inbox importer may have been given none at all. Either way the film is
+   * filed somewhere — see the resolution below.
+   */
+  categoryId?: number | null;
   log?: (message: string) => void;
 };
 
@@ -82,6 +93,20 @@ export type IngestOptions = {
 export async function ingestFile(options: IngestOptions): Promise<MovieRow> {
   const log = options.log ?? (() => {});
   const ext = extensionOf(options.originalFilename);
+
+  // The container guard runs before the probe and before anything is moved into
+  // the library.
+  //
+  // "It is an MP4 and ffprobe reads it" is not the same as "a browser can play
+  // it". A fragmented MP4 passes every check this project used to make — right
+  // extension, H.264, AAC, correct duration — and then makes Chrome spend ten
+  // seconds retrying the stream before it plays, because the browser wants a
+  // segment index the file does not have. Nine films arrived that way from a USB
+  // drive and looked perfectly healthy in the library.
+  //
+  // Rewriting a fragmented file is a stream copy, so this costs about a second
+  // and does not touch the picture. See lib/mp4.ts.
+  await ensureProgressiveMp4(options.tempPath, ext, log);
 
   log("Probing the file…");
   let probeResult;
@@ -136,17 +161,30 @@ export async function ingestFile(options: IngestOptions): Promise<MovieRow> {
     if (!backdropPath && made.backdrop) backdropPath = "backdrops/" + slug + ".jpg";
   }
 
+  // The owner's filing.
+  //
+  // The server never guesses a real category. A valid id is used as given; an
+  // omitted one, or one that no longer exists — a category deleted in another tab
+  // while this upload was in flight — lands in Unknown, which is exactly what
+  // that bucket is for. The "first category in your list" default lives in the
+  // upload screen, where the admin can see which category is selected, rather
+  // than here, where a wrong guess would be silent. Either way the film is filed:
+  // NULL is never written.
+  const requestedCategory = options.categoryId ?? null;
+  const categoryId = (requestedCategory !== null && categoryById(requestedCategory)?.id) || ensureUnknownCategory();
+  log("Filing under " + (categoryById(categoryId)?.name ?? UNKNOWN_CATEGORY_NAME) + ".");
+
   const info = db.prepare(`
     INSERT INTO movies (
       slug, tmdb_id, title, original_title, year, release_date, runtime_sec, overview, tagline,
       director, country, language, content_rating, rating, poster_path, backdrop_path,
       file_path, file_bytes, width, height, video_codec, audio_codec, bitrate,
-      browser_safe, needs_conversion, status
+      browser_safe, needs_conversion, category_id, status
     ) VALUES (
       @slug, @tmdb_id, @title, @original_title, @year, @release_date, @runtime_sec, @overview, @tagline,
       @director, @country, @language, @content_rating, @rating, @poster_path, @backdrop_path,
       @file_path, @file_bytes, @width, @height, @video_codec, @audio_codec, @bitrate,
-      @browser_safe, @needs_conversion, 'published'
+      @browser_safe, @needs_conversion, @category_id, 'published'
     )
   `).run({
     slug,
@@ -173,7 +211,8 @@ export async function ingestFile(options: IngestOptions): Promise<MovieRow> {
     audio_codec: probeResult.audioCodec,
     bitrate: probeResult.bitrate,
     browser_safe: probeResult.browserSafe ? 1 : 0,
-    needs_conversion: probeResult.browserSafe ? 0 : 1
+    needs_conversion: probeResult.browserSafe ? 0 : 1,
+    category_id: categoryId
   });
 
   const movieId = Number(info.lastInsertRowid);

@@ -111,7 +111,14 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/*
+       * ⚠️ Container queries (`@2xl:`), not viewport ones (`xl:`). The admin
+       * content is a column that the left rail has already narrowed by 268px,
+       * so `xl:` (1280px of *window*) fires when the column here is only 992px
+       * — and `lg:` fires at the exact moment the rail appears and the column
+       * gets *narrower*. These fire on the space the tiles actually have.
+       */}
+      <div className="grid gap-4 @sm:grid-cols-2 @2xl:grid-cols-4">
         <StatTile icon={<Film className="h-4 w-4" />} label="Films" value={stats.total} accent />
         <StatTile icon={<HardDrive className="h-4 w-4" />} label="Library size" value={stats.libraryBytes / 1e9} suffix="GB" />
         <StatTile icon={<Eye className="h-4 w-4" />} label="Total views" value={stats.views} />
@@ -130,9 +137,13 @@ export default function Dashboard() {
         </Glass>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      {/* ⚠️ `@4xl` (896px of column), not `lg` (1024px of window): at a 1024px
+          window the column is 736px, and three columns there squeezed the
+          storage ring and its labels into a 229px panel. Stacked is correct
+          until the column can genuinely hold three. */}
+      <div className="grid gap-5 @4xl:grid-cols-3">
         {/* storage */}
-        <Glass className="p-6 lg:col-span-1">
+        <Glass className="p-6 @4xl:col-span-1">
           <h2 className="font-display text-lg">Storage</h2>
           <div className="mt-5 flex items-center gap-5">
             <DiskRing used={used} total={stats.diskTotalBytes} />
@@ -147,7 +158,7 @@ export default function Dashboard() {
         </Glass>
 
         {/* live viewers */}
-        <Glass className="p-6 lg:col-span-2">
+        <Glass className="p-6 @4xl:col-span-2">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${live.count > 0 ? "live-dot bg-success" : "bg-ink-faint"}`} />
             <h2 className="font-display text-lg">Watching right now</h2>
@@ -203,7 +214,15 @@ export default function Dashboard() {
       {stats.recent.length > 0 && (
         <Glass className="p-6">
           <h2 className="font-display text-lg">Recently added</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          {/*
+           * ⚠️ Sized against the column, not the window. As `lg:grid-cols-8`
+           * this gave 74px poster cards at a 1024px window (column: 726px),
+           * 94px at 1180px and 106px at 1280px — a poster is unreadable below
+           * roughly 130px. Every step below keeps the card at or above that,
+           * measured, and 8 columns now arrive when the column can truly hold
+           * eight rather than as soon as the window says `lg`.
+           */}
+          <div className="mt-4 grid grid-cols-2 gap-3 @sm:grid-cols-4 @3xl:grid-cols-5 @5xl:grid-cols-6 @6xl:grid-cols-8">
             {stats.recent.map((m) => (
               <Link key={m.id} to="/admin/movie/$id" params={{ id: String(m.id) }} className="group">
                 <div className="overflow-hidden rounded-[12px] border border-stroke">

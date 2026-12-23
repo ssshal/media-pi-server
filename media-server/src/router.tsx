@@ -15,11 +15,13 @@ import BookReader from "./pages/BookReader";
 import NotFound from "./pages/NotFound";
 import AdminGate from "./pages/admin/AdminGate";
 import Dashboard from "./pages/admin/Dashboard";
+import ServerStatus from "./pages/admin/ServerStatus";
 import Library from "./pages/admin/Library";
 import Upload from "./pages/admin/Upload";
 import EditMovie from "./pages/admin/EditMovie";
 import Settings from "./pages/admin/Settings";
 import CarouselPanel from "./pages/admin/CarouselPanel";
+import CategoriesPanel from "./pages/admin/CategoriesPanel";
 import AdsPanel from "./pages/admin/AdsPanel";
 import MusicPanel from "./pages/admin/MusicPanel";
 import BooksPanel from "./pages/admin/BooksPanel";
@@ -75,14 +77,20 @@ const indexRoute = createRoute({
 const browseRoute = createRoute({
   getParentRoute: () => siteRoute,
   path: "/browse",
-  // Browse reads `q`, `genre` and `sort` straight off the URL. Declaring them
-  // keeps them in the URL across navigation instead of being dropped. The keys
-  // are optional so links can set one without having to supply all three.
+  // Browse reads `q`, `genre`, `category` and `sort` straight off the URL.
+  // Declaring them keeps them in the URL across navigation instead of being
+  // dropped. The keys are optional so links can set one without having to supply
+  // all four.
+  //
+  // `category` is the owner's own filing (round 9) and is deliberately NOT the
+  // same key as `genre`, which is TMDB's: they are separate filters and a viewer
+  // can use both at once.
   validateSearch: (
     search: Record<string, unknown>
-  ): { q?: string; genre?: string; sort?: string } => ({
+  ): { q?: string; genre?: string; category?: string; sort?: string } => ({
     q: typeof search.q === "string" && search.q ? search.q : undefined,
     genre: typeof search.genre === "string" && search.genre ? search.genre : undefined,
+    category: typeof search.category === "string" && search.category ? search.category : undefined,
     sort: typeof search.sort === "string" && search.sort ? search.sort : undefined
   }),
   component: page(<Browse />)
@@ -137,6 +145,17 @@ const adminIndexRoute = createRoute({
   component: Dashboard
 });
 
+/*
+ * Server status — what the Pi is doing, as opposed to what is in the library
+ * (round 11). Its own route rather than a tab on the Dashboard: the two answer
+ * different questions and share no component.
+ */
+const adminStatusRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "status",
+  component: ServerStatus
+});
+
 const adminLibraryRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "library",
@@ -153,6 +172,12 @@ const adminCarouselRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: "carousel",
   component: CarouselPanel
+});
+
+const adminCategoriesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: "categories",
+  component: CategoriesPanel
 });
 
 const adminMusicRoute = createRoute({
@@ -239,9 +264,11 @@ const routeTree = rootRoute.addChildren([
     booksRoute,
     adminRoute.addChildren([
       adminIndexRoute,
+      adminStatusRoute,
       adminLibraryRoute,
       adminUploadRoute,
       adminCarouselRoute,
+      adminCategoriesRoute,
       adminAdsRoute,
       adminMusicRoute,
       adminBooksRoute,

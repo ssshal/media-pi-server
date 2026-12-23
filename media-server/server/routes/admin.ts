@@ -4,7 +4,12 @@ import type { Readable } from "node:stream";
 import path from "node:path";
 import fsp from "node:fs/promises";
 import fs from "node:fs";
-import { db, hydrate, getSetting, setSetting, setMovieGenres, replaceCredits, readAdsBanner, type MovieRow, type CreditRow, type CarouselSlideRow, type AdsBanner } from "../db";
+import {
+  db, hydrate, getSetting, setSetting, setMovieGenres, replaceCredits, readAdsBanner,
+  ensureUnknownCategory, categoryById, slugifyCategory, nextCategoryOrder,
+  isProtectedCategory, UNKNOWN_CATEGORY_SLUG,
+  type MovieRow, type CreditRow, type CarouselSlideRow, type AdsBanner
+} from "../db";
 import { config } from "../config";
 import { checkPassword, setSessionCookie, clearSessionCookie, isAdmin } from "../lib/auth";
 import { slugify } from "../lib/paths";
@@ -16,6 +21,7 @@ import { convertToWebMp4, probe, extractArtwork, normalizeArtwork, normalizeImag
 import { subscribe, snapshot, broadcast } from "../lib/activity";
 import { pipeline } from "node:stream/promises";
 import adminLibraryRoutes from "./admin-library";
+import adminSystemRoutes from "./admin-system";
 
 const MAX_CHUNK_BYTES = 64 * 1024 * 1024;
 
@@ -75,6 +81,9 @@ async function finishUpload(
     titleOverride: bodyText(body.title),
     yearOverride: body.year !== undefined && body.year !== null && body.year !== "" ? Number(body.year) : null,
     overviewOverride: bodyText(body.overview),
+    categoryId: body.categoryId !== undefined && body.categoryId !== null && body.categoryId !== ""
+      ? Number(body.categoryId)
+      : null,
     log
   });
   return hydrate([movie])[0];
@@ -134,6 +143,10 @@ export default async function adminRoutes(app: FastifyInstance) {
   // inherits both the `/api/admin` prefix and the sign-in hook above, rather
   // than having to repeat either.
   await app.register(adminLibraryRoutes);
+
+  // The Server status page's readings. Registered here rather than at the top
+  // level for one reason: this plugin is what puts them behind the sign-in hook.
+  await app.register(adminSystemRoutes);
 
   // ---------------------------------------------------------------- stats
   app.get("/stats", async () => {
@@ -236,6 +249,22 @@ export default async function adminRoutes(app: FastifyInstance) {
       fields.push(key + " = ?");
       values.push(typeof b[key] === "boolean" ? (b[key] ? 1 : 0) : b[key]);
     }
+
+    // The owner's category is handled outside the loop above because it is the
+    // one field that cannot be stored as given: a film must always be filed
+    // somewhere. A valid id is honoured; anything else — an emptied field, or an
+    // id whose category was deleted in another tab — goes to Unknown rather than
+    // to some other real category the admin did not pick. The tag cloud can
+    // therefore never lose a film, and a stale editor cannot mis-file one.
+    if (b.category_id !== undefined) {
+      const requested = b.category_id === null || b.category_id === "" ? null : Number(b.category_id);
+      const resolved = requested !== null && Number.isInteger(requested) && categoryById(requested)
+        ? requested
+        : ensureUnknownCategory();
+      fields.push("category_id = ?");
+      values.push(resolved);
+    }
+
     if (fields.length > 0) {
       fields.push("updated_at = datetime('now')");
       db.prepare("UPDATE movies SET " + fields.join(", ") + " WHERE id = ?").run(...values, id);
@@ -844,6 +873,118 @@ export default async function adminRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  // ------------------------------------------------------ movie categories
+  //
+  // The owner's own filing: one category per film, chosen by hand. Deliberately
+  // not genres — a genre arrives from TMDB in the plural and is not the admin's
+  // to decide, while a category exists only because the owner made it, and it is
+  // the only thing the public tag cloud shows.
+  //
+  // "Unknown" is protected. It is where an upload lands when nothing was picked
+  // and where a deleted category's films are re-filed, so it can be neither
+  // renamed nor removed: the alternative would be a server with no guaranteed
+  // place to put a film.
+
+  /** A slug that no other category already holds. */
+  function uniqueCategorySlug(base: string): string {
+    let candidate = base;
+    let n = 2;
+    while (db.prepare("SELECT 1 FROM movie_categories WHERE slug = ?").get(candidate)) {
+      candidate = base + "-" + n++;
+    }
+    return candidate;
+  }
+
+  const categoryTaken = (name: string, exceptId: number) =>
+    !!db.prepare("SELECT 1 FROM movie_categories WHERE name = ? COLLATE NOCASE AND id != ?").get(name, exceptId);
+
+  const categoryWithCount = (id: number) => db.prepare(`
+    SELECT c.*, (SELECT COUNT(*) FROM movies m WHERE m.category_id = c.id AND m.deleted_at IS NULL) AS count
+    FROM movie_categories c WHERE c.id = ?
+  `).get(id);
+
+  /**
+   * Every category, each with how many films are filed under it.
+   *
+   * Unlike the public tag cloud this is an outer count: an empty category is
+   * still listed here, because the admin made it and needs to see it to fill it.
+   * Unknown sorts last rather than first, matching the order an upload offers.
+   */
+  app.get("/categories", async () => ({
+    categories: db.prepare(`
+      SELECT c.*, (SELECT COUNT(*) FROM movies m WHERE m.category_id = c.id AND m.deleted_at IS NULL) AS count
+      FROM movie_categories c
+      ORDER BY (c.slug = ?), c.sort_order, c.id
+    `).all(UNKNOWN_CATEGORY_SLUG)
+  }));
+
+  app.post("/categories", async (req, reply) => {
+    const raw = (req.body ?? {}) as { name?: unknown };
+    const name = String(raw.name ?? "").trim().slice(0, 60);
+    if (!name) return reply.code(400).send({ error: "A category needs a name" });
+    if (categoryTaken(name, 0)) return reply.code(409).send({ error: `“${name}” is already a category` });
+
+    const info = db.prepare("INSERT INTO movie_categories (name, slug, sort_order) VALUES (?, ?, ?)")
+      .run(name, uniqueCategorySlug(slugifyCategory(name)), nextCategoryOrder());
+    return reply.code(201).send(categoryWithCount(Number(info.lastInsertRowid)));
+  });
+
+  /**
+   * Rename.
+   *
+   * The slug follows the name, because the slug is what the browse page's URL
+   * carries and a tag that reads "Kids" pointing at `?category=cartoons` would be
+   * a puzzle for whoever reads the address bar next. A bookmarked filter can
+   * therefore go stale after a rename, which is accepted: it is a filter, not a
+   * permalink, and it degrades to "no films" rather than to an error.
+   */
+  app.patch("/categories/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const category = categoryById(id);
+    if (!category) return reply.code(404).send({ error: "Category not found" });
+    if (isProtectedCategory(category.slug)) {
+      return reply.code(400).send({ error: "Unknown is the fallback category and cannot be renamed" });
+    }
+
+    const raw = (req.body ?? {}) as { name?: unknown };
+    const name = String(raw.name ?? "").trim().slice(0, 60);
+    if (!name) return reply.code(400).send({ error: "A category needs a name" });
+    if (categoryTaken(name, id)) return reply.code(409).send({ error: `“${name}” is already a category` });
+
+    const slug = name === category.name ? category.slug : uniqueCategorySlug(slugifyCategory(name));
+    db.prepare("UPDATE movie_categories SET name = ?, slug = ? WHERE id = ?").run(name, slug, id);
+    return categoryWithCount(id);
+  });
+
+  /**
+   * Delete.
+   *
+   * A category that is in use is not refused — its films are re-filed under
+   * Unknown and the answer says how many moved, so the admin reads "4 films moved
+   * to Unknown" rather than discovering later that films went missing from the
+   * tag cloud. Both statements run in one transaction: a half-applied delete
+   * would either orphan films or leave an empty category behind.
+   */
+  app.delete("/categories/:id", async (req, reply) => {
+    const id = Number((req.params as { id: string }).id);
+    const category = categoryById(id);
+    if (!category) return reply.code(404).send({ error: "Category not found" });
+    if (isProtectedCategory(category.slug)) {
+      return reply.code(400).send({
+        error: "Unknown cannot be deleted — it is where films go when no category is chosen"
+      });
+    }
+
+    const unknown = ensureUnknownCategory();
+    const moved = db.transaction(() => {
+      const info = db.prepare("UPDATE movies SET category_id = ? WHERE category_id = ?").run(unknown, id);
+      db.prepare("DELETE FROM movie_categories WHERE id = ?").run(id);
+      return info.changes;
+    })();
+
+    return { ok: true, moved, to: unknown };
+  });
+
   // ------------------------------------------------------------- settings
   app.get("/settings", async () => ({
     site_name: getSetting("site_name"),
@@ -890,7 +1031,9 @@ export default async function adminRoutes(app: FastifyInstance) {
 
   /** Import a file that was copied into the inbox rather than uploaded. */
   app.post("/inbox/import", async (req, reply) => {
-    const { name, tmdbId, title } = req.body as { name?: string; tmdbId?: number | string; title?: string };
+    const { name, tmdbId, title, categoryId } = req.body as {
+      name?: string; tmdbId?: number | string; title?: string; categoryId?: number | string;
+    };
     if (!name) return reply.code(400).send({ error: "name is required" });
 
     const safeName = path.basename(name);
@@ -907,6 +1050,9 @@ export default async function adminRoutes(app: FastifyInstance) {
         originalFilename: safeName,
         tmdbId: parsed !== null && Number.isFinite(parsed) ? parsed : null,
         titleOverride: title ?? null,
+        categoryId: categoryId !== undefined && categoryId !== null && String(categoryId).trim() !== ""
+          ? Number(categoryId)
+          : null,
         log: (m) => app.log.info("[inbox] " + m)
       });
       await fsp.rm(source, { force: true });

@@ -6,7 +6,7 @@ import { PosterSkeleton } from "../components/Skeletons";
 import ErrorState from "../components/ErrorState";
 import EmptyState from "../components/EmptyState";
 import { api } from "../lib/api";
-import type { Genre, Movie } from "../lib/types";
+import type { Genre, Movie, MovieCategory } from "../lib/types";
 
 const SORTS = [
   { key: "recent", label: "Recently added" },
@@ -21,20 +21,25 @@ export default function Browse() {
   const navigate = useNavigate();
   const [movies, setMovies] = useState<Movie[] | null>(null);
   const [genres, setGenres] = useState<Genre[]>([]);
+  // The owner's categories, shown as an open tag cloud rather than tucked into
+  // the Filters panel — it is the easy chooser, so it is always on the page.
+  const [categories, setCategories] = useState<MovieCategory[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
   const q = search.q ?? "";
   const genre = search.genre ?? "";
+  const category = search.category ?? "";
   const sort = search.sort ?? "recent";
 
   useEffect(() => { api.genres().then(setGenres).catch(() => {}); }, []);
+  useEffect(() => { api.categories().then(setCategories).catch(() => {}); }, []);
 
   useEffect(() => {
     let alive = true;
     setMovies(null);
-    api.movies({ q, genre, sort, limit: 100 })
+    api.movies({ q, genre, category, sort, limit: 100 })
       .then((data) => {
         if (!alive) return;
         setMovies(data.movies);
@@ -42,7 +47,7 @@ export default function Browse() {
       })
       .catch((err) => alive && setError(err.message));
     return () => { alive = false; };
-  }, [q, genre, sort]);
+  }, [q, genre, category, sort]);
 
   const update = (patch: Record<string, string>) => {
     navigate({
@@ -55,7 +60,7 @@ export default function Browse() {
           if (v) next[k] = v;
           else delete next[k];
         }
-        return next as { q?: string; genre?: string; sort?: string };
+        return next as { q?: string; genre?: string; category?: string; sort?: string };
       },
       replace: true
     });
@@ -63,9 +68,10 @@ export default function Browse() {
 
   const heading = useMemo(() => {
     if (q) return `Results for “${q}”`;
+    if (category) return categories.find((c) => c.slug === category)?.name ?? "Browse";
     if (genre) return genres.find((g) => g.slug === genre)?.name ?? "Browse";
     return "The collection";
-  }, [q, genre, genres]);
+  }, [q, genre, category, genres, categories]);
 
   if (error) return <ErrorState message={error} />;
 
@@ -87,6 +93,48 @@ export default function Browse() {
           Filters
         </button>
       </div>
+
+      {/*
+        The category tag cloud.
+
+        Deliberately outside the Filters panel and outside the genre list: this is
+        the owner's own filing, it is meant to be picked at a glance, and a viewer
+        should never have to open a menu to find it.
+
+        Only categories that hold a film are sent by the server, so no tag here
+        leads to an empty page. "All" is always present and is what an unselected
+        category means; clicking the chosen tag again clears it, which is the same
+        thing as pressing All.
+      */}
+      {categories.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
+            Category
+          </span>
+
+          <button
+            onClick={() => update({ category: "" })}
+            className={`rounded-full px-4 py-1.5 text-[12px] transition ${
+              !category ? "bg-accent/20 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
+            }`}
+          >
+            All
+          </button>
+
+          {categories.map((c) => (
+            <button
+              key={c.slug}
+              // Clicking the active tag clears it — "unselect and choose to all".
+              onClick={() => update({ category: category === c.slug ? "" : c.slug })}
+              className={`rounded-full px-4 py-1.5 text-[12px] transition ${
+                category === c.slug ? "bg-accent/20 text-accent" : "bg-fill-strong text-ink-dim hover:text-ink"
+              }`}
+            >
+              {c.name} <span className="font-mono text-[10px] opacity-60">{c.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {showFilters && (
         <div className="glass mt-5 rounded-[20px] p-4">

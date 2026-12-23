@@ -5,9 +5,16 @@ import { Search, Zap, ZapOff, Menu, X, Bookmark } from "lucide-react";
 import { useSite } from "../lib/site";
 import { isLite, setLite } from "../lib/device";
 
+/**
+ * The top menu. ⚠️ **A label here is not the route's name.** "Movies" points at
+ * `/browse`, and the screen behind it is still the Browse page — its heading is "The
+ * collection" and it owns searching, filtering and sorting. Renaming the route to match
+ * the label would break every `to="/browse"` in the app, the `?genre=` and `?category=`
+ * permalinks people have bookmarked, and nothing about the page would work better.
+ */
 const NAV = [
   { to: "/", label: "Home", end: true },
-  { to: "/browse", label: "Browse", end: false },
+  { to: "/browse", label: "Movies", end: false },
   { to: "/music", label: "Music", end: false },
   { to: "/books", label: "Books", end: false },
   { to: "/watchlist", label: "Watchlist", end: false }

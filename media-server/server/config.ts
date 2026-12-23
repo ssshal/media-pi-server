@@ -17,11 +17,38 @@ export const config = {
   inboxRoot: path.resolve(env("INBOX_ROOT", path.join(process.cwd(), "inbox"))),
   cacheRoot: path.resolve(env("CACHE_ROOT", path.join(process.cwd(), "cache"))),
   dbPath: DB_PATH,
+  /**
+   * The directory holding the catalogue, and therefore the filesystem the Server
+   * status page reports as the **system** volume.
+   *
+   * ⚠️ This is a deliberate choice rather than a shortcut. The database is the
+   * one thing kept on the SD card when the media moves to the NVMe, so the
+   * filesystem under it *is* the system disk — and it costs nothing to read,
+   * because it is a path the app already holds.
+   */
+  systemRoot: DB_DIR,
 
   /** Served at /media — posters, backdrops, filmstrips. Never contains uploads. */
   assetsRoot: path.join(path.resolve(env("CACHE_ROOT", path.join(process.cwd(), "cache"))), "assets"),
-  /** In-progress resumable uploads. Deliberately outside anything we serve. */
-  uploadsRoot: path.join(DB_DIR, "uploads"),
+  /**
+   * In-progress resumable uploads.
+   *
+   * ⚠️ **This must share a filesystem with `mediaRoot`.** It used to be
+   * `DB_DIR/uploads` — the *database's* volume — which was harmless while one
+   * disk held everything. Once the media moved to the NVMe it stopped being
+   * harmless in two separate ways:
+   *
+   *   1. `routes/admin.ts` refuses an upload when `bavail(mediaRoot)` is short of
+   *      the reserve. Measuring the 1 TB media disk while the bytes land on a
+   *      58 GB card means the check passes right up to the moment the card fills.
+   *   2. `moveFile()` only copies on `EXDEV`, so the finished upload would be
+   *      copied in full instead of renamed — twice the time and twice the space.
+   *
+   * ⚠️ And it is deliberately **not** inside `mediaRoot`: a half-written `.part`
+   * file in the media directory risks being read as a film. `auditConfig()`
+   * warns if it is ever pointed there.
+   */
+  uploadsRoot: path.resolve(env("UPLOADS_ROOT", path.join(DB_DIR, "uploads"))),
 
   siteName: env("SITE_NAME", "Amber Cinema"),
   adminPassword: env("ADMIN_PASSWORD", "changeme"),
@@ -45,7 +72,22 @@ export function auditConfig(): string[] {
   if (!config.tmdbApiKey) {
     warnings.push("TMDB_API_KEY is not set — TMDB auto-fill is disabled, add films manually");
   }
+  // ⚠️ Not cosmetic: an upload being staged inside the media directory can be
+  // read as a film by the library scan while it is still half written.
+  if (isInside(config.uploadsRoot, config.mediaRoot)) {
+    warnings.push(
+      "UPLOADS_ROOT is inside MEDIA_ROOT — a half-written upload can be picked up as a film. " +
+        "Point it at a sibling directory on the same filesystem instead."
+    );
+  }
   return warnings;
+}
+
+/** True when `child` is `parent` itself or sits underneath it. */
+function isInside(child: string, parent: string): boolean {
+  const c = path.resolve(child);
+  const p = path.resolve(parent);
+  return c === p || c.startsWith(p + path.sep);
 }
 
 export function ensureDirectories(): void {

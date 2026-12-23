@@ -17,6 +17,29 @@ db.pragma("foreign_keys = ON");
 db.pragma("busy_timeout = 5000");
 
 const SCHEMA = `
+-- Film categories.
+--
+-- Deliberately NOT the same thing as \`genres\`. A genre is what TMDB says a film
+-- is, arrives with the metadata, and a film has several of them. A category is
+-- the owner's own single filing — "Action", "Kids", "Sunday night" — chosen by
+-- hand in the admin panel, one per film.
+--
+-- The row named "Unknown" is seeded in migrate() and is protected: it can be
+-- neither renamed nor deleted, because it is the fallback every film lands in
+-- when no category was chosen. Keeping it a real row rather than a NULL column
+-- is what lets the public tag cloud and the admin list treat it like any other.
+--
+-- Defined before \`movies\` only so the foreign key below has a parent table to
+-- point at when the schema is created from scratch.
+CREATE TABLE IF NOT EXISTS movie_categories (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL UNIQUE,
+  slug       TEXT NOT NULL UNIQUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_categories_order ON movie_categories(sort_order, id);
+
 CREATE TABLE IF NOT EXISTS movies (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   slug            TEXT NOT NULL UNIQUE,
@@ -51,6 +74,11 @@ CREATE TABLE IF NOT EXISTS movies (
   status          TEXT NOT NULL DEFAULT 'published',
   is_featured     INTEGER DEFAULT 0,
   view_count      INTEGER DEFAULT 0,
+  -- The owner's filing, one per film. SET NULL rather than RESTRICT is only a
+  -- backstop: the delete route re-files a category's films under Unknown before
+  -- removing it, so NULL is not reachable through the API. Should it ever appear
+  -- anyway, hydrate() reports it as Unknown rather than as a film with none.
+  category_id     INTEGER REFERENCES movie_categories(id) ON DELETE SET NULL,
   created_at      TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at      TEXT NOT NULL DEFAULT (datetime('now')),
   deleted_at      TEXT
@@ -160,6 +188,36 @@ CREATE INDEX IF NOT EXISTS idx_tracks_created ON tracks(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tracks_artist  ON tracks(artist COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS idx_tracks_title   ON tracks(title COLLATE NOCASE);
 
+-- Resource history for the admin Server status page (round 11).
+--
+-- One row per minute, rolled up from the five-second collector in
+-- lib/metrics.ts, pruned to 24 hours. The live series is NOT here: it lives in
+-- memory only, because it describes this moment and resurrecting it after a
+-- restart would draw a present that never happened. Two lifetimes, on purpose —
+-- see architecture/05-server-metrics.md §3.
+--
+-- The bucket column is the primary key and is the unix second floored to the
+-- minute. The write is INSERT OR REPLACE, so a restart inside a minute overwrites
+-- that minute rather than adding a second row — two rows for one minute would
+-- double-weight it in every average the history endpoint computes, and would
+-- look exactly like a spike the machine never had.
+--
+-- temp_c is the only nullable column, because it is the only reading that may
+-- genuinely not exist: the SoC sensor is absent on most machines this runs on
+-- outside the Pi, and a missing sensor must read as NULL rather than as 0 °C.
+CREATE TABLE IF NOT EXISTS metrics_samples (
+  bucket      INTEGER PRIMARY KEY,
+  cpu_pct     REAL    NOT NULL,
+  mem_used    INTEGER NOT NULL,
+  mem_total   INTEGER NOT NULL,
+  swap_used   INTEGER NOT NULL DEFAULT 0,
+  load1       REAL    NOT NULL DEFAULT 0,
+  temp_c      REAL,
+  disk_used   INTEGER NOT NULL DEFAULT 0,
+  disk_total  INTEGER NOT NULL DEFAULT 0,
+  sampled_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
 -- Books. PDFs, read in the browser's own viewer. No cover art either, for the
 -- same reason: the library is a list of titles and authors.
 CREATE TABLE IF NOT EXISTS books (
@@ -205,6 +263,98 @@ export function migrate(): void {
   if (!columns.some((column) => column.name === "kind")) {
     db.exec("ALTER TABLE upload_sessions ADD COLUMN kind TEXT NOT NULL DEFAULT 'movie'");
   }
+
+  // Round 9 added categories. Two things have to happen to a database that
+  // already holds films, and both are idempotent:
+  //
+  //   1. the column is added, because CREATE TABLE IF NOT EXISTS leaves an
+  //      existing `movies` exactly as it found it;
+  //   2. every film that predates categories is filed under Unknown — which is
+  //      why they are not left as NULL. An owner who then creates a real
+  //      category can move them out of Unknown one at a time.
+  //
+  // SQLite refuses a REFERENCES clause on ADD COLUMN unless the default is NULL,
+  // which is what lets this column be added here rather than by rebuilding the
+  // table. The constraint is therefore absent on migrated databases and present
+  // on freshly created ones; the delete route re-files films itself and never
+  // relies on the constraint.
+  const movieColumns = db.prepare("PRAGMA table_info(movies)").all() as { name: string }[];
+  if (!movieColumns.some((column) => column.name === "category_id")) {
+    db.exec("ALTER TABLE movies ADD COLUMN category_id INTEGER");
+  }
+
+  const unknown = ensureUnknownCategory();
+  db.prepare("UPDATE movies SET category_id = ? WHERE category_id IS NULL").run(unknown);
+}
+
+// ------------------------------------------------------------- categories
+
+/** The protected fallback category. Its slug is fixed; its name is fixed too. */
+export const UNKNOWN_CATEGORY_SLUG = "unknown";
+export const UNKNOWN_CATEGORY_NAME = "Unknown";
+
+/** A category plus how many publisheable films are filed under it. */
+export type CategoryRow = {
+  id: number; name: string; slug: string; sort_order: number; created_at: string;
+};
+
+export function slugifyCategory(name: string): string {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  // A name of only punctuation would slugify to "", which is not a usable URL
+  // segment and would collide with the next such name.
+  return slug || "category";
+}
+
+/**
+ * Create Unknown if it is missing, and return its id.
+ *
+ * Called on every boot rather than only on migration: the category list must
+ * never be able to exist without it, because it is what an upload falls back to
+ * and where a deleted category's films are re-filed.
+ */
+export function ensureUnknownCategory(): number {
+  db.prepare("INSERT OR IGNORE INTO movie_categories (name, slug, sort_order) VALUES (?, ?, -1)")
+    .run(UNKNOWN_CATEGORY_NAME, UNKNOWN_CATEGORY_SLUG);
+  const row = db.prepare("SELECT id FROM movie_categories WHERE slug = ?")
+    .get(UNKNOWN_CATEGORY_SLUG) as { id: number };
+  return row.id;
+}
+
+export function isProtectedCategory(slug: string): boolean {
+  return slug === UNKNOWN_CATEGORY_SLUG;
+}
+
+export function categoryById(id: number): CategoryRow | undefined {
+  return db.prepare("SELECT * FROM movie_categories WHERE id = ?").get(id) as CategoryRow | undefined;
+}
+
+export function categoryBySlug(slug: string): CategoryRow | undefined {
+  return db.prepare("SELECT * FROM movie_categories WHERE slug = ?").get(slug) as CategoryRow | undefined;
+}
+
+/**
+ * There is deliberately no `listCategories()` here, and no `defaultCategoryId()`.
+ *
+ * The two lists this feature needs are not the same list, and neither belongs in a
+ * generic helper: the admin panel wants **every** category with a count, including
+ * empty ones, because a category the owner just made must appear or it looks like the
+ * save failed; the public tag cloud wants only the categories that hold a published
+ * film, because a tag leading to an empty page is a dead end for a viewer. Each route
+ * therefore owns its own query, and the difference between them is visible where it is
+ * decided rather than hidden behind a flag.
+ *
+ * The "first category in the owner's order" default belongs to the upload screen, where
+ * the admin can see which category is preselected. A server-side guess would be silent:
+ * the same rule applied to a stale editor or a watch-folder import would drop a film
+ * into a real category nobody chose. The server's own fallback is always Unknown — the
+ * bucket that means "not sorted yet" — and its films can be re-filed from the library
+ * in one click.
+ */
+
+/** Append a new category to the end of the list. */
+export function nextCategoryOrder(): number {
+  const row = db.prepare("SELECT COALESCE(MAX(sort_order), -1) AS n FROM movie_categories").get() as { n: number };
+  return row.n + 1;
 }
 
 // ---------------------------------------------------------------- row shapes
@@ -217,7 +367,8 @@ export type MovieRow = {
   backdrop_path: string | null; trailer_url: string | null; file_path: string;
   file_bytes: number; width: number; height: number; video_codec: string; audio_codec: string;
   bitrate: number; browser_safe: number; needs_conversion: number; status: string;
-  is_featured: number; view_count: number; created_at: string; updated_at: string;
+  is_featured: number; view_count: number; category_id: number | null;
+  created_at: string; updated_at: string;
   deleted_at: string | null;
 };
 
@@ -241,7 +392,7 @@ export type CreditRow = {
   role: string; photo_path: string | null; billing_order: number;
 };
 
-/** Attach genres + credits to a batch of movies, in two queries rather than N. */
+/** Attach genres, credits and the owner's category to a batch of movies. */
 export function hydrate(movies: MovieRow[]) {
   if (movies.length === 0) return [];
   const ids = movies.map((m) => m.id);
@@ -258,6 +409,14 @@ export function hydrate(movies: MovieRow[]) {
     SELECT * FROM credits WHERE movie_id IN (${placeholders}) ORDER BY billing_order
   `).all(...ids) as CreditRow[];
 
+  // One query for the whole batch rather than one per film, and keyed by slug so
+  // a film whose category_id is NULL still gets the Unknown row rather than
+  // nothing — the public site must never have to render "no category".
+  const categoryRows = db.prepare("SELECT id, name, slug FROM movie_categories").all() as
+    { id: number; name: string; slug: string }[];
+  const categoryById = new Map(categoryRows.map((c) => [c.id, c]));
+  const unknown = categoryRows.find((c) => c.slug === UNKNOWN_CATEGORY_SLUG);
+
   const genreMap = new Map<number, string[]>();
   for (const row of genreRows) {
     const list = genreMap.get(row.movie_id) ?? [];
@@ -271,11 +430,19 @@ export function hydrate(movies: MovieRow[]) {
     creditMap.set(row.movie_id, list);
   }
 
-  return movies.map((m) => ({
-    ...m,
-    genres: genreMap.get(m.id) ?? [],
-    credits: creditMap.get(m.id) ?? []
-  }));
+  return movies.map((m) => {
+    const category = (m.category_id !== null ? categoryById.get(m.category_id) : undefined) ?? unknown ?? null;
+    return {
+      ...m,
+      genres: genreMap.get(m.id) ?? [],
+      credits: creditMap.get(m.id) ?? [],
+      // Both shapes are returned on purpose: the id is what the admin editor
+      // writes back, the name is what the public pages and tag cloud show.
+      category_id: category?.id ?? m.category_id,
+      category: category?.name ?? null,
+      category_slug: category?.slug ?? null
+    };
+  });
 }
 
 export function getSetting(key: string): string | null {

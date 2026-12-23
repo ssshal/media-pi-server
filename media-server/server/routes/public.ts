@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { db, hydrate, getSetting, readAdsBanner, type MovieRow } from "../db";
+import { db, hydrate, getSetting, readAdsBanner, UNKNOWN_CATEGORY_SLUG, type MovieRow } from "../db";
 import { tmdbEnabled } from "../lib/tmdb";
 import { touch, detach, snapshot } from "../lib/activity";
 
@@ -57,6 +57,13 @@ export default async function publicRoutes(app: FastifyInstance) {
     if (q.genre) {
       where.push("id IN (SELECT mg.movie_id FROM movie_genres mg JOIN genres g ON g.id = mg.genre_id WHERE g.slug = ?)");
       params.push(q.genre);
+    }
+    if (q.category) {
+      // A film whose category_id is NULL is counted as Unknown — the same rule
+      // hydrate() applies and the same one /categories counts by — so the number
+      // on a tag and the length of the list behind it can never disagree.
+      where.push("(category_id IN (SELECT id FROM movie_categories WHERE slug = ?) OR (category_id IS NULL AND ? = ?))");
+      params.push(q.category, q.category, UNKNOWN_CATEGORY_SLUG);
     }
 
     const sorts: Record<string, string> = {
@@ -145,6 +152,26 @@ export default async function publicRoutes(app: FastifyInstance) {
     JOIN movies m ON m.id = mg.movie_id AND ${publicMovie("m")}
     GROUP BY g.id ORDER BY g.name
   `).all());
+
+  /**
+   * The owner's film categories, for the tag cloud on the browse page.
+   *
+   * Deliberately an INNER JOIN: a category with no films is left out entirely
+   * rather than offered as a tag that leads to an empty page. That is also why
+   * Unknown appears only while it still holds films — once the admin has re-filed
+   * the library, it drops off the public site on its own.
+   *
+   * Unknown is ordered last rather than first, because it is a leftover bucket
+   * and not the beginning of the owner's list.
+   */
+  app.get("/categories", async () => db.prepare(`
+    SELECT c.id, c.name, c.slug, COUNT(m.id) AS count
+    FROM movie_categories c
+    JOIN movies m ON (m.category_id = c.id OR (m.category_id IS NULL AND c.slug = ?))
+      AND m.status = 'published' AND m.deleted_at IS NULL
+    GROUP BY c.id
+    ORDER BY (c.slug = ?), c.sort_order, c.id
+  `).all(UNKNOWN_CATEGORY_SLUG, UNKNOWN_CATEGORY_SLUG));
 
   app.get("/stats/public", async () => ({
     movies: (db.prepare(`SELECT COUNT(*) AS n FROM movies WHERE ${PUBLIC_MOVIE}`).get() as { n: number }).n,

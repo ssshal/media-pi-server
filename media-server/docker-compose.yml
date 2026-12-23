@@ -23,6 +23,14 @@ services:
       INBOX_ROOT: /data/inbox
       CACHE_ROOT: /data/cache
       DB_PATH: /data/db/media.db
+      # ⚠️ Where a multi-gigabyte upload is staged before it is moved into
+      # MEDIA_ROOT. It MUST sit on the same filesystem as MEDIA_ROOT: the
+      # free-space check in routes/admin.ts measures MEDIA_ROOT, so on two disks
+      # it would pass while the bytes filled the other one, and moveFile() would
+      # fall back to copying the whole file instead of renaming it.
+      # ⚠️ Never point this inside MEDIA_ROOT — a half-written .part file sitting
+      # in the media directory can be read as a film.
+      UPLOADS_ROOT: ${UPLOADS_ROOT:-/data/uploads}
       SITE_NAME: ${SITE_NAME:-Amber Cinema}
       # CHANGE THESE before exposing the server to anyone else.
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
@@ -37,27 +45,45 @@ services:
       # Named volumes by default: they work identically on macOS and Linux and
       # avoid permission surprises. Swap to bind mounts (see below) on the Pi.
       - media:/data/media
+      - uploads:/data/uploads
       - inbox:/data/inbox
       - cache:/data/cache
       - db:/data/db
 
 volumes:
   media:
+  uploads:
   inbox:
   cache:
   db:
 
 # ---------------------------------------------------------------------------
 # Raspberry Pi deployment: replace the whole `volumes:` block above with the
-# bind mounts below so films land on an externally-mounted disk instead of the
-# SD card. Create the directories first, e.g.:
+# bind mounts below. On the Pi the media lives on the **NVMe**, not the SD card.
 #
-#   sudo mkdir -p /mnt/media/{library,inbox,cache,db}
-#   sudo chown -R 1000:1000 /mnt/media
+# ⚠️ Deploy with scripts/deploy-pi.sh — it syncs, builds and checks the mounts.
+# The Pi's own copy of this file is authoritative and is deliberately EXCLUDED
+# from the sync, so layout changes belong on the Pi, not in this file.
 #
 #   volumes:
-#     - /mnt/media/library:/data/media
-#     - /mnt/media/inbox:/data/inbox
-#     - /mnt/media/cache:/data/cache
-#     - /mnt/media/db:/data/db
+#     - /mnt/nvme/library:/data/media     # films, music/, books/  — NVMe
+#     - /mnt/nvme/uploads:/data/uploads   # in-progress uploads    — NVMe
+#     - /mnt/nvme/inbox:/data/inbox       # files copied in        — NVMe
+#     - /mnt/nvme/cache:/data/cache       # posters, sprites       — NVMe
+#     - /mnt/media/db:/data/db            # the catalogue DB       — SD card
+#
+# ⚠️ **The database stays on the SD card on purpose.** If it lived on the NVMe
+# and the drive failed to mount, the app would start against an empty path and
+# create a fresh empty database — indistinguishable from the entire library
+# being deleted. On the card the same fault leaves the film list intact and the
+# films unplayable: visible instead of destructive.
+#
+# ⚠️ uploads, inbox and media MUST share a filesystem. All three are on the NVMe
+# above, so a finished upload is renamed rather than copied, and the free-space
+# check measures the disk the bytes actually go to.
+#
+#   sudo mkdir -p /mnt/nvme/{library,uploads,inbox,cache} /mnt/media/db
+#   sudo chown -R 1000:1000 /mnt/nvme /mnt/media
+#
+# See deployment/03-storage.md in the project vault.
 # ---------------------------------------------------------------------------

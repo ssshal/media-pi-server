@@ -1,0 +1,354 @@
+{
+  "runId": "2026-10-23_04-55-03",
+  "startedAt": "2026-10-23T04:55:06.345Z",
+  "finishedAt": "2026-10-23T04:55:45.381Z",
+  "durationMs": 39036,
+  "options": {
+    "base": "http://entertainment.local",
+    "iterations": 1,
+    "mode": "during",
+    "entry": "home",
+    "watchSeconds": 5,
+    "backPresses": 2,
+    "cooldownMs": 0,
+    "startAfterMs": 2000,
+    "playbackTimeoutMs": 25000,
+    "headful": false,
+    "keepProfile": false,
+    "serverLogs": false,
+    "sshHost": "entertainment.local",
+    "sshUser": "sss",
+    "sshKey": "/Users/htunaunglinn/.ssh/pi_ed25519",
+    "out": "reports/smoke",
+    "movieLimit": 50
+  },
+  "target": "http://entertainment.local",
+  "filmsAvailable": 20,
+  "summary": {
+    "iterations": 1,
+    "failures": 0,
+    "failureRate": 0,
+    "failuresByStep": {},
+    "failureMessages": {},
+    "cleanIterations": 1,
+    "totalRequests": 112,
+    "medianRequestsPerIteration": 112,
+    "requestsByStatus": {
+      "200": 95,
+      "206": 3,
+      "no-response": 14
+    },
+    "harnessErrors": 0
+  },
+  "results": [
+    {
+      "iteration": 1,
+      "mode": "during",
+      "entryRoute": "/",
+      "movie": {
+        "id": 26,
+        "slug": "bholaa-2023",
+        "title": "Bholaa"
+      },
+      "steps": [
+        {
+          "name": "goto-entry",
+          "ok": true,
+          "ms": 645,
+          "verdict": "ok",
+          "url": "/"
+        },
+        {
+          "name": "open-detail",
+          "ok": true,
+          "ms": 21281,
+          "clickedHref": "/movie/bholaa-2023",
+          "verdict": "ok",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "play",
+          "ok": true,
+          "ms": 4864,
+          "clickedHref": "/watch/bholaa-2023",
+          "playbackStarted": true,
+          "currentTime": 0.421241,
+          "videoSrc": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+          "verdict": "playing"
+        },
+        {
+          "name": "watch",
+          "ok": true,
+          "ms": 1547,
+          "advancedSec": 1.5,
+          "reason": "error-page",
+          "verdict": "error-page"
+        },
+        {
+          "name": "back-1",
+          "ok": true,
+          "ms": 1439,
+          "verdict": "ok",
+          "from": "/watch/bholaa-2023",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "back-2",
+          "ok": true,
+          "ms": 1395,
+          "verdict": "ok",
+          "from": "/movie/bholaa-2023",
+          "url": "/"
+        }
+      ],
+      "failure": null,
+      "serverError": null,
+      "startedAt": "2026-10-23T04:55:13.692Z",
+      "network": {
+        "requestCount": 112,
+        "byStatus": {
+          "200": 95,
+          "206": 3,
+          "no-response": 14
+        },
+        "apiRequests": [
+          {
+            "url": "/api/config",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 565
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 564
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 563
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 562
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 561
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 560
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 559
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 546
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 545
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 544
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 543
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 542
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 541
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 540
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 539
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 537
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 536
+          },
+          {
+            "url": "/api/movies/26/viewed",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 535
+          },
+          {
+            "url": "/api/presence",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 534
+          },
+          {
+            "url": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 533
+          },
+          {
+            "url": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+            "method": "GET",
+            "status": 206,
+            "failure": null,
+            "rlRemaining": 531
+          },
+          {
+            "url": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 530
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 529
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 528
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 527
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 526
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 525
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 524
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 523
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 522
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 521
+          }
+        ],
+        "aborted": [
+          {
+            "url": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=ec6d26f3d4c4d2d21e3c50f9b9da4026",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          }
+        ],
+        "rateLimitRemainingAfter": 547,
+        "consoleErrors": [],
+        "exceptions": []
+      },
+      "durationMs": 31174
+    }
+  ],
+  "rateLimitFloor": 521,
+  "serverLog": null
+}

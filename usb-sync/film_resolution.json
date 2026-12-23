@@ -1,0 +1,3296 @@
+[
+  {
+    "file": "C001 Battle.Creek.Brawl.1980.REMASTERED (China).mp4",
+    "title": "Battle Creek Brawl",
+    "year": 1980,
+    "tag": "China",
+    "runtime_min": 97,
+    "is_film": true,
+    "bytes": 1008138362,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Battle Creek Brawl' year=1980",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/6m0Q9oHooJGNY6sQZHOuWxJ4X0y.jpg",
+        "genre_ids": [
+          28,
+          35
+        ],
+        "id": 19267,
+        "title": "The Big Brawl",
+        "original_language": "en",
+        "original_title": "The Big Brawl",
+        "overview": "A young Asian American martial artist is forced to participate in a brutal formal street-fight competition.",
+        "popularity": 3.7527,
+        "poster_path": "/jFl2hmGWFX9mw0NvOOn08Zr8bn5.jpg",
+        "release_date": "1980-08-18",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.9,
+        "vote_count": 204,
+        "runtime": 95,
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "_score": 90.187635,
+        "_notes": [
+          "runtime exact (95m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 19267,
+    "tmdb_title": "The Big Brawl",
+    "tmdb_year": "1980",
+    "tmdb_runtime": 95,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (95m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "C002 Crime.Story-1993 (China).mp4",
+    "title": "Crime Story",
+    "year": 1993,
+    "tag": "China",
+    "runtime_min": 107,
+    "is_film": true,
+    "bytes": 1203212875,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Crime Story' year=1993",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/rwT2ux8tUYPwsIAo1ogehaubEae.jpg",
+        "genre_ids": [
+          28,
+          80,
+          53,
+          18
+        ],
+        "id": 18857,
+        "title": "Crime Story",
+        "original_language": "cn",
+        "original_title": "重案組",
+        "overview": "A special agent is assigned to protect a wealthy business magnate. However, when the businessman is kidnapped in a daring ambush, he teams up with a seasoned detective to crack the case. But soon he discovers the case isn't that simple.",
+        "popularity": 4.4774,
+        "poster_path": "/1LzBLlptRC7ogT8OPi8cb0NrDQb.jpg",
+        "release_date": "1993-06-24",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.8,
+        "vote_count": 218,
+        "runtime": 107,
+        "genres": [
+          "Action",
+          "Crime",
+          "Thriller",
+          "Drama"
+        ],
+        "_score": 90.22387,
+        "_notes": [
+          "runtime exact (107m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/gjrHxiV5UlKDJUtLNh3Kjh9sNwa.jpg",
+        "genre_ids": [
+          10770,
+          80,
+          18,
+          9648
+        ],
+        "id": 447630,
+        "title": "Victim of Love: The Shannon Mohr Story",
+        "original_language": "en",
+        "original_title": "Victim of Love: The Shannon Mohr Story",
+        "overview": "When a woman dies in a supposed accident, her parents suspect their son-in-law of foul play. When the police begin to agree, the murder suspect vanishes.",
+        "popularity": 1.5958,
+        "poster_path": "/6ujTG2z8hE6qw9Vuf0BPP13QbYc.jpg",
+        "release_date": "1993-11-09",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.6,
+        "vote_count": 7,
+        "runtime": 88,
+        "genres": [
+          "TV Movie",
+          "Crime",
+          "Drama",
+          "Mystery"
+        ],
+        "_score": -4.92021,
+        "_notes": [
+          "runtime OFF (88m vs 107m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 18857,
+    "tmdb_title": "Crime Story",
+    "tmdb_year": "1993",
+    "tmdb_runtime": 107,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (107m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "C003 Dragon.Lord.1982BluRay (China).mp4",
+    "title": "Dragon Lord",
+    "year": 1982,
+    "tag": "China",
+    "runtime_min": 98,
+    "is_film": true,
+    "bytes": 1085515407,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Dragon Lord' year=1982",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/8EwI75q6lirfo9PWRnMe9O0mKqc.jpg",
+        "genre_ids": [
+          28,
+          35
+        ],
+        "id": 16407,
+        "title": "Dragon Lord",
+        "original_language": "cn",
+        "original_title": "龍少爺",
+        "overview": "Dragon and his madcap pal Cowboy spend their days getting into mischief, frustrating the elders, chasing girls, and competing in the village sport. When Dragon overhears a fiendish plot by smugglers to sell China's national treasures overseas, the pair leap into action. Also, Cowboy's wealthy father is kidnapped by the villainous and lethal Big Boss, and the scene is set for a furious martial arts showdown.",
+        "popularity": 3.8429,
+        "poster_path": "/qjQhm2jwV4DSTauOydFJVhVyMS3.jpg",
+        "release_date": "1982-01-21",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.5,
+        "vote_count": 165,
+        "runtime": 96,
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "_score": 90.192145,
+        "_notes": [
+          "runtime exact (96m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 16407,
+    "tmdb_title": "Dragon Lord",
+    "tmdb_year": "1982",
+    "tmdb_runtime": 96,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (96m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "C004 Hidden Strike. 2023 (China).mp4",
+    "title": "Hidden Strike",
+    "year": 2023,
+    "tag": "China",
+    "runtime_min": 104,
+    "is_film": true,
+    "bytes": 970158379,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Hidden Strike' year=2023",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/hld8bMSwbjLGTLTgMKai6OfSSwJ.jpg",
+        "genre_ids": [
+          28,
+          35,
+          53,
+          12
+        ],
+        "id": 457332,
+        "title": "Hidden Strike",
+        "original_language": "en",
+        "original_title": "Hidden Strike",
+        "overview": "Two elite soldiers must escort civilians through a gauntlet of gunfire and explosions.",
+        "popularity": 7.4918,
+        "poster_path": "/zsbolOkw8RhTU4DKOrpf4M7KCmi.jpg",
+        "release_date": "2023-07-06",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.867,
+        "vote_count": 1114,
+        "runtime": 103,
+        "genres": [
+          "Action",
+          "Comedy",
+          "Thriller",
+          "Adventure"
+        ],
+        "_score": 90.37459,
+        "_notes": [
+          "runtime exact (103m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 457332,
+    "tmdb_title": "Hidden Strike",
+    "tmdb_year": "2023",
+    "tmdb_runtime": 103,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (103m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "C005 TAN Chi Master (China).mp4",
+    "title": "TAN Chi Master",
+    "year": null,
+    "tag": "China",
+    "runtime_min": 96,
+    "is_film": true,
+    "bytes": 734090981,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Tai Chi Master' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/cLRa56dXsd6MTydEJrx4fGLOYNS.jpg",
+        "genre_ids": [
+          28,
+          35,
+          18,
+          53
+        ],
+        "id": 11143,
+        "title": "Tai-Chi Master",
+        "original_language": "cn",
+        "original_title": "太极张三丰",
+        "overview": "Falsely accused for cheating in a martial arts competition, two boyhood friends are banished from their Shaolin Temple and go their separate ways. As adults, they join opposing sides in a civil war. When one betrays the other, they settle their differences mano-a-mano.",
+        "popularity": 3.8203,
+        "poster_path": "/vzodCpQ3xBaVuFLUl0w0iYp4V7G.jpg",
+        "release_date": "1993-11-18",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.2,
+        "vote_count": 286,
+        "runtime": 96,
+        "genres": [
+          "Action",
+          "Comedy",
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 60.191015,
+        "_notes": [
+          "runtime exact (96m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/mUXvymR0bAAGkQ9ihOk0ETT82LP.jpg",
+        "genre_ids": [
+          28,
+          35
+        ],
+        "id": 25425,
+        "title": "Drunken Tai Chi",
+        "original_language": "cn",
+        "original_title": "笑太極",
+        "overview": "A spoiled young man - on the run from a ruthless killer - hooks up with a puppeteer and his wife who are masters of the art of tai chi; the only style that can defeat the killer.",
+        "popularity": 1.8402,
+        "poster_path": "/u7cVepUk1MOS6fj4eW6Pf2fj7vR.jpg",
+        "release_date": "1984-05-31",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.5,
+        "vote_count": 20,
+        "runtime": 91,
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "_score": 40.09201,
+        "_notes": [
+          "runtime close (91m vs 96m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/rkxtp7lywBl6ZxG8maogoiFNMUQ.jpg",
+        "genre_ids": [
+          28
+        ],
+        "id": 704986,
+        "title": "Zhang Sanfeng 2: Tai Chi Master",
+        "original_language": "zh",
+        "original_title": "张三丰2太极天师",
+        "overview": "Zhang Daoling received a letter of help from his friend Wen, an adult, and took his disciple Wang Chang to Bashu. However, he found that his friend was dead and he was involved in a ...",
+        "popularity": 1.3839,
+        "poster_path": "/2v1ZHyOJFEyzTDUzJlIBO0txWCV.jpg",
+        "release_date": "2020-05-15",
+        "softcore": false,
+        "video": false,
+        "vote_average": 4.5,
+        "vote_count": 2,
+        "runtime": 90,
+        "genres": [
+          "Action"
+        ],
+        "_score": 15.069195,
+        "_notes": [
+          "runtime loose (90m vs 96m)"
+        ]
+      }
+    ],
+    "tmdb": 11143,
+    "tmdb_title": "Tai-Chi Master",
+    "tmdb_year": "1993",
+    "tmdb_runtime": 96,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (96m)"
+    ]
+  },
+  {
+    "file": "C006 The Forbidden Kingdom (China).mp4",
+    "title": "The Forbidden Kingdom",
+    "year": null,
+    "tag": "China",
+    "runtime_min": 104,
+    "is_film": true,
+    "bytes": 550479583,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'The Forbidden Kingdom' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/9a59H9qoAzMcj1NWurMgvg9iLaT.jpg",
+        "genre_ids": [
+          28,
+          12,
+          14
+        ],
+        "id": 1729,
+        "title": "The Forbidden Kingdom",
+        "original_language": "en",
+        "original_title": "The Forbidden Kingdom",
+        "overview": "An American teenager who is obsessed with Hong Kong cinema and kung-fu classics makes an extraordinary discovery in a Chinatown pawnshop: the legendary stick weapon of the Chinese sage and warrior, the Monkey King. With the lost relic in hand, the teenager unexpectedly finds himself travelling back to ancient China to join a crew of warriors from martial arts lore on a dangerous quest to free the imprisoned Monkey King.",
+        "popularity": 8.6354,
+        "poster_path": "/z8chF1Z7hyuSVqLYTgElkQZh2VB.jpg",
+        "release_date": "2008-04-17",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.651,
+        "vote_count": 2026,
+        "runtime": 104,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Fantasy"
+        ],
+        "_score": 60.43177,
+        "_notes": [
+          "runtime exact (104m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/d7SWh0taIIfWyO2Yuy2wrO6z6p6.jpg",
+        "genre_ids": [
+          53,
+          12,
+          9648,
+          14
+        ],
+        "id": 208763,
+        "title": "Forbidden Empire",
+        "original_language": "ru",
+        "original_title": "Вий",
+        "overview": "Early 18th century. Cartographer Jonathan Green undertakes a scientific voyage from Europe to the East. Having passed through Transylvania and crossed the Carpathian Mountains, he finds himself in a small village lost in impassible woods. Nothing but chance and heavy fog could bring him to this cursed place. People who live here do not resemble any other people which the traveler saw before that. The villagers, having dug a deep moat to fend themselves from the rest of the world, share a naive belief that they could save themselves from evil, failing to understand that evil has made its nest in their souls and is waiting for an opportunity to gush out upon the world.",
+        "popularity": 3.2865,
+        "poster_path": "/q0o9JQDp6PHY4zK0Aw1NHpyQyeo.jpg",
+        "release_date": "2014-01-30",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.9,
+        "vote_count": 348,
+        "runtime": 128,
+        "genres": [
+          "Thriller",
+          "Adventure",
+          "Mystery",
+          "Fantasy"
+        ],
+        "_score": -34.835675,
+        "_notes": [
+          "runtime OFF (128m vs 104m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          99,
+          36
+        ],
+        "id": 410522,
+        "title": "Talking to the Air: The Horses of the Last Forbidden Kingdom",
+        "original_language": "en",
+        "original_title": "Talking to the Air: The Horses of the Last Forbidden Kingdom",
+        "overview": "The world’s most magnificent horsemen face an unsure future in one of the planet’s last great equine cultures.  The Tibetan Buddhist region of Mustang in the High Himalaya is the Last Forbidden Kingdom and their unique heritage and remarkable spiritual bond with the horse is under threat. In a land where a man’s wealth can still be measured in horses, death defying races are the colorful back-drop for this story of the ascent of civilization in the high Himalaya. With lush cinematography, and insightful intervieww, the film also recounts the little known story of the CIA’s covert operations in Mustang, and features rare archival footage of the Dalai Lama’s flight on horseback over the Himalaya.  The scholarly and perceptive voices of Dr. Sienna Craig - author of \"Horses Like Lightning\" and Mikel Dunham, author of \"Buddha's Warriors\" turn this lens to issues of globalization, fragile border politics and the precarious future for Mustang’s distinctive equine culture.",
+        "popularity": 1.0695,
+        "poster_path": null,
+        "release_date": "2016-08-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.25,
+        "vote_count": 4,
+        "runtime": 56,
+        "genres": [
+          "Documentary",
+          "History"
+        ],
+        "_score": -34.946525,
+        "_notes": [
+          "runtime OFF (56m vs 104m)"
+        ]
+      }
+    ],
+    "tmdb": 1729,
+    "tmdb_title": "The Forbidden Kingdom",
+    "tmdb_year": "2008",
+    "tmdb_runtime": 104,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (104m)"
+    ]
+  },
+  {
+    "file": "C007 The Legend (China).mp4",
+    "title": "The Legend",
+    "year": null,
+    "tag": "China",
+    "runtime_min": 96,
+    "is_film": true,
+    "bytes": 959656979,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'The Legend' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/iBfpVJCn2nKSkuWjv1Wp4GTiqoG.jpg",
+        "genre_ids": [
+          28,
+          14
+        ],
+        "id": 843352,
+        "title": "Legend of the White Dragon",
+        "original_language": "en",
+        "original_title": "Legend of the White Dragon",
+        "overview": "Forced to hide in the shadows, fugitive hero Erik Reed must clear his name to reunite with his family. Standing in his way is a mysterious villain obsessed with destroying the White Dragon for good.",
+        "popularity": 42.5753,
+        "poster_path": "/k0L5ZQP4PjdNziVGvcOeaihXyCc.jpg",
+        "release_date": "2026-08-28",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.537,
+        "vote_count": 82,
+        "runtime": 97,
+        "genres": [
+          "Action",
+          "Fantasy"
+        ],
+        "_score": 62.128765,
+        "_notes": [
+          "runtime exact (97m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/yMatVGaUxw3Vi3Z0RsLetvcSYko.jpg",
+        "genre_ids": [
+          10751,
+          14,
+          12
+        ],
+        "id": 896536,
+        "title": "The Legend of Ochi",
+        "original_language": "en",
+        "original_title": "The Legend of Ochi",
+        "overview": "In a remote village on the island of Carpathia, a shy farm girl named Yuri is raised to fear an elusive animal species known as ochi. But when Yuri discovers a wounded baby ochi has been left behind, she escapes on a quest to bring him home.",
+        "popularity": 15.0182,
+        "poster_path": "/qYyEelO4JfOwE0Ui5KsrCE0O8UA.jpg",
+        "release_date": "2025-04-18",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.134,
+        "vote_count": 361,
+        "runtime": 95,
+        "genres": [
+          "Family",
+          "Fantasy",
+          "Adventure"
+        ],
+        "_score": 60.75091,
+        "_notes": [
+          "runtime exact (95m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/pApaVlxJCp2o4mrzCAD3AaLjq77.jpg",
+        "genre_ids": [
+          12,
+          18
+        ],
+        "id": 407436,
+        "title": "Mowgli: Legend of the Jungle",
+        "original_language": "en",
+        "original_title": "Mowgli: Legend of the Jungle",
+        "overview": "A human child raised by wolves, must face off against a menacing tiger named Shere Khan, as well as his own origins.",
+        "popularity": 8.0255,
+        "poster_path": "/clRnzMsFoMIdC7I5JsG6dnnHH8l.jpg",
+        "release_date": "2018-11-25",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.475,
+        "vote_count": 2664,
+        "runtime": 105,
+        "genres": [
+          "Adventure",
+          "Drama"
+        ],
+        "_score": 15.401275,
+        "_notes": [
+          "runtime loose (105m vs 96m)"
+        ]
+      }
+    ],
+    "tmdb": 843352,
+    "tmdb_title": "Legend of the White Dragon",
+    "tmdb_year": "2026",
+    "tmdb_runtime": 97,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (97m)"
+    ]
+  },
+  {
+    "file": "C008 The MUMMY (China).mp4",
+    "title": "The MUMMY",
+    "year": null,
+    "tag": "China",
+    "runtime_min": 112,
+    "is_film": true,
+    "bytes": 1049639289,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'The MUMMY' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/W034dd7w2malON26KWyZm4y37W.jpg",
+        "genre_ids": [
+          12,
+          28,
+          14
+        ],
+        "id": 1735,
+        "title": "The Mummy: Tomb of the Dragon Emperor",
+        "original_language": "en",
+        "original_title": "The Mummy: Tomb of the Dragon Emperor",
+        "overview": "Archaeologist Rick O'Connell travels to China, pitting him against an emperor from the 2,000-year-old Han dynasty who's returned from the dead to pursue a quest for world domination. This time, O'Connell enlists the help of his wife and son to quash the so-called 'Dragon Emperor' and his abuse of supernatural power.",
+        "popularity": 10.9931,
+        "poster_path": "/A3acM1lX5PNWQa6r5qeMAJOxbnT.jpg",
+        "release_date": "2008-07-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.526,
+        "vote_count": 4998,
+        "runtime": 112,
+        "genres": [
+          "Adventure",
+          "Action",
+          "Fantasy"
+        ],
+        "_score": 60.549655,
+        "_notes": [
+          "runtime exact (112m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/i4ZougHEyBAboDpi6jsaTUDTjUl.jpg",
+        "genre_ids": [
+          14,
+          53,
+          28,
+          12,
+          27
+        ],
+        "id": 282035,
+        "title": "The Mummy",
+        "original_language": "en",
+        "original_title": "The Mummy",
+        "overview": "Though safely entombed in a crypt deep beneath the unforgiving desert, an ancient queen whose destiny was unjustly taken from her is awakened in our current day, bringing with her malevolence grown over millennia, and terrors that defy human comprehension.",
+        "popularity": 10.5742,
+        "poster_path": "/zxkY8byBnCsXodEYpK8tmwEGXBI.jpg",
+        "release_date": "2017-06-06",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.52,
+        "vote_count": 7866,
+        "runtime": 110,
+        "genres": [
+          "Fantasy",
+          "Thriller",
+          "Action",
+          "Adventure",
+          "Horror"
+        ],
+        "_score": 60.52871,
+        "_notes": [
+          "runtime exact (110m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/9XZh1a1XbZYP6mHnIooYgzHFbtC.jpg",
+        "genre_ids": [
+          12,
+          14,
+          28
+        ],
+        "id": 1574840,
+        "title": "The Mummy: Book of the Dead",
+        "original_language": "en",
+        "original_title": "The Mummy: Book of the Dead",
+        "overview": "The fourth installment in the franchise. Plot TBA.",
+        "popularity": 6.647,
+        "poster_path": "/pTr2Y0uGQeNEUdCgffbXeWk7fNk.jpg",
+        "release_date": "2027-10-14",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [
+          "Adventure",
+          "Fantasy",
+          "Action"
+        ],
+        "_score": 0.33235000000000003,
+        "_notes": []
+      }
+    ],
+    "tmdb": 1735,
+    "tmdb_title": "The Mummy: Tomb of the Dragon Emperor",
+    "tmdb_year": "2008",
+    "tmdb_runtime": 112,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (112m)"
+    ]
+  },
+  {
+    "file": "C009 The shadow's Edge (China).mp4",
+    "title": "The shadow's Edge",
+    "year": null,
+    "tag": "China",
+    "runtime_min": 142,
+    "is_film": true,
+    "bytes": 1534030537,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "\"The shadow's Edge\" year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/4BtL2vvEufDXDP4u6xQjjQ1Y2aT.jpg",
+        "genre_ids": [
+          28,
+          80,
+          18,
+          53
+        ],
+        "id": 1419406,
+        "title": "The Shadow's Edge",
+        "original_language": "zh",
+        "original_title": "捕风追影",
+        "overview": "Macau Police brings the tracking expert police officer out of retirement to help catch a dangerous group of professional thieves.",
+        "popularity": 39.2021,
+        "poster_path": "/cHKo3m8N1fwvEy2ZEr0xGmmMODV.jpg",
+        "release_date": "2025-08-16",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.345,
+        "vote_count": 1577,
+        "runtime": 142,
+        "genres": [
+          "Action",
+          "Crime",
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 61.960105,
+        "_notes": [
+          "runtime exact (142m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          28,
+          80
+        ],
+        "id": 1678821,
+        "title": "The Shadow's Edge Ⅱ",
+        "original_language": "zh",
+        "original_title": "捕风追影2",
+        "overview": "",
+        "popularity": 2.7339,
+        "poster_path": null,
+        "release_date": "",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [
+          "Action",
+          "Crime"
+        ],
+        "_score": 0.136695,
+        "_notes": []
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/hgChx7DjMNzTe8duf26CwSrmjM1.jpg",
+        "genre_ids": [
+          18,
+          10770
+        ],
+        "id": 285121,
+        "title": "Heart of a Champion: The Ray Mancini Story",
+        "original_language": "en",
+        "original_title": "Heart of a Champion: The Ray Mancini Story",
+        "overview": "The film details the life of Ray Mancini, a World Boxing Association world lightweight champion boxer from 1982 to 1984, Hollywood actor and a member of the International Boxing Hall of Fame.",
+        "popularity": 1.7143,
+        "poster_path": "/pRD43eDOqNFohjOHB4g269CUSu9.jpg",
+        "release_date": "1985-05-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.0,
+        "vote_count": 4,
+        "runtime": 94,
+        "genres": [
+          "Drama",
+          "TV Movie"
+        ],
+        "_score": -34.914285,
+        "_notes": [
+          "runtime OFF (94m vs 142m)"
+        ]
+      }
+    ],
+    "tmdb": 1419406,
+    "tmdb_title": "The Shadow's Edge",
+    "tmdb_year": "2025",
+    "tmdb_runtime": 142,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (142m)"
+    ]
+  },
+  {
+    "file": "E001 1-The Bourne Identity -2002 (English).mkv",
+    "title": "The Bourne Identity",
+    "year": 2002,
+    "tag": "English",
+    "runtime_min": 119,
+    "is_film": true,
+    "bytes": 1973100465,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'The Bourne Identity' year=2002",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/kJaRWmy1BGq3pHyE94LOTteiHer.jpg",
+        "genre_ids": [
+          28,
+          9648,
+          53
+        ],
+        "id": 2501,
+        "title": "The Bourne Identity",
+        "original_language": "en",
+        "original_title": "The Bourne Identity",
+        "overview": "Wounded to the brink of death and suffering from amnesia, Jason Bourne is rescued at sea by a fisherman. With nothing to go on but a Swiss bank account number, he starts to reconstruct his life, but finds that many people he encounters want him dead. However, Bourne realizes that he has the combat and mental skills of a world-class spy—but who does he work for?",
+        "popularity": 15.8795,
+        "poster_path": "/aP8swke3gmowbkfZ6lmNidu0y9p.jpg",
+        "release_date": "2002-06-14",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.489,
+        "vote_count": 10521,
+        "runtime": 119,
+        "genres": [
+          "Action",
+          "Mystery",
+          "Thriller"
+        ],
+        "_score": 90.793975,
+        "_notes": [
+          "runtime exact (119m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 2501,
+    "tmdb_title": "The Bourne Identity",
+    "tmdb_year": "2002",
+    "tmdb_runtime": 119,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (119m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E002 2-The Bourne Supremacy -2004 (English).mkv",
+    "title": "The Bourne Supremacy",
+    "year": 2004,
+    "tag": "English",
+    "runtime_min": 109,
+    "is_film": true,
+    "bytes": 1800049295,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'The Bourne Supremacy' year=2004",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/fE7RqvVHbGHjBC9NjIjlLh2t4zK.jpg",
+        "genre_ids": [
+          28,
+          18,
+          53
+        ],
+        "id": 2502,
+        "title": "The Bourne Supremacy",
+        "original_language": "en",
+        "original_title": "The Bourne Supremacy",
+        "overview": "A CIA operation to purchase classified Russian documents is blown by a rival agent, who then shows up in the sleepy seaside village where Bourne and Marie have been living. The pair run for their lives and Bourne, who promised retaliation should anyone from his former life attempt contact, is forced to once again take up his life as a trained assassin to survive.",
+        "popularity": 12.2099,
+        "poster_path": "/jupG9sFT64YwM8PSkwkUD2wHcYD.jpg",
+        "release_date": "2004-07-23",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.338,
+        "vote_count": 8519,
+        "runtime": 108,
+        "genres": [
+          "Action",
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 90.610495,
+        "_notes": [
+          "runtime exact (108m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 2502,
+    "tmdb_title": "The Bourne Supremacy",
+    "tmdb_year": "2004",
+    "tmdb_runtime": 108,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (108m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E003 3-The Bourne Ultimatum 2007 (English).mkv",
+    "title": "The Bourne Ultimatum",
+    "year": 2007,
+    "tag": "English",
+    "runtime_min": 116,
+    "is_film": true,
+    "bytes": 1913983678,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'The Bourne Ultimatum' year=2007",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/qiBILuWhv7ipF0pxiEqIJdkQzj8.jpg",
+        "genre_ids": [
+          28,
+          18,
+          9648,
+          53
+        ],
+        "id": 2503,
+        "title": "The Bourne Ultimatum",
+        "original_language": "en",
+        "original_title": "The Bourne Ultimatum",
+        "overview": "Bourne is brought out of hiding once again by reporter Simon Ross who is trying to unveil Operation Blackbriar, an upgrade to Project Treadstone, in a series of newspaper columns. Information from the reporter stirs a new set of memories, and Bourne must finally uncover his dark past while dodging The Company's best efforts to eradicate him.",
+        "popularity": 13.9805,
+        "poster_path": "/15rMz5MRXFp7CP4VxhjYw4y0FUn.jpg",
+        "release_date": "2007-08-03",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.448,
+        "vote_count": 8712,
+        "runtime": 115,
+        "genres": [
+          "Action",
+          "Drama",
+          "Mystery",
+          "Thriller"
+        ],
+        "_score": 90.699025,
+        "_notes": [
+          "runtime exact (115m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 2503,
+    "tmdb_title": "The Bourne Ultimatum",
+    "tmdb_year": "2007",
+    "tmdb_runtime": 115,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (115m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E004 4-The Bourne Legacy 2012(English).mkv",
+    "title": "The Bourne Legacy",
+    "year": 2012,
+    "tag": "English",
+    "runtime_min": 135,
+    "is_film": true,
+    "bytes": 2234931270,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'The Bourne Legacy' year=2012",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/akNBILfG0vh7WhuzjA1bXfrgpYI.jpg",
+        "genre_ids": [
+          28,
+          53
+        ],
+        "id": 49040,
+        "title": "The Bourne Legacy",
+        "original_language": "en",
+        "original_title": "The Bourne Legacy",
+        "overview": "New CIA operative Aaron Cross experiences life-or-death stakes that have been triggered by the previous actions of Jason Bourne.",
+        "popularity": 11.7744,
+        "poster_path": "/1aExL5DTGHj25ZfIC3dDwS84RWi.jpg",
+        "release_date": "2012-08-08",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.254,
+        "vote_count": 6342,
+        "runtime": 135,
+        "genres": [
+          "Action",
+          "Thriller"
+        ],
+        "_score": 90.58872,
+        "_notes": [
+          "runtime exact (135m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 49040,
+    "tmdb_title": "The Bourne Legacy",
+    "tmdb_year": "2012",
+    "tmdb_runtime": 135,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (135m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E005 5-Jason Bourne-2016 (English).mkv",
+    "title": "Jason Bourne",
+    "year": 2016,
+    "tag": "English",
+    "runtime_min": 124,
+    "is_film": true,
+    "bytes": 2043016670,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Jason Bourne' year=2016",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/7mHeyU0a538bgguOeF57I8ZroSk.jpg",
+        "genre_ids": [
+          28,
+          12,
+          53
+        ],
+        "id": 324668,
+        "title": "Jason Bourne",
+        "original_language": "en",
+        "original_title": "Jason Bourne",
+        "overview": "The most dangerous former operative of the CIA is drawn out of hiding to uncover hidden truths about his past.",
+        "popularity": 11.9706,
+        "poster_path": "/xA7N41glw17MBQtcWSm2eBlBRuG.jpg",
+        "release_date": "2016-07-27",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.386,
+        "vote_count": 6444,
+        "runtime": 123,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Thriller"
+        ],
+        "_score": 90.59853,
+        "_notes": [
+          "runtime exact (123m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/kJaRWmy1BGq3pHyE94LOTteiHer.jpg",
+        "genre_ids": [
+          28,
+          9648,
+          53
+        ],
+        "id": 2501,
+        "title": "The Bourne Identity",
+        "original_language": "en",
+        "original_title": "The Bourne Identity",
+        "overview": "Wounded to the brink of death and suffering from amnesia, Jason Bourne is rescued at sea by a fisherman. With nothing to go on but a Swiss bank account number, he starts to reconstruct his life, but finds that many people he encounters want him dead. However, Bourne realizes that he has the combat and mental skills of a world-class spy—but who does he work for?",
+        "popularity": 15.8795,
+        "poster_path": "/aP8swke3gmowbkfZ6lmNidu0y9p.jpg",
+        "release_date": "2002-06-14",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.489,
+        "vote_count": 10521,
+        "runtime": 119,
+        "genres": [
+          "Action",
+          "Mystery",
+          "Thriller"
+        ],
+        "_score": 20.793975,
+        "_notes": [
+          "runtime close (119m vs 124m)",
+          "year 2002≠2016"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/qiBILuWhv7ipF0pxiEqIJdkQzj8.jpg",
+        "genre_ids": [
+          28,
+          18,
+          9648,
+          53
+        ],
+        "id": 2503,
+        "title": "The Bourne Ultimatum",
+        "original_language": "en",
+        "original_title": "The Bourne Ultimatum",
+        "overview": "Bourne is brought out of hiding once again by reporter Simon Ross who is trying to unveil Operation Blackbriar, an upgrade to Project Treadstone, in a series of newspaper columns. Information from the reporter stirs a new set of memories, and Bourne must finally uncover his dark past while dodging The Company's best efforts to eradicate him.",
+        "popularity": 13.5269,
+        "poster_path": "/15rMz5MRXFp7CP4VxhjYw4y0FUn.jpg",
+        "release_date": "2007-08-03",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.448,
+        "vote_count": 8712,
+        "runtime": 115,
+        "genres": [
+          "Action",
+          "Drama",
+          "Mystery",
+          "Thriller"
+        ],
+        "_score": -4.3236550000000005,
+        "_notes": [
+          "runtime loose (115m vs 124m)",
+          "year 2007≠2016"
+        ]
+      }
+    ],
+    "tmdb": 324668,
+    "tmdb_title": "Jason Bourne",
+    "tmdb_year": "2016",
+    "tmdb_runtime": 123,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (123m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E006 A Good Day to Die Hard -2013 (English).mkv",
+    "title": "A Good Day to Die Hard",
+    "year": 2013,
+    "tag": "English",
+    "runtime_min": 102,
+    "is_film": true,
+    "bytes": 1678940832,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'A Good Day to Die Hard' year=2013",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/wFUkS5cnMf3I8ysIPWzIXpTsuR7.jpg",
+        "genre_ids": [
+          28,
+          53
+        ],
+        "id": 47964,
+        "title": "A Good Day to Die Hard",
+        "original_language": "en",
+        "original_title": "A Good Day to Die Hard",
+        "overview": "Iconoclastic, take-no-prisoners cop John McClane, finds himself for the first time on foreign soil after traveling to Moscow to help his wayward son Jack - unaware that Jack is really a highly-trained CIA operative out to stop a nuclear weapons heist. With the Russian underworld in pursuit, and battling a countdown to war, the two McClanes discover that their opposing methods make them unstoppable heroes.",
+        "popularity": 10.0895,
+        "poster_path": "/qJ0csDXAVFMsNn0cRcjy6W6PxAK.jpg",
+        "release_date": "2013-02-06",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.324,
+        "vote_count": 6925,
+        "runtime": 98,
+        "genres": [
+          "Action",
+          "Thriller"
+        ],
+        "_score": 70.504475,
+        "_notes": [
+          "runtime close (98m vs 102m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          99
+        ],
+        "id": 477063,
+        "title": "A Good Day to Die Hard: Making It Hard to Die",
+        "original_language": "en",
+        "original_title": "A Good Day to Die Hard: Making It Hard to Die",
+        "overview": "A lengthy, 15-part making-of documentary, covering everything from the stunts and special effects to the color grading and camera work.",
+        "popularity": 0.613,
+        "poster_path": null,
+        "release_date": "2013-06-04",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 60,
+        "genres": [
+          "Documentary"
+        ],
+        "_score": -4.96935,
+        "_notes": [
+          "runtime OFF (60m vs 102m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 47964,
+    "tmdb_title": "A Good Day to Die Hard",
+    "tmdb_year": "2013",
+    "tmdb_runtime": 98,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime close (98m vs 102m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E007 A.Legend.2024 (English).mp4",
+    "title": "A Legend",
+    "year": 2024,
+    "tag": "English",
+    "runtime_min": 129,
+    "is_film": true,
+    "bytes": 1454173553,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'A Legend' year=2024",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/7FDVhmCur4LMOfnXMteiSCtsdOb.jpg",
+        "genre_ids": [
+          28,
+          12,
+          14
+        ],
+        "id": 1116465,
+        "title": "A Legend",
+        "original_language": "zh",
+        "original_title": "传说",
+        "overview": "An archeologist noticed that the texture of the relics discovered during the excavation of a glacier closely resembled a jade pendant seen in one of his dreams. He and his team then embark on an expedition into the depths of the glacier.",
+        "popularity": 5.7165,
+        "poster_path": "/xCem4v2nLhV53ti2mIvxKImM3xo.jpg",
+        "release_date": "2024-07-05",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.8,
+        "vote_count": 171,
+        "runtime": 129,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Fantasy"
+        ],
+        "_score": 90.285825,
+        "_notes": [
+          "runtime exact (129m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [],
+        "id": 1492943,
+        "title": "Married to a Hood Legend",
+        "original_language": "en",
+        "original_title": "Married to a Hood Legend",
+        "overview": "After a woman finds out her husband has been cheating on her with his ex-girlfriend from high school. She is left wondering if she will ever find true love.",
+        "popularity": 0.4451,
+        "poster_path": "/57LzafYMGzOnCjEKI7OPDL4d0IJ.jpg",
+        "release_date": "2024-12-31",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 138,
+        "genres": [],
+        "_score": 45.022255,
+        "_notes": [
+          "runtime loose (138m vs 129m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          99
+        ],
+        "id": 1270324,
+        "title": "The Silly Old Legend of a Dead Father",
+        "original_language": "es",
+        "original_title": "La vieja y tonta leyenda de un padre muerto",
+        "overview": "After the death of a ‘90s’ soap opera supporting actor, a witch announces an inheritance to his daughter. Soap operas and real life intertwine in the search for an enigmatic letter that will tell great truths.",
+        "popularity": 1.0106,
+        "poster_path": "/kFNH5OJENvf0WikjVjvDIyPRhoC.jpg",
+        "release_date": "2024-04-20",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [
+          "Documentary"
+        ],
+        "_score": 30.05053,
+        "_notes": [
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 1116465,
+    "tmdb_title": "A Legend",
+    "tmdb_year": "2024",
+    "tmdb_runtime": 129,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (129m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E009 Angel.Has.Fallen (English).mp4",
+    "title": "Angel Has Fallen",
+    "year": null,
+    "tag": "English",
+    "runtime_min": 122,
+    "is_film": true,
+    "bytes": 913213145,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Angel Has Fallen' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/sGqqnvOqJg2HDHrjtCPIlCwF4Mu.jpg",
+        "genre_ids": [
+          28,
+          53
+        ],
+        "id": 423204,
+        "title": "Angel Has Fallen",
+        "original_language": "en",
+        "original_title": "Angel Has Fallen",
+        "overview": "After a treacherous attack, Secret Service agent Mike Banning is charged with attempting to assassinate President Trumbull. Chased by his own colleagues and the FBI, Banning begins a race against the clock to clear his name.",
+        "popularity": 21.3265,
+        "poster_path": "/fapXd3v9qTcNBTm39ZC4KUVQDNf.jpg",
+        "release_date": "2019-08-21",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.611,
+        "vote_count": 4035,
+        "runtime": 122,
+        "genres": [
+          "Action",
+          "Thriller"
+        ],
+        "_score": 61.066325,
+        "_notes": [
+          "runtime exact (122m)"
+        ]
+      }
+    ],
+    "tmdb": 423204,
+    "tmdb_title": "Angel Has Fallen",
+    "tmdb_year": "2019",
+    "tmdb_runtime": 122,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (122m)"
+    ]
+  },
+  {
+    "file": "E010 Black Panther Wakanda Forever 2022 (English).mp4",
+    "title": "Black Panther Wakanda Forever",
+    "year": 2022,
+    "tag": "English",
+    "runtime_min": 162,
+    "is_film": true,
+    "bytes": 2815709123,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Black Panther Wakanda Forever' year=2022",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/83H0C66AcvkwpG2738VCTHMY9uv.jpg",
+        "genre_ids": [
+          28,
+          12,
+          878
+        ],
+        "id": 505642,
+        "title": "Black Panther: Wakanda Forever",
+        "original_language": "en",
+        "original_title": "Black Panther: Wakanda Forever",
+        "overview": "Queen Ramonda, Shuri, M’Baku, Okoye and the Dora Milaje fight to protect their nation from intervening world powers in the wake of King T’Challa’s death.  As the Wakandans strive to embrace their next chapter, the heroes must band together with the help of War Dog Nakia and Everett Ross and forge a new path for the kingdom of Wakanda.",
+        "popularity": 22.6241,
+        "poster_path": "/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+        "release_date": "2022-11-09",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.985,
+        "vote_count": 7908,
+        "runtime": 162,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Science Fiction"
+        ],
+        "_score": 91.131205,
+        "_notes": [
+          "runtime exact (162m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 505642,
+    "tmdb_title": "Black Panther: Wakanda Forever",
+    "tmdb_year": "2022",
+    "tmdb_runtime": 162,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (162m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E011 Black Panther-2018 (English).mp4",
+    "title": "Black Panther",
+    "year": 2018,
+    "tag": "English",
+    "runtime_min": 135,
+    "is_film": true,
+    "bytes": 1011226036,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Black Panther' year=2018",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/b6ZJZHUdMEFECvGiDpJjlfUWela.jpg",
+        "genre_ids": [
+          28,
+          12,
+          878
+        ],
+        "id": 284054,
+        "title": "Black Panther",
+        "original_language": "en",
+        "original_title": "Black Panther",
+        "overview": "King T'Challa returns home to the reclusive, technologically advanced African nation of Wakanda to serve as his country's new leader. However, T'Challa soon finds that he is challenged for the throne by factions within his own country as well as without. Using powers reserved to Wakandan kings, T'Challa assumes the Black Panther mantle to join with ex-girlfriend Nakia, the queen-mother, his princess-kid sister, members of the Dora Milaje (the Wakandan 'special forces') and an American secret agent, to prevent Wakanda from being dragged into a world war.",
+        "popularity": 21.6941,
+        "poster_path": "/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",
+        "release_date": "2018-02-13",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.36,
+        "vote_count": 24165,
+        "runtime": 135,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Science Fiction"
+        ],
+        "_score": 91.084705,
+        "_notes": [
+          "runtime exact (135m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/96ANeIgnKUqrBNlG2ZdesuOsony.jpg",
+        "genre_ids": [
+          16,
+          14,
+          10751
+        ],
+        "id": 528222,
+        "title": "LEGO Marvel Super Heroes: Black Panther - Trouble in Wakanda",
+        "original_language": "en",
+        "original_title": "LEGO Marvel Super Heroes: Black Panther - Trouble in Wakanda",
+        "overview": "After speaking at the Wakanda Embassy, Black Panther fights Thanos and fends him off with the help of fellow Avengers Captain America, Thor, Iron Man, Hulk, and Black Widow. After regaining conscious, Thanos is approached by Erik Killmonger and Ulysses Klaue in a plot where they will obtain the Vibranium in Wakanda to empower Thanos. When Black Panther discovers this plot, he must work with Shuri, Okoye, and the Avengers to defeat them.",
+        "popularity": 1.9944,
+        "poster_path": "/auiRFbbnMhnclaIMNGcQg0Uba8Y.jpg",
+        "release_date": "2018-06-04",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.0,
+        "vote_count": 72,
+        "runtime": 22,
+        "genres": [
+          "Animation",
+          "Fantasy",
+          "Family"
+        ],
+        "_score": -4.90028,
+        "_notes": [
+          "runtime OFF (22m vs 135m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 284054,
+    "tmdb_title": "Black Panther",
+    "tmdb_year": "2018",
+    "tmdb_runtime": 135,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (135m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E012 Bounty Hunters -2016 (English).mp4",
+    "title": "Bounty Hunters",
+    "year": 2016,
+    "tag": "English",
+    "runtime_min": 105,
+    "is_film": true,
+    "bytes": 891660359,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Bounty Hunters' year=2016",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/bIGrLJQro8xR5sPqzL0YRR9coVi.jpg",
+        "genre_ids": [
+          28,
+          12,
+          35,
+          18
+        ],
+        "id": 388764,
+        "title": "Bounty Hunters",
+        "original_language": "zh",
+        "original_title": "赏金猎人",
+        "overview": "Lee Shan and Ayo are ex-Interpol agents who are now bounty hunters, chasing fugitives for cash rewards. When the two of them are framed for a hotel-bombing, they join hands with a legendary bounty hunter named Cat, along with her teammates, to find the real bomber.",
+        "popularity": 2.2139,
+        "poster_path": "/h121QRQzEcchU7tkbHjgcWwbuwH.jpg",
+        "release_date": "2016-07-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.2,
+        "vote_count": 56,
+        "runtime": 106,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Comedy",
+          "Drama"
+        ],
+        "_score": 90.110695,
+        "_notes": [
+          "runtime exact (106m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [],
+        "id": 1440570,
+        "title": "Bounty Hunters of Song Dynasty: The Backstrikes",
+        "original_language": "zh",
+        "original_title": "南宋猎人之绝地反击",
+        "overview": "",
+        "popularity": 0.5151,
+        "poster_path": "/pLEsK2JiUoGZ4fPvHefO9D9dIRe.jpg",
+        "release_date": "2016-01-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [],
+        "_score": 30.025755,
+        "_notes": [
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 388764,
+    "tmdb_title": "Bounty Hunters",
+    "tmdb_year": "2016",
+    "tmdb_runtime": 106,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (106m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E013 Bumblebee (English).mp4",
+    "title": "Bumblebee",
+    "year": null,
+    "tag": "English",
+    "runtime_min": 115,
+    "is_film": true,
+    "bytes": 1304260639,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Bumblebee' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/hMANgfPHR1tRObNp2oPiOi9mMlz.jpg",
+        "genre_ids": [
+          28,
+          12,
+          878
+        ],
+        "id": 424783,
+        "title": "Bumblebee",
+        "original_language": "en",
+        "original_title": "Bumblebee",
+        "overview": "On the run in the year 1987, Bumblebee finds refuge in a junkyard in a small Californian beach town. Charlie, on the cusp of turning 18 and trying to find her place in the world, discovers Bumblebee, battle-scarred and broken.  When Charlie revives him, she quickly learns this is no ordinary yellow VW bug.",
+        "popularity": 12.3457,
+        "poster_path": "/fw02ONlDhrYjTSZV8XO6hhU3ds3.jpg",
+        "release_date": "2018-11-22",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.73,
+        "vote_count": 6924,
+        "runtime": 114,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Science Fiction"
+        ],
+        "_score": 60.617285,
+        "_notes": [
+          "runtime exact (114m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [],
+        "id": 534872,
+        "title": "The Bumblebee Man",
+        "original_language": "en",
+        "original_title": "The Bumblebee Man",
+        "overview": "The Bumblebee Man is a short starring Camden Angelis, Don Burns, and Ryan Cavan. The Bumblebee Man is the English Prince of a court known as the Apiary. He is in the throws of woe since the death of his Mother... until a stranger wanders to the Apiary gates.",
+        "popularity": 0.4235,
+        "poster_path": null,
+        "release_date": "",
+        "softcore": false,
+        "video": false,
+        "vote_average": 10.0,
+        "vote_count": 1,
+        "runtime": 0,
+        "genres": [],
+        "_score": 0.021175,
+        "_notes": []
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/c5UlEYHM2xuSrfxESg1gZSpVAEB.jpg",
+        "genre_ids": [
+          18,
+          10749
+        ],
+        "id": 96716,
+        "title": "The Bumblebee Flies Anyway",
+        "original_language": "en",
+        "original_title": "The Bumblebee Flies Anyway",
+        "overview": "An amnesiac youth tries to piece together his past, but what he discovers may jeopardize his future.",
+        "popularity": 1.6379,
+        "poster_path": "/4k1fezf5fVMv7rqecGFeXhtQdNl.jpg",
+        "release_date": "2000-01-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.3,
+        "vote_count": 31,
+        "runtime": 95,
+        "genres": [
+          "Drama",
+          "Romance"
+        ],
+        "_score": -34.918105,
+        "_notes": [
+          "runtime OFF (95m vs 115m)"
+        ]
+      }
+    ],
+    "tmdb": 424783,
+    "tmdb_title": "Bumblebee",
+    "tmdb_year": "2018",
+    "tmdb_runtime": 114,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (114m)"
+    ]
+  },
+  {
+    "file": "E014 Captain Phillips 2013 (English).mp4",
+    "title": "Captain Phillips",
+    "year": 2013,
+    "tag": "English",
+    "runtime_min": 132,
+    "is_film": true,
+    "bytes": 1440022924,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Captain Phillips' year=2013",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/fLrGQzvfhTwn9m7AqlJh65FMFfG.jpg",
+        "genre_ids": [
+          28,
+          18,
+          53
+        ],
+        "id": 109424,
+        "title": "Captain Phillips",
+        "original_language": "en",
+        "original_title": "Captain Phillips",
+        "overview": "The true story of Captain Richard Phillips and the 2009 hijacking by Somali pirates of the US-flagged MV Maersk Alabama, the first American cargo ship to be hijacked in two hundred years.",
+        "popularity": 9.7941,
+        "poster_path": "/8Td0kkocW6sD3uRpzwfMfkqMWhx.jpg",
+        "release_date": "2013-10-10",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.536,
+        "vote_count": 7776,
+        "runtime": 134,
+        "genres": [
+          "Action",
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 90.489705,
+        "_notes": [
+          "runtime exact (134m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 109424,
+    "tmdb_title": "Captain Phillips",
+    "tmdb_year": "2013",
+    "tmdb_runtime": 134,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (134m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E017 Dune Part Two -2024 (English).mp4",
+    "title": "Dune Part Two",
+    "year": 2024,
+    "tag": "English",
+    "runtime_min": 167,
+    "is_film": true,
+    "bytes": 1907730319,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Dune Part Two' year=2024",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/eZ239CUp1d6OryZEBPnO2n87gMG.jpg",
+        "genre_ids": [
+          878,
+          12
+        ],
+        "id": 693134,
+        "title": "Dune: Part Two",
+        "original_language": "en",
+        "original_title": "Dune: Part Two",
+        "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can foresee.",
+        "popularity": 72.3231,
+        "poster_path": "/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+        "release_date": "2024-02-27",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.144,
+        "vote_count": 8860,
+        "runtime": 167,
+        "genres": [
+          "Science Fiction",
+          "Adventure"
+        ],
+        "_score": 93.616155,
+        "_notes": [
+          "runtime exact (167m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 693134,
+    "tmdb_title": "Dune: Part Two",
+    "tmdb_year": "2024",
+    "tmdb_runtime": 167,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (167m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E018 Eternals (English).mp4",
+    "title": "Eternals",
+    "year": null,
+    "tag": "English",
+    "runtime_min": 156,
+    "is_film": true,
+    "bytes": 1566411310,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Eternals' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/c6H7Z4u73ir3cIoCteuhJh7UCAR.jpg",
+        "genre_ids": [
+          878,
+          28,
+          12
+        ],
+        "id": 524434,
+        "title": "Eternals",
+        "original_language": "en",
+        "original_title": "Eternals",
+        "overview": "The Eternals are a team of ancient aliens who have been living on Earth in secret for thousands of years. When an unexpected tragedy forces them out of the shadows, they are forced to reunite against mankind’s most ancient enemy, the Deviants.",
+        "popularity": 17.6737,
+        "poster_path": "/lFByFSLV5WDJEv3KabbdAF959F2.jpg",
+        "release_date": "2021-11-03",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.743,
+        "vote_count": 9525,
+        "runtime": 156,
+        "genres": [
+          "Science Fiction",
+          "Action",
+          "Adventure"
+        ],
+        "_score": 60.883685,
+        "_notes": [
+          "runtime exact (156m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          99
+        ],
+        "id": 1556003,
+        "title": "Los Eternos",
+        "original_language": "es",
+        "original_title": "Los Eternos",
+        "overview": "",
+        "popularity": 1.1458,
+        "poster_path": "/ur0st3Pv8ysMImi1F21UBRereD9.jpg",
+        "release_date": "2024-12-05",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [
+          "Documentary"
+        ],
+        "_score": 0.057289999999999994,
+        "_notes": []
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/xaWI4UypZknNaM75lWnDlxEiR6h.jpg",
+        "genre_ids": [],
+        "id": 1321931,
+        "title": "ETERNALS",
+        "original_language": "es",
+        "original_title": "ETERNAS",
+        "overview": "A girl discovered the secret to one of the greatest unknowns in the universe and she is about to tell it to her friend",
+        "popularity": 0.9229,
+        "poster_path": "/6g2IggtzD2aLqph5B0mYMyW6U2a.jpg",
+        "release_date": "",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [],
+        "_score": 0.046145000000000005,
+        "_notes": []
+      }
+    ],
+    "tmdb": 524434,
+    "tmdb_title": "Eternals",
+    "tmdb_year": "2021",
+    "tmdb_runtime": 156,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (156m)"
+    ]
+  },
+  {
+    "file": "E019 Ganool.com (English).mp4",
+    "title": "Ganool com",
+    "year": null,
+    "tag": "English",
+    "runtime_min": 146,
+    "is_film": true,
+    "bytes": 1044046629,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Angels & Demons' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/olz8Xw3yOLpBAHKgPoSRwmomdM.jpg",
+        "genre_ids": [
+          53,
+          9648
+        ],
+        "id": 13448,
+        "title": "Angels & Demons",
+        "original_language": "en",
+        "original_title": "Angels & Demons",
+        "overview": "Harvard symbologist Robert Langdon is recruited by the Vatican to investigate the apparent return of the Illuminati – a secret, underground organization – after four cardinals are kidnapped on the night of the papal conclave.",
+        "popularity": 12.9713,
+        "poster_path": "/tFZQAuulEOtFTp0gHbVdEXwGrYe.jpg",
+        "release_date": "2009-04-20",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.732,
+        "vote_count": 7590,
+        "runtime": 139,
+        "genres": [
+          "Thriller",
+          "Mystery"
+        ],
+        "_score": 15.648565,
+        "_notes": [
+          "runtime loose (139m vs 146m)"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [],
+        "id": 302464,
+        "title": "Angels Demons Freemasons",
+        "original_language": "en",
+        "original_title": "Angels Demons Freemasons",
+        "overview": "Within every religion and every State there lurks an underground stream controlling those in power. This is the story of those who have guarded this sacred knowledge for centuries.",
+        "popularity": 0.4063,
+        "poster_path": null,
+        "release_date": "2008-08-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 0,
+        "genres": [],
+        "_score": 0.020315,
+        "_notes": []
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/ur283qo02iXBS2h3FMV7lif3Oq6.jpg",
+        "genre_ids": [
+          80,
+          18,
+          27
+        ],
+        "id": 362111,
+        "title": "Angels and Demons",
+        "original_language": "pt",
+        "original_title": "Anjos e Demônios",
+        "overview": "A young woman and her lover draw an unsuspecting lawyer into their plan to kill her rich uncle and stay with his fortune.",
+        "popularity": 2.0446,
+        "poster_path": "/668foXM7kuBXs4b0ii24onSfgDu.jpg",
+        "release_date": "1969-09-30",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.0,
+        "vote_count": 13,
+        "runtime": 90,
+        "genres": [
+          "Crime",
+          "Drama",
+          "Horror"
+        ],
+        "_score": -34.89777,
+        "_notes": [
+          "runtime OFF (90m vs 146m)"
+        ]
+      }
+    ],
+    "tmdb": 13448,
+    "tmdb_title": "Angels & Demons",
+    "tmdb_year": "2009",
+    "tmdb_runtime": 139,
+    "confidence": "WEAK",
+    "notes": [
+      "runtime loose (139m vs 146m)"
+    ]
+  },
+  {
+    "file": "E020 Ice Sniper II_ 2023 (English).mp4",
+    "title": "Ice Sniper II",
+    "year": 2023,
+    "tag": "English",
+    "runtime_min": 86,
+    "is_film": true,
+    "bytes": 471266408,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Ice Sniper' year=None",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/iElfbptjqp517Bh2YV7gdwOITnL.jpg",
+        "genre_ids": [
+          10752,
+          18
+        ],
+        "id": 1148695,
+        "title": "Ice Sniper 2",
+        "original_language": "zh",
+        "original_title": "冰雪狙击2",
+        "overview": "",
+        "popularity": 0.8339,
+        "poster_path": "/2YdPekb6A4yK9AYVYuZNYejx49M.jpg",
+        "release_date": "2023-07-08",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 85,
+        "genres": [
+          "War",
+          "Drama"
+        ],
+        "_score": 90.041695,
+        "_notes": [
+          "runtime exact (85m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": null,
+        "genre_ids": [
+          36,
+          10752
+        ],
+        "id": 948853,
+        "title": "Ice Sniper",
+        "original_language": "zh",
+        "original_title": "冰雪狙击",
+        "overview": "",
+        "popularity": 0.762,
+        "poster_path": "/k34PMk3KE9D69crDXIfmrseIlyZ.jpg",
+        "release_date": "2022-03-13",
+        "softcore": false,
+        "video": false,
+        "vote_average": 0.0,
+        "vote_count": 0,
+        "runtime": 79,
+        "genres": [
+          "History",
+          "War"
+        ],
+        "_score": 30.0381,
+        "_notes": [
+          "runtime loose (79m vs 86m)",
+          "year ±1"
+        ]
+      }
+    ],
+    "tmdb": 1148695,
+    "tmdb_title": "Ice Sniper 2",
+    "tmdb_year": "2023",
+    "tmdb_runtime": 85,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (85m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E021 Kingsman.The.Golden.Circle.2017 (English).mkv",
+    "title": "Kingsman The Golden Circle",
+    "year": 2017,
+    "tag": "English",
+    "runtime_min": 141,
+    "is_film": true,
+    "bytes": 2347969492,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Kingsman The Golden Circle' year=2017",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/eVHVwP71el20fofkCHo78ebQv7Q.jpg",
+        "genre_ids": [
+          80,
+          35,
+          28
+        ],
+        "id": 343668,
+        "title": "Kingsman: The Golden Circle",
+        "original_language": "en",
+        "original_title": "Kingsman: The Golden Circle",
+        "overview": "When an attack on the Kingsman headquarters takes place and a new villain rises, Eggsy and Merlin are forced to work together with the American agency known as the Statesman to save the world.",
+        "popularity": 13.9966,
+        "poster_path": "/34xBL6BXNYFqtHO9zhcgoakS4aP.jpg",
+        "release_date": "2017-09-20",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.939,
+        "vote_count": 11493,
+        "runtime": 141,
+        "genres": [
+          "Crime",
+          "Comedy",
+          "Action"
+        ],
+        "_score": 90.69983,
+        "_notes": [
+          "runtime exact (141m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 343668,
+    "tmdb_title": "Kingsman: The Golden Circle",
+    "tmdb_year": "2017",
+    "tmdb_runtime": 141,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (141m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E022 Kingsman.The.Secret.Service.2014(English).mkv",
+    "title": "Kingsman The Secret Service",
+    "year": 2014,
+    "tag": "English",
+    "runtime_min": 129,
+    "is_film": true,
+    "bytes": 2140521260,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Kingsman The Secret Service' year=2014",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/qzUIOTk0E3F1zjvYjcBRTKUTgf9.jpg",
+        "genre_ids": [
+          80,
+          35,
+          28
+        ],
+        "id": 207703,
+        "title": "Kingsman: The Secret Service",
+        "original_language": "en",
+        "original_title": "Kingsman: The Secret Service",
+        "overview": "The story of a super-secret spy organization that recruits an unrefined but promising street kid into the agency's ultra-competitive training program just as a global threat emerges from a twisted tech genius.",
+        "popularity": 20.3013,
+        "poster_path": "/r6q9wZK5a2K51KFj4LWVID6Ja1r.jpg",
+        "release_date": "2015-01-24",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.616,
+        "vote_count": 18336,
+        "runtime": 129,
+        "genres": [
+          "Crime",
+          "Comedy",
+          "Action"
+        ],
+        "_score": 76.015065,
+        "_notes": [
+          "runtime exact (129m)",
+          "year ±1"
+        ]
+      }
+    ],
+    "tmdb": 207703,
+    "tmdb_title": "Kingsman: The Secret Service",
+    "tmdb_year": "2015",
+    "tmdb_runtime": 129,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime exact (129m)",
+      "year ±1"
+    ]
+  },
+  {
+    "file": "E023 Live Free or Die Hard - 2007 (English).mkv",
+    "title": "Live Free or Die Hard",
+    "year": 2007,
+    "tag": "English",
+    "runtime_min": 129,
+    "is_film": true,
+    "bytes": 2145501883,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Live Free or Die Hard' year=2007",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/aRqTPOPt8BOHE0ngppM9jnuuaeS.jpg",
+        "genre_ids": [
+          28,
+          53
+        ],
+        "id": 1571,
+        "title": "Live Free or Die Hard",
+        "original_language": "en",
+        "original_title": "Live Free or Die Hard",
+        "overview": "John McClane is back and badder than ever, and this time he calls on the services of a young hacker in his bid to stop a ring of Internet terrorists intent on taking control of America's computer infrastructure.",
+        "popularity": 16.4902,
+        "poster_path": "/31TT47YjBl7a7uvJ3ff1nrirXhP.jpg",
+        "release_date": "2007-06-20",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.641,
+        "vote_count": 6594,
+        "runtime": 128,
+        "genres": [
+          "Action",
+          "Thriller"
+        ],
+        "_score": 90.82451,
+        "_notes": [
+          "runtime exact (128m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 1571,
+    "tmdb_title": "Live Free or Die Hard",
+    "tmdb_year": "2007",
+    "tmdb_runtime": 128,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (128m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E024 Mission.Impossible..The.Final.Reckoning.2025 (English).mkv",
+    "title": "Mission Impossible The Final Reckoning",
+    "year": 2025,
+    "tag": "English",
+    "runtime_min": 173,
+    "is_film": true,
+    "bytes": 3575399972,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Mission Impossible The Final Reckoning' year=2025",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/xPNDRM50a58uvv1il2GVZrtWjkZ.jpg",
+        "genre_ids": [
+          28,
+          53,
+          12
+        ],
+        "id": 575265,
+        "title": "Mission: Impossible - The Final Reckoning",
+        "original_language": "en",
+        "original_title": "Mission: Impossible - The Final Reckoning",
+        "overview": "Ethan Hunt and team continue their search for the terrifying AI known as the Entity — which has infiltrated intelligence networks all over the globe — with the world's governments and a mysterious ghost from Hunt's past on their trail. Joined by new allies and armed with the means to shut the Entity down for good, Hunt is in a race against time to prevent the world as we know it from changing forever.",
+        "popularity": 27.106,
+        "poster_path": "/iKPsC9EFUafRP9SrUznI61getVP.jpg",
+        "release_date": "2025-05-17",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.166,
+        "vote_count": 3289,
+        "runtime": 170,
+        "genres": [
+          "Action",
+          "Thriller",
+          "Adventure"
+        ],
+        "_score": 71.3553,
+        "_notes": [
+          "runtime close (170m vs 173m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 575265,
+    "tmdb_title": "Mission: Impossible - The Final Reckoning",
+    "tmdb_year": "2025",
+    "tmdb_runtime": 170,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime close (170m vs 173m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "E025 Mission.Impossible.Dead.Reckoning.Part.One.2023 (English).mp4",
+    "title": "Mission Impossible Dead Reckoning Part One",
+    "year": 2023,
+    "tag": "English",
+    "runtime_min": 168,
+    "is_film": true,
+    "bytes": 4113354459,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Mission Impossible Dead Reckoning Part One' year=2023",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/628Dep6AxEtDxjZoGP78TsOxYbK.jpg",
+        "genre_ids": [
+          28,
+          12,
+          53
+        ],
+        "id": 575264,
+        "title": "Mission: Impossible - Dead Reckoning Part One",
+        "original_language": "en",
+        "original_title": "Mission: Impossible - Dead Reckoning Part One",
+        "overview": "Ethan Hunt and his IMF team embark on their most dangerous mission yet: To track down a terrifying new weapon that threatens all of humanity before it falls into the wrong hands. With control of the future and the world's fate at stake and dark forces from Ethan's past closing in, a deadly race around the globe begins. Confronted by a mysterious, all-powerful enemy, Ethan must consider that nothing can matter more than his mission—not even the lives of those he cares about most.",
+        "popularity": 18.9064,
+        "poster_path": "/NNxYkU70HPurnNCSiCjYAmacwm.jpg",
+        "release_date": "2023-07-08",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.5,
+        "vote_count": 5485,
+        "runtime": 164,
+        "genres": [
+          "Action",
+          "Adventure",
+          "Thriller"
+        ],
+        "_score": 70.94532,
+        "_notes": [
+          "runtime close (164m vs 168m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 575264,
+    "tmdb_title": "Mission: Impossible - Dead Reckoning Part One",
+    "tmdb_year": "2023",
+    "tmdb_runtime": 164,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime close (164m vs 168m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "I001 3 Idiots 2009 (India).mp4",
+    "title": "3 Idiots",
+    "year": 2009,
+    "tag": "India",
+    "runtime_min": 171,
+    "is_film": true,
+    "bytes": 1287076371,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'3 Idiots' year=2009",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/u7kuUaySqXBVAtqEl9vkTkAzHV9.jpg",
+        "genre_ids": [
+          18,
+          35
+        ],
+        "id": 20453,
+        "title": "3 Idiots",
+        "original_language": "hi",
+        "original_title": "3 Idiots",
+        "overview": "Rascal. Joker. Dreamer. Genius... You've never met a college student quite like \"Rancho.\" From the moment he arrives at India's most prestigious university, Rancho's outlandish schemes turn the campus upside down—along with the lives of his two newfound best friends. Together, they make life miserable for \"Virus,\" the school’s uptight and heartless dean. But when Rancho catches the eye of the dean's daughter, Virus sets his sights on flunking out the \"3 idiots\" once and for all.",
+        "popularity": 11.0592,
+        "poster_path": "/66A9MqXOyVFCssoloscw79z8Tew.jpg",
+        "release_date": "2009-12-23",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.0,
+        "vote_count": 2889,
+        "runtime": 171,
+        "genres": [
+          "Drama",
+          "Comedy"
+        ],
+        "_score": 90.55296,
+        "_notes": [
+          "runtime exact (171m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 20453,
+    "tmdb_title": "3 Idiots",
+    "tmdb_year": "2009",
+    "tmdb_runtime": 171,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (171m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "I002 Oh My God 2012 (India).mp4",
+    "title": "Oh My God",
+    "year": 2012,
+    "tag": "India",
+    "runtime_min": 130,
+    "is_film": true,
+    "bytes": 974516647,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Oh My God' year=2012",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/kMUsTD4Dco26kkIUEhntbKZo0Ya.jpg",
+        "genre_ids": [
+          35,
+          18
+        ],
+        "id": 135718,
+        "title": "OMG: Oh My God!",
+        "original_language": "hi",
+        "original_title": "ओएमजी - ओ माय गॉड!",
+        "overview": "A shopkeeper takes God to court when his shop is destroyed by an earthquake.",
+        "popularity": 2.7288,
+        "poster_path": "/iTPzC3H2iG49xFIcMs01UfZeBXv.jpg",
+        "release_date": "2012-09-28",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.315,
+        "vote_count": 314,
+        "runtime": 125,
+        "genres": [
+          "Comedy",
+          "Drama"
+        ],
+        "_score": 70.13644,
+        "_notes": [
+          "runtime close (125m vs 130m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/8DPxvLQGXXd96q59rd5mllgOqVo.jpg",
+        "genre_ids": [
+          35,
+          10749
+        ],
+        "id": 75802,
+        "title": "Hysteria",
+        "original_language": "en",
+        "original_title": "Hysteria",
+        "overview": "Two doctors in Victorian England use manual stimulation of female genitalia to cure their patients' ills, leading to the invention of the vibrator.",
+        "popularity": 3.5357,
+        "poster_path": "/ziWnXi2VyNDD9qPi5wmOuolOCIu.jpg",
+        "release_date": "2011-06-06",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.7,
+        "vote_count": 897,
+        "runtime": 100,
+        "genres": [
+          "Comedy",
+          "Romance"
+        ],
+        "_score": -19.823215,
+        "_notes": [
+          "runtime OFF (100m vs 130m)",
+          "year ±1"
+        ]
+      }
+    ],
+    "tmdb": 135718,
+    "tmdb_title": "OMG: Oh My God!",
+    "tmdb_year": "2012",
+    "tmdb_runtime": 125,
+    "confidence": "MEDIUM",
+    "notes": [
+      "runtime close (125m vs 130m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "I003 PK 2014(India).mp4",
+    "title": "PK",
+    "year": 2014,
+    "tag": "India",
+    "runtime_min": 146,
+    "is_film": true,
+    "bytes": 1328198911,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'PK' year=2014",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/gxfvtq5eYiClS2X7hxAAPBNrbWA.jpg",
+        "genre_ids": [
+          35,
+          18,
+          878
+        ],
+        "id": 297222,
+        "title": "PK",
+        "original_language": "hi",
+        "original_title": "पीके",
+        "overview": "A stranger in the city asks questions no one has asked before. Known only by his initials, the man's innocent questions and childlike curiosity take him on a journey of love, laughter and letting go.",
+        "popularity": 8.7532,
+        "poster_path": "/z2x2Y4tncefsIU7h82gmUM5vnBJ.jpg",
+        "release_date": "2014-12-18",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.699,
+        "vote_count": 1235,
+        "runtime": 153,
+        "genres": [
+          "Comedy",
+          "Drama",
+          "Science Fiction"
+        ],
+        "_score": 45.43766,
+        "_notes": [
+          "runtime loose (153m vs 146m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 297222,
+    "tmdb_title": "PK",
+    "tmdb_year": "2014",
+    "tmdb_runtime": 153,
+    "confidence": "LOW",
+    "notes": [
+      "runtime loose (153m vs 146m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "IN002 Myanmar Instrumental Piano & Violin String Vol - 1 by Allan Thang (Instrumental).mp4",
+    "title": "Myanmar Instrumental Piano & Violin String Vol - 1 by Allan Thang",
+    "year": null,
+    "tag": "Instrumental",
+    "runtime_min": 61,
+    "is_film": false,
+    "bytes": 136348176,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "K001 .Memories.of.Murder.2003 (Korea).mp4",
+    "title": "Memories of Murder",
+    "year": 2003,
+    "tag": "Korea",
+    "runtime_min": 131,
+    "is_film": true,
+    "bytes": 1395290544,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Memories of Murder' year=2003",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/6Kn6qW3an3DkPl3MahWemTzrjCt.jpg",
+        "genre_ids": [
+          80,
+          18,
+          53
+        ],
+        "id": 11423,
+        "title": "Memories of Murder",
+        "original_language": "ko",
+        "original_title": "살인의 추억",
+        "overview": "A sadistic serial rapist and murderer of young women terrorizes a small province in 1980s South Korea. To prevent further crimes, three increasingly desperate detectives with conflicting methods race against time to unravel the violent mind of the killer in a futile effort to solve the case.",
+        "popularity": 18.1238,
+        "poster_path": "/jcgUjx1QcupGzjntTVlnQ15lHqy.jpg",
+        "release_date": "2003-04-25",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.064,
+        "vote_count": 4910,
+        "runtime": 131,
+        "genres": [
+          "Crime",
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 90.90619,
+        "_notes": [
+          "runtime exact (131m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 11423,
+    "tmdb_title": "Memories of Murder",
+    "tmdb_year": "2003",
+    "tmdb_runtime": 131,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (131m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K002 .A Dirty Carnival 2006 (Korea).mp4",
+    "title": "A Dirty Carnival",
+    "year": 2006,
+    "tag": "Korea",
+    "runtime_min": 140,
+    "is_film": true,
+    "bytes": 1156519732,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'A Dirty Carnival' year=2006",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/nHeUqmbEjtth8XqaTgyw85WNXBQ.jpg",
+        "genre_ids": [
+          80,
+          18,
+          28
+        ],
+        "id": 23538,
+        "title": "A Dirty Carnival",
+        "original_language": "ko",
+        "original_title": "비열한 거리",
+        "overview": "A small-time thug who collects debts for the local triad is torn between his criminal aspirations and his devotion to family.",
+        "popularity": 3.582,
+        "poster_path": "/ag6d5exA6s8VjxxHTXg756wnfGh.jpg",
+        "release_date": "2006-10-17",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.0,
+        "vote_count": 237,
+        "runtime": 141,
+        "genres": [
+          "Crime",
+          "Drama",
+          "Action"
+        ],
+        "_score": 90.1791,
+        "_notes": [
+          "runtime exact (141m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 23538,
+    "tmdb_title": "A Dirty Carnival",
+    "tmdb_year": "2006",
+    "tmdb_runtime": 141,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (141m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K003 .A_Company_Man_2012 (Korea).mp4",
+    "title": "A Company Man",
+    "year": 2012,
+    "tag": "Korea",
+    "runtime_min": 96,
+    "is_film": true,
+    "bytes": 735046059,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'A Company Man' year=2012",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/lWLM8cGkmscrLWYwIPPGmNDXqO9.jpg",
+        "genre_ids": [
+          18,
+          28,
+          80,
+          53
+        ],
+        "id": 134126,
+        "title": "A Company Man",
+        "original_language": "ko",
+        "original_title": "회사원",
+        "overview": "A contract killer becomes disenchanted with his line of work and spares the lives of his two latest would-be-victims. But the assassination company he works for has no intentions of letting him quit.",
+        "popularity": 3.3586,
+        "poster_path": "/1b5kBTEDHIMJAKEXDc8sC1ZXrox.jpg",
+        "release_date": "2012-10-11",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.9,
+        "vote_count": 231,
+        "runtime": 96,
+        "genres": [
+          "Drama",
+          "Action",
+          "Crime",
+          "Thriller"
+        ],
+        "_score": 90.16793,
+        "_notes": [
+          "runtime exact (96m)",
+          "year exact"
+        ]
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/nGYko5jtVcdk2csEDX66e87aBWJ.jpg",
+        "genre_ids": [
+          18
+        ],
+        "id": 44129,
+        "title": "The Company Men",
+        "original_language": "en",
+        "original_title": "The Company Men",
+        "overview": "Bobby Walker lives the proverbial American dream: great job, beautiful family, shiny Porsche in the garage. When corporate downsizing leaves him and two co-workers jobless, the three men are forced to re-define their lives as men, husbands and fathers.",
+        "popularity": 3.9747,
+        "poster_path": "/tKX6E1nOf4vZN903YbkjQe7x1fv.jpg",
+        "release_date": "2010-10-21",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.5,
+        "vote_count": 837,
+        "runtime": 104,
+        "genres": [
+          "Drama"
+        ],
+        "_score": -4.801265,
+        "_notes": [
+          "runtime loose (104m vs 96m)",
+          "year 2010≠2012"
+        ]
+      }
+    ],
+    "tmdb": 134126,
+    "tmdb_title": "A Company Man",
+    "tmdb_year": "2012",
+    "tmdb_runtime": 96,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (96m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K004 .Bad Guys Always Die 2015 (Korea).mp4",
+    "title": "Bad Guys Always Die",
+    "year": 2015,
+    "tag": "Korea",
+    "runtime_min": 104,
+    "is_film": true,
+    "bytes": 1730406371,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Bad Guys Always Die' year=2015",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/1E6I6bt4fMJYku1wB6iOHgIWy0o.jpg",
+        "genre_ids": [
+          28,
+          35
+        ],
+        "id": 375599,
+        "title": "Bad Guys Always Die",
+        "original_language": "zh",
+        "original_title": "坏蛋必须死",
+        "overview": "A Chinese teacher in Busan awaits 3 of his friends to spend holidays together in Jeju Island, Korea. Secret gangsters, Sexy Korean woman, old policeman and pastors exist in their tour one by one. The tour became a mysterious and unknown adventures.",
+        "popularity": 2.009,
+        "poster_path": "/nY4x38B3RFeYl4lgQeWnmghMgRA.jpg",
+        "release_date": "2015-11-27",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.6,
+        "vote_count": 42,
+        "runtime": 104,
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "_score": 90.10045,
+        "_notes": [
+          "runtime exact (104m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 375599,
+    "tmdb_title": "Bad Guys Always Die",
+    "tmdb_year": "2015",
+    "tmdb_runtime": 104,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (104m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K005 .Confidential Assignment  2017(Korea).mp4",
+    "title": "Confidential Assignment",
+    "year": 2017,
+    "tag": "Korea",
+    "runtime_min": 125,
+    "is_film": true,
+    "bytes": 885781156,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Confidential Assignment' year=2017",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/lrZXLxzq9NaFJ0TzyJOH2HKsrWH.jpg",
+        "genre_ids": [
+          28,
+          18
+        ],
+        "id": 434119,
+        "title": "Confidential Assignment",
+        "original_language": "ko",
+        "original_title": "공조",
+        "overview": "When a crime organization from North Korea crosses borders and enters South Korean soil, a South Korean detective must cooperate with a North Korean detective to investigate their whereabouts.",
+        "popularity": 4.0586,
+        "poster_path": "/lztwhhTW69e7DoAngChcA00FLdE.jpg",
+        "release_date": "2017-01-18",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.8,
+        "vote_count": 155,
+        "runtime": 125,
+        "genres": [
+          "Action",
+          "Drama"
+        ],
+        "_score": 90.20293,
+        "_notes": [
+          "runtime exact (125m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 434119,
+    "tmdb_title": "Confidential Assignment",
+    "tmdb_year": "2017",
+    "tmdb_runtime": 125,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (125m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K006 .Confidential.Assignment.2.International.2022 (Korea).mp4",
+    "title": "Confidential Assignment 2 International",
+    "year": 2022,
+    "tag": "Korea",
+    "runtime_min": 130,
+    "is_film": true,
+    "bytes": 1017290035,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'Confidential Assignment 2 International' year=2022",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/xov3ufX4ZRyw2pSF3XLNjtvZPw4.jpg",
+        "genre_ids": [
+          28,
+          35
+        ],
+        "id": 736820,
+        "title": "Confidential Assignment 2: International",
+        "original_language": "ko",
+        "original_title": "공조 2: 인터내셔날",
+        "overview": "Follows Rim Chul-ryung heading back to South Korea in pursuit of a brutal and secret criminal organization. He teams up again with Kang Jin-tae, who volunteers to work with the North Korean in order to get back on the investigation team after a mistake landed him in the cyber crime department.",
+        "popularity": 4.1676,
+        "poster_path": "/wvJOS9e9b0GXfNni98dYZujPLC8.jpg",
+        "release_date": "2022-09-07",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.0,
+        "vote_count": 74,
+        "runtime": 129,
+        "genres": [
+          "Action",
+          "Comedy"
+        ],
+        "_score": 90.20838,
+        "_notes": [
+          "runtime exact (129m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 736820,
+    "tmdb_title": "Confidential Assignment 2: International",
+    "tmdb_year": "2022",
+    "tmdb_runtime": 129,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (129m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K007 .Extreme.Job.2019 (Korea).mp4",
+    "title": "Extreme Job",
+    "year": 2019,
+    "tag": "Korea",
+    "runtime_min": 111,
+    "is_film": true,
+    "bytes": 1374441774,
+    "vcodec": "hevc",
+    "acodec": "aac",
+    "query_used": "'Extreme Job' year=2019",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/3MUwpoEnsSNinnzVQ6mynvXBw7T.jpg",
+        "genre_ids": [
+          28,
+          35,
+          80
+        ],
+        "id": 567646,
+        "title": "Extreme Job",
+        "original_language": "ko",
+        "original_title": "극한직업",
+        "overview": "A drug squad attempts to take down a criminal organization and they must go undercover to do so, so they begin working at a chicken restaurant, that becomes famous for its delicious chicken. Due to the unexpected popularity, the detectives find themselves in a situation they never expected.",
+        "popularity": 7.7415,
+        "poster_path": "/52oLgq2gEiZyDjpJ7tgkGruoQI0.jpg",
+        "release_date": "2019-01-23",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.2,
+        "vote_count": 382,
+        "runtime": 111,
+        "genres": [
+          "Action",
+          "Comedy",
+          "Crime"
+        ],
+        "_score": 90.387075,
+        "_notes": [
+          "runtime exact (111m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 567646,
+    "tmdb_title": "Extreme Job",
+    "tmdb_year": "2019",
+    "tmdb_runtime": 111,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (111m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "K008 .The Spy Gone North 2018 (Korea).mp4",
+    "title": "The Spy Gone North",
+    "year": 2018,
+    "tag": "Korea",
+    "runtime_min": 138,
+    "is_film": true,
+    "bytes": 1945183596,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "query_used": "'The Spy Gone North' year=2018",
+    "candidates": [
+      {
+        "adult": false,
+        "backdrop_path": "/23nSaWGiF6VFHL91pdUzYI29k70.jpg",
+        "genre_ids": [
+          18,
+          53
+        ],
+        "id": 517991,
+        "title": "The Spy Gone North",
+        "original_language": "ko",
+        "original_title": "공작",
+        "overview": "South Korea, 1993. An agent of the National Intelligence Service is sent to Beijing to infiltrate a group of North Korean officials with the ultimate goal of obtaining information about their nuclear program.",
+        "popularity": 4.0424,
+        "poster_path": "/ib7SNOKqPKLyVXTjhuVJIglTC3E.jpg",
+        "release_date": "2018-08-08",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.3,
+        "vote_count": 228,
+        "runtime": 138,
+        "genres": [
+          "Drama",
+          "Thriller"
+        ],
+        "_score": 90.20212,
+        "_notes": [
+          "runtime exact (138m)",
+          "year exact"
+        ]
+      }
+    ],
+    "tmdb": 517991,
+    "tmdb_title": "The Spy Gone North",
+    "tmdb_year": "2018",
+    "tmdb_runtime": 138,
+    "confidence": "HIGH",
+    "notes": [
+      "runtime exact (138m)",
+      "year exact"
+    ]
+  },
+  {
+    "file": "R001 နံနက်ခင်းမေတ္တာပို့ ဓမ္မတေး - The Chant of Metta -Parli - Myanmar Lyrics (Religous).mp4",
+    "title": "နံနက်ခင်းမေတ္တာပို့ ဓမ္မတေး - The Chant of Metta -Parli - Myanmar Lyrics",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 9,
+    "is_film": false,
+    "bytes": 15566237,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "R002 🙏ညစဥ်ဖွင့်၍ တရားမှတ်ရင်း အိပ်စက်အနားယူပါ 🙏  #ပါချုပ်ဆရာတော်ကြီး #တရားတော် #ညတရား 🌹🌺(Religous).mp4",
+    "title": "🙏ညစဥ်ဖွင့်၍ တရားမှတ်ရင်း အိပ်စက်အနားယူပါ 🙏 #ပါချုပ်ဆရာတော်ကြီး #တရားတော် #ညတရား 🌹🌺",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 358,
+    "is_film": false,
+    "bytes": 713753338,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "R003 ပါချုပ်ဆရာတော် (Religous).mp4",
+    "title": "ပါချုပ်ဆရာတော်",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 415,
+    "is_film": false,
+    "bytes": 1808381667,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "R004 စိတ်ကိုထိန်းသိမ်းစောင့်ရှောက်နည်း ပါချုပ်ဆရာတော်ဘုရားကြီးတရားတော် (Religous).mp4",
+    "title": "စိတ်ကိုထိန်းသိမ်းစောင့်ရှောက်နည်း ပါချုပ်ဆရာတော်ဘုရားကြီးတရားတော်",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 15,
+    "is_film": false,
+    "bytes": 124766954,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "R005 Buddha (Religous).mp4",
+    "title": "Buddha",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 23,
+    "is_film": false,
+    "bytes": 44682582,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "R006 MARAVIZAYA-MRTV (Religous).mp4",
+    "title": "MARAVIZAYA-MRTV",
+    "year": null,
+    "tag": "Religous",
+    "runtime_min": 23,
+    "is_film": false,
+    "bytes": 1826006091,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ကမ္ဘာပေါ်က နယ်မြေဧရိယာ အကြီးဆုံး ၁၀ နိုင်ငံ (Documentary).mp4",
+    "title": "ကမ္ဘာပေါ်က နယ်မြေဧရိယာ အကြီးဆုံး ၁၀ နိုင်ငံ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 9,
+    "is_film": false,
+    "bytes": 44686001,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ကွာလာလမ်ပူမြို့တော် အကြောင်း သိကောင်းစရာ(Documentary).mp4",
+    "title": "ကွာလာလမ်ပူမြို့တော် အကြောင်း သိကောင်းစရာ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 11,
+    "is_film": false,
+    "bytes": 160991289,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ဂျပန်ရဲ့ နှစ်တထောင်ယဉ်ကျေးမှုမြို့တော် ကျိုတို (Documentary).mp4",
+    "title": "ဂျပန်ရဲ့ နှစ်တထောင်ယဉ်ကျေးမှုမြို့တော် ကျိုတို",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 9,
+    "is_film": false,
+    "bytes": 68197729,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "တရုတ်နိုင်ငံရဲ့ အချက်ပေါင်း 101 ချက် - တရုတ်ပြည်အကြောင်းအလုံးစုံ(Documentary).mp4",
+    "title": "တရုတ်နိုင်ငံရဲ့ အချက်ပေါင်း 101 ချက် - တရုတ်ပြည်အကြောင်းအလုံးစုံ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 27,
+    "is_film": false,
+    "bytes": 74734466,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ထိုင်းနိုင်ငံအကြောင်း သိကောင်းစရာ 1 (Documentary) .mp4",
+    "title": "ထိုင်းနိုင်ငံအကြောင်း သိကောင်းစရာ 1",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 16,
+    "is_film": false,
+    "bytes": 257302211,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ထိုင်းနိုင်ငံအကြောင်း သိကောင်းစရာ 2 (Documentary) .mp4",
+    "title": "ထိုင်းနိုင်ငံအကြောင်း သိကောင်းစရာ 2",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 18,
+    "is_film": false,
+    "bytes": 437097601,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ရုရှားနိုင်ငံ မော်စကိုမြို့ကြီး အကြောင်း သိကောင်းစရာ (Documentary).mp4",
+    "title": "ရုရှားနိုင်ငံ မော်စကိုမြို့ကြီး အကြောင်း သိကောင်းစရာ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 12,
+    "is_film": false,
+    "bytes": 68509201,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ရုရှားနိုင်ငံထဲမှာ ရှိမနေတဲ့ ရုရှားရဲ့ပိုင်နက်နယ်မြေ (Documentary).mp4",
+    "title": "ရုရှားနိုင်ငံထဲမှာ ရှိမနေတဲ့ ရုရှားရဲ့ပိုင်နက်နယ်မြေ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 5,
+    "is_film": false,
+    "bytes": 79846257,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "ရုရှားရဲ့ စိန့်ပီတာဘတ်စ်မြို့ကြီးအကြောင်း (Documentary).mp4",
+    "title": "ရုရှားရဲ့ စိန့်ပီတာဘတ်စ်မြို့ကြီးအကြောင်း",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 9,
+    "is_film": false,
+    "bytes": 128202554,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "အာရှတိုက်ရဲ့ နယ်မြေအသေးဆုံး နိုင်ငံ ၁၀ ခု (Documentary).mp4",
+    "title": "အာရှတိုက်ရဲ့ နယ်မြေအသေးဆုံး နိုင်ငံ ၁၀ ခု",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 8,
+    "is_film": false,
+    "bytes": 110024807,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  },
+  {
+    "file": "အာရှတိုက်ရဲ့ ဧရိယာအကြီးဆုံး ၁၀ နိုင်ငံ (Documentary).mp4",
+    "title": "အာရှတိုက်ရဲ့ ဧရိယာအကြီးဆုံး ၁၀ နိုင်ငံ",
+    "year": null,
+    "tag": "Documentary",
+    "runtime_min": 9,
+    "is_film": false,
+    "bytes": 112919287,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "tmdb": null,
+    "confidence": "n/a (non-film)",
+    "candidates": []
+  }
+]

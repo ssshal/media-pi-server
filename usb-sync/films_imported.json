@@ -1,0 +1,348 @@
+{
+  "imported": {
+    "C001 Battle.Creek.Brawl.1980.REMASTERED (China).mp4": {
+      "movie_id": 27,
+      "slug": "the-big-brawl-1980",
+      "title": "The Big Brawl",
+      "tmdb_id": 19267,
+      "file_path": "the-big-brawl-1980.mp4",
+      "needs_conversion": 0
+    },
+    "C002 Crime.Story-1993 (China).mp4": {
+      "movie_id": 28,
+      "slug": "crime-story-1993",
+      "title": "Crime Story",
+      "tmdb_id": 18857,
+      "file_path": "crime-story-1993.mp4",
+      "needs_conversion": 0
+    },
+    "C003 Dragon.Lord.1982BluRay (China).mp4": {
+      "movie_id": 29,
+      "slug": "dragon-lord-1982",
+      "title": "Dragon Lord",
+      "tmdb_id": 16407,
+      "file_path": "dragon-lord-1982.mp4",
+      "needs_conversion": 0
+    },
+    "C004 Hidden Strike. 2023 (China).mp4": {
+      "movie_id": 30,
+      "slug": "hidden-strike-2023",
+      "title": "Hidden Strike",
+      "tmdb_id": 457332,
+      "file_path": "hidden-strike-2023.mp4",
+      "needs_conversion": 0
+    },
+    "C005 TAN Chi Master (China).mp4": {
+      "movie_id": 31,
+      "slug": "tai-chi-master-1993",
+      "title": "Tai-Chi Master",
+      "tmdb_id": 11143,
+      "file_path": "tai-chi-master-1993.mp4",
+      "needs_conversion": 0
+    },
+    "C006 The Forbidden Kingdom (China).mp4": {
+      "movie_id": 32,
+      "slug": "the-forbidden-kingdom-2008",
+      "title": "The Forbidden Kingdom",
+      "tmdb_id": 1729,
+      "file_path": "the-forbidden-kingdom-2008.mp4",
+      "needs_conversion": 0
+    },
+    "C007 The Legend (China).mp4": {
+      "movie_id": 33,
+      "slug": "legend-of-the-white-dragon-2026",
+      "title": "Legend of the White Dragon",
+      "tmdb_id": 843352,
+      "file_path": "legend-of-the-white-dragon-2026.mp4",
+      "needs_conversion": 0
+    },
+    "C008 The MUMMY (China).mp4": {
+      "movie_id": 34,
+      "slug": "the-mummy-tomb-of-the-dragon-emperor",
+      "title": "The Mummy: Tomb of the Dragon Emperor",
+      "tmdb_id": 1735,
+      "file_path": "the-mummy-tomb-of-the-dragon-emperor.mp4",
+      "needs_conversion": 0
+    },
+    "C009 The shadow's Edge (China).mp4": {
+      "movie_id": 35,
+      "slug": "the-shadow-s-edge-2025",
+      "title": "The Shadow's Edge",
+      "tmdb_id": 1419406,
+      "file_path": "the-shadow-s-edge-2025.mp4",
+      "needs_conversion": 0
+    },
+    "E001 1-The Bourne Identity -2002 (English).mkv": {
+      "movie_id": 36,
+      "slug": "the-bourne-identity-2002",
+      "title": "The Bourne Identity",
+      "tmdb_id": 2501,
+      "file_path": "the-bourne-identity-2002.mkv",
+      "needs_conversion": 1
+    },
+    "E002 2-The Bourne Supremacy -2004 (English).mkv": {
+      "movie_id": 37,
+      "slug": "the-bourne-supremacy-2004",
+      "title": "The Bourne Supremacy",
+      "tmdb_id": 2502,
+      "file_path": "the-bourne-supremacy-2004.mkv",
+      "needs_conversion": 1
+    },
+    "E003 3-The Bourne Ultimatum 2007 (English).mkv": {
+      "movie_id": 38,
+      "slug": "the-bourne-ultimatum-2007",
+      "title": "The Bourne Ultimatum",
+      "tmdb_id": 2503,
+      "file_path": "the-bourne-ultimatum-2007.mkv",
+      "needs_conversion": 1
+    },
+    "E004 4-The Bourne Legacy 2012(English).mkv": {
+      "movie_id": 39,
+      "slug": "the-bourne-legacy-2012",
+      "title": "The Bourne Legacy",
+      "tmdb_id": 49040,
+      "file_path": "the-bourne-legacy-2012.mkv",
+      "needs_conversion": 1
+    },
+    "E005 5-Jason Bourne-2016 (English).mkv": {
+      "movie_id": 40,
+      "slug": "jason-bourne-2016",
+      "title": "Jason Bourne",
+      "tmdb_id": 324668,
+      "file_path": "jason-bourne-2016.mkv",
+      "needs_conversion": 1
+    },
+    "E006 A Good Day to Die Hard -2013 (English).mkv": {
+      "movie_id": 41,
+      "slug": "a-good-day-to-die-hard-2013",
+      "title": "A Good Day to Die Hard",
+      "tmdb_id": 47964,
+      "file_path": "a-good-day-to-die-hard-2013.mkv",
+      "needs_conversion": 1
+    },
+    "E007 A.Legend.2024 (English).mp4": {
+      "movie_id": 42,
+      "slug": "a-legend-2024",
+      "title": "A Legend",
+      "tmdb_id": 1116465,
+      "file_path": "a-legend-2024.mp4",
+      "needs_conversion": 0
+    },
+    "E009 Angel.Has.Fallen (English).mp4": {
+      "movie_id": 43,
+      "slug": "angel-has-fallen-2019",
+      "title": "Angel Has Fallen",
+      "tmdb_id": 423204,
+      "file_path": "angel-has-fallen-2019.mp4",
+      "needs_conversion": 0
+    },
+    "E010 Black Panther Wakanda Forever 2022 (English).mp4": {
+      "movie_id": 44,
+      "slug": "black-panther-wakanda-forever-2022",
+      "title": "Black Panther: Wakanda Forever",
+      "tmdb_id": 505642,
+      "file_path": "black-panther-wakanda-forever-2022.mp4",
+      "needs_conversion": 0
+    },
+    "E011 Black Panther-2018 (English).mp4": {
+      "movie_id": 45,
+      "slug": "black-panther-2018",
+      "title": "Black Panther",
+      "tmdb_id": 284054,
+      "file_path": "black-panther-2018.mp4",
+      "needs_conversion": 0
+    },
+    "E012 Bounty Hunters -2016 (English).mp4": {
+      "movie_id": 46,
+      "slug": "bounty-hunters-2016",
+      "title": "Bounty Hunters",
+      "tmdb_id": 388764,
+      "file_path": "bounty-hunters-2016.mp4",
+      "needs_conversion": 0
+    },
+    "E013 Bumblebee (English).mp4": {
+      "movie_id": 47,
+      "slug": "bumblebee-2018",
+      "title": "Bumblebee",
+      "tmdb_id": 424783,
+      "file_path": "bumblebee-2018.mp4",
+      "needs_conversion": 0
+    },
+    "E014 Captain Phillips 2013 (English).mp4": {
+      "movie_id": 48,
+      "slug": "captain-phillips-2013",
+      "title": "Captain Phillips",
+      "tmdb_id": 109424,
+      "file_path": "captain-phillips-2013.mp4",
+      "needs_conversion": 0
+    },
+    "E017 Dune Part Two -2024 (English).mp4": {
+      "movie_id": 49,
+      "slug": "dune-part-two-2024",
+      "title": "Dune: Part Two",
+      "tmdb_id": 693134,
+      "file_path": "dune-part-two-2024.mp4",
+      "needs_conversion": 0
+    },
+    "E018 Eternals (English).mp4": {
+      "movie_id": 50,
+      "slug": "eternals-2021",
+      "title": "Eternals",
+      "tmdb_id": 524434,
+      "file_path": "eternals-2021.mp4",
+      "needs_conversion": 0
+    },
+    "E019 Ganool.com (English).mp4": {
+      "movie_id": 51,
+      "slug": "angels-demons-2009",
+      "title": "Angels & Demons",
+      "tmdb_id": 13448,
+      "file_path": "angels-demons-2009.mp4",
+      "needs_conversion": 0
+    },
+    "E020 Ice Sniper II_ 2023 (English).mp4": {
+      "movie_id": 52,
+      "slug": "ice-sniper-2-2023",
+      "title": "Ice Sniper 2",
+      "tmdb_id": 1148695,
+      "file_path": "ice-sniper-2-2023.mp4",
+      "needs_conversion": 0
+    },
+    "E021 Kingsman.The.Golden.Circle.2017 (English).mkv": {
+      "movie_id": 53,
+      "slug": "kingsman-the-golden-circle-2017",
+      "title": "Kingsman: The Golden Circle",
+      "tmdb_id": 343668,
+      "file_path": "kingsman-the-golden-circle-2017.mkv",
+      "needs_conversion": 1
+    },
+    "E022 Kingsman.The.Secret.Service.2014(English).mkv": {
+      "movie_id": 54,
+      "slug": "kingsman-the-secret-service-2014",
+      "title": "Kingsman: The Secret Service",
+      "tmdb_id": 207703,
+      "file_path": "kingsman-the-secret-service-2014.mkv",
+      "needs_conversion": 1
+    },
+    "E023 Live Free or Die Hard - 2007 (English).mkv": {
+      "movie_id": 55,
+      "slug": "live-free-or-die-hard-2007",
+      "title": "Live Free or Die Hard",
+      "tmdb_id": 1571,
+      "file_path": "live-free-or-die-hard-2007.mkv",
+      "needs_conversion": 1
+    },
+    "E024 Mission.Impossible..The.Final.Reckoning.2025 (English).mkv": {
+      "movie_id": 56,
+      "slug": "mission-impossible-the-final-reckoning-2025",
+      "title": "Mission: Impossible - The Final Reckoning",
+      "tmdb_id": 575265,
+      "file_path": "mission-impossible-the-final-reckoning-2025.mkv",
+      "needs_conversion": 1
+    },
+    "E025 Mission.Impossible.Dead.Reckoning.Part.One.2023 (English).mp4": {
+      "movie_id": 57,
+      "slug": "mission-impossible-dead-reckoning-part-one-2023",
+      "title": "Mission: Impossible - Dead Reckoning Part One",
+      "tmdb_id": 575264,
+      "file_path": "mission-impossible-dead-reckoning-part-one-2023.mp4",
+      "needs_conversion": 0
+    },
+    "I001 3 Idiots 2009 (India).mp4": {
+      "movie_id": 58,
+      "slug": "3-idiots-2009",
+      "title": "3 Idiots",
+      "tmdb_id": 20453,
+      "file_path": "3-idiots-2009.mp4",
+      "needs_conversion": 0
+    },
+    "I002 Oh My God 2012 (India).mp4": {
+      "movie_id": 59,
+      "slug": "omg-oh-my-god-2012",
+      "title": "OMG: Oh My God!",
+      "tmdb_id": 135718,
+      "file_path": "omg-oh-my-god-2012.mp4",
+      "needs_conversion": 0
+    },
+    "I003 PK 2014(India).mp4": {
+      "movie_id": 60,
+      "slug": "pk-2014",
+      "title": "PK",
+      "tmdb_id": 297222,
+      "file_path": "pk-2014.mp4",
+      "needs_conversion": 0
+    },
+    "IN002 Myanmar Instrumental Piano & Violin String Vol - 1 by Allan Thang (Instrumental).mp4": {
+      "movie_id": 61,
+      "slug": "myanmar-instrumental-piano-violin-string-vol-1-by-allan-thang",
+      "title": "Myanmar Instrumental Piano & Violin String Vol - 1 by Allan Thang",
+      "tmdb_id": 0,
+      "file_path": "myanmar-instrumental-piano-violin-string-vol-1-by-allan-thang.mp4",
+      "needs_conversion": 0
+    },
+    "K001 .Memories.of.Murder.2003 (Korea).mp4": {
+      "movie_id": 62,
+      "slug": "memories-of-murder-2003",
+      "title": "Memories of Murder",
+      "tmdb_id": 11423,
+      "file_path": "memories-of-murder-2003.mp4",
+      "needs_conversion": 0
+    },
+    "K002 .A Dirty Carnival 2006 (Korea).mp4": {
+      "movie_id": 63,
+      "slug": "a-dirty-carnival-2006",
+      "title": "A Dirty Carnival",
+      "tmdb_id": 23538,
+      "file_path": "a-dirty-carnival-2006.mp4",
+      "needs_conversion": 0
+    },
+    "K003 .A_Company_Man_2012 (Korea).mp4": {
+      "movie_id": 64,
+      "slug": "a-company-man-2012",
+      "title": "A Company Man",
+      "tmdb_id": 134126,
+      "file_path": "a-company-man-2012.mp4",
+      "needs_conversion": 0
+    },
+    "K004 .Bad Guys Always Die 2015 (Korea).mp4": {
+      "movie_id": 65,
+      "slug": "bad-guys-always-die-2015",
+      "title": "Bad Guys Always Die",
+      "tmdb_id": 375599,
+      "file_path": "bad-guys-always-die-2015.mp4",
+      "needs_conversion": 1
+    },
+    "K005 .Confidential Assignment  2017(Korea).mp4": {
+      "movie_id": 66,
+      "slug": "confidential-assignment-2017",
+      "title": "Confidential Assignment",
+      "tmdb_id": 434119,
+      "file_path": "confidential-assignment-2017.mp4",
+      "needs_conversion": 0
+    },
+    "K006 .Confidential.Assignment.2.International.2022 (Korea).mp4": {
+      "movie_id": 67,
+      "slug": "confidential-assignment-2-international-2022",
+      "title": "Confidential Assignment 2: International",
+      "tmdb_id": 736820,
+      "file_path": "confidential-assignment-2-international-2022.mp4",
+      "needs_conversion": 0
+    },
+    "K007 .Extreme.Job.2019 (Korea).mp4": {
+      "movie_id": 68,
+      "slug": "extreme-job-2019",
+      "title": "Extreme Job",
+      "tmdb_id": 567646,
+      "file_path": "extreme-job-2019.mp4",
+      "needs_conversion": 1
+    },
+    "K008 .The Spy Gone North 2018 (Korea).mp4": {
+      "movie_id": 69,
+      "slug": "the-spy-gone-north-2018",
+      "title": "The Spy Gone North",
+      "tmdb_id": 517991,
+      "file_path": "the-spy-gone-north-2018.mp4",
+      "needs_conversion": 0
+    }
+  }
+}

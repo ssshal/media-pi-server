@@ -205,7 +205,7 @@ export function uploadFile<T>(
 /** The film upload — the one path that existed before round 5. */
 export function uploadMovie(
   file: File,
-  meta: { tmdbId?: string; title?: string; year?: string; overview?: string },
+  meta: { tmdbId?: string; title?: string; year?: string; overview?: string; categoryId?: number },
   onProgress: (progress: UploadProgress) => void,
   onStage?: (stage: string) => void
 ): UploadHandle<Movie> {

@@ -1,0 +1,324 @@
+{
+  "uploaded": {
+    "001 တရံရောအခါ(ကြည်ကြည်ဌေး).mp3": {
+      "track_id": 115,
+      "title": "တရံရောအခါ",
+      "artist": "ကြည်ကြည်ဌေး",
+      "file_path": "music/track-8f7e6e0a.mp3",
+      "duration_sec": 251,
+      "sha256": "9d2eab5cb9fb2f106a4bf0b2025acff92b35089b456004526249f15fe9d95492"
+    },
+    "002 စွန့်မှအချစ် ရဲမှမေတ္တာ(မြန်မာပြည်သိန်းတန်+နီလာ).mp3": {
+      "track_id": 116,
+      "title": "စွန့်မှအချစ် ရဲမှမေတ္တာ",
+      "artist": "မြန်မာပြည်သိန်းတန်+နီလာ",
+      "file_path": "music/track-dfa19ef6.mp3",
+      "duration_sec": 292,
+      "sha256": "5744f24141e6fee5655e490529e2c40690054dfa62347bb22ddf78c82196e83e"
+    },
+    "003 တိမ်လွှာမို့မို့လွင်(တင်တင်မြ).mp3": {
+      "track_id": 117,
+      "title": "တိမ်လွှာမို့မို့လွင်",
+      "artist": "တင်တင်မြ",
+      "file_path": "music/track-a7fd3766.mp3",
+      "duration_sec": 213,
+      "sha256": "636a09ac6c49cea27cb151fbc524ef282f80bd3417f6a86d6f9e6331ce94c4fa"
+    },
+    "004 ကတ္တီပါဖိနပ်စီး(ခင်ညွန့်ရည်).mp3": {
+      "track_id": 118,
+      "title": "ကတ္တီပါဖိနပ်စီး",
+      "artist": "ခင်ညွန့်ရည်",
+      "file_path": "music/track-eaea5b62.mp3",
+      "duration_sec": 478,
+      "sha256": "633913e8e23c938b5208070a9b2dfe449e654042916c380da63dd79396933979"
+    },
+    "005 ကိုယ့်ချစ်သူကောင်းစားရေး(ကိုကျော်ညွန့်).mp3": {
+      "track_id": 119,
+      "title": "ကိုယ့်ချစ်သူကောင်းစားရေး",
+      "artist": "ကိုကျော်ညွန့်",
+      "file_path": "music/track-d3a6f913.mp3",
+      "duration_sec": 343,
+      "sha256": "127360a305e80763519a3578a111758810906ef612755c8733549bbe3c860139"
+    },
+    "006 ချစ်လွန်းပို(သုမောင်+မြတ်ဝတ်ရည်).mp3": {
+      "track_id": 120,
+      "title": "ချစ်လွန်းပို",
+      "artist": "သုမောင်+မြတ်ဝတ်ရည်",
+      "file_path": "music/track-5375297e.mp3",
+      "duration_sec": 400,
+      "sha256": "14569c5b24d87a90b824800249a414def80e3c7df9be941d2ea6137e1bf4590b"
+    },
+    "007 ချစ်အရိပ်(စန္ဒယားချစ်ဆွေ).mp3": {
+      "track_id": 121,
+      "title": "ချစ်အရိပ်",
+      "artist": "စန္ဒယားချစ်ဆွေ",
+      "file_path": "music/track-59509d79.mp3",
+      "duration_sec": 292,
+      "sha256": "4106d454aba2feefcddc418e4f06b9d89e104c734841499af684526ff61654e4"
+    },
+    "008 ချစ်သောသူတစ်ယောက်(စန္ဒယားချစ်ဆွေ).mp3": {
+      "track_id": 122,
+      "title": "ချစ်သောသူတစ်ယောက်",
+      "artist": "စန္ဒယားချစ်ဆွေ",
+      "file_path": "music/track-74663cc6.mp3",
+      "duration_sec": 348,
+      "sha256": "30175ba41e6fbdd290c4e0515c0b58a7bdcabc6a7884ebc858ab01592c0eea7b"
+    },
+    "009 စံပယ်(မောင်မောင်ညွန့်).mp3": {
+      "track_id": 123,
+      "title": "စံပယ်",
+      "artist": "မောင်မောင်ညွန့်",
+      "file_path": "music/track-20f89cc2.mp3",
+      "duration_sec": 183,
+      "sha256": "856a1f28022e377759fbf55140ad8c47f705bf9e1342537a755ea5506c0fd260"
+    },
+    "010 စိမ်းလေဦးတော့မောင့်ပန်းနွယ်(တွံတေးသိန်းတန်).mp3": {
+      "track_id": 124,
+      "title": "စိမ်းလေဦးတော့မောင့်ပန်းနွယ်",
+      "artist": "တွံတေးသိန်းတန်",
+      "file_path": "music/track-64574582.mp3",
+      "duration_sec": 372,
+      "sha256": "d4cb6015ca9e8fa87ce50efd44ff98493013ba84b446282fcaf3acec3392de83"
+    },
+    "011 စုံတောမြိုင်(မြန်မာပြည်သိန်းတန်).mp3": {
+      "track_id": 125,
+      "title": "စုံတောမြိုင်",
+      "artist": "မြန်မာပြည်သိန်းတန်",
+      "file_path": "music/track-acad4f2d.mp3",
+      "duration_sec": 623,
+      "sha256": "160698d8b41ba36517013647dd27bb5b55781c970ae14e3e3b0a8bb737f70868"
+    },
+    "012 ဆုတောင်းမှားခဲ့လေသလား(မာမာအေး).mp3": {
+      "track_id": 126,
+      "title": "ဆုတောင်းမှားခဲ့လေသလား",
+      "artist": "မာမာအေး",
+      "file_path": "music/track-36e879c2.mp3",
+      "duration_sec": 309,
+      "sha256": "5dab18c4e7fcf8dd83771682b7194b54d015497b0c4284f7d5f70c4a1c1171fd"
+    },
+    "013 ဆောင်းအမီ(ခင်ညွန့်ရည်).mp3": {
+      "track_id": 127,
+      "title": "ဆောင်းအမီ",
+      "artist": "ခင်ညွန့်ရည်",
+      "file_path": "music/track-adef4d17.mp3",
+      "duration_sec": 336,
+      "sha256": "b9151aa64c7f78d77e5c150f72f3d353c55b0d97f52305b4de1b3d3e5b223bc7"
+    },
+    "014 တပြည်သူမရွှေထား(စန္ဒယားလှထွဋ်).mp3": {
+      "track_id": 128,
+      "title": "တပြည်သူမရွှေထား",
+      "artist": "စန္ဒယားလှထွဋ်",
+      "file_path": "music/track-8004cbfe.mp3",
+      "duration_sec": 317,
+      "sha256": "ad238161fa312f308eaf5a6c69770dfd544340325055811121648408d74fa84c"
+    },
+    "015 တိမ်တမာန်(စန္ဒယားလှထွဋ်).mp3": {
+      "track_id": 129,
+      "title": "တိမ်တမာန်",
+      "artist": "စန္ဒယားလှထွဋ်",
+      "file_path": "music/track-c89d6708.mp3",
+      "duration_sec": 289,
+      "sha256": "3ecae4f4cd50ae44efef5c2fd6efb16b5bc52d2046b751fb34a3a121d33bdedd"
+    },
+    "016 ထူးမခြားနားသီချင်း(မာမာအေး).mp3": {
+      "track_id": 130,
+      "title": "ထူးမခြားနားသီချင်း",
+      "artist": "မာမာအေး",
+      "file_path": "music/track-f74352ba.mp3",
+      "duration_sec": 408,
+      "sha256": "543685eef09ed64984a544be1726c178098880026ade200021545e876a2b1a6f"
+    },
+    "017 ပန်းခြွေတဲ့လေ(စန္ဒယားလှထွဋ်).mp3": {
+      "track_id": 131,
+      "title": "ပန်းခြွေတဲ့လေ",
+      "artist": "စန္ဒယားလှထွဋ်",
+      "file_path": "music/track-94bbe1c8.mp3",
+      "duration_sec": 277,
+      "sha256": "aa1d5eac306002afbe56b98229f0433d812c9347c01d95551d04725844abc825"
+    },
+    "018 ပပဝင်းဝင်း(ပြည်လှဖေ).mp3": {
+      "track_id": 132,
+      "title": "ပပဝင်းဝင်း",
+      "artist": "ပြည်လှဖေ",
+      "file_path": "music/track-00ef7ae8.mp3",
+      "duration_sec": 340,
+      "sha256": "a1f46d6f7e3777c9f7f7380f92390ea5744114b529fc5974da70c5313c4abca5"
+    },
+    "019 ပိတောက်လမ်း(စန္ဒယားချစ်ဆွေ).mp3": {
+      "track_id": 133,
+      "title": "ပိတောက်လမ်း",
+      "artist": "စန္ဒယားချစ်ဆွေ",
+      "file_path": "music/track-a1500d34.mp3",
+      "duration_sec": 350,
+      "sha256": "10d62e6a7abe5fd0328d7a467f9b6d42b76382ad6878175352d4aecfd72045de"
+    },
+    "020 ပိုးစုန်းကြူး(မြန်မာပြည်သိန်းတန်+မေဆွိ).mp3": {
+      "track_id": 134,
+      "title": "ပိုးစုန်းကြူး",
+      "artist": "မြန်မာပြည်သိန်းတန်+မေဆွိ",
+      "file_path": "music/track-571d0e49.mp3",
+      "duration_sec": 196,
+      "sha256": "b24efd8580ec5f722c90b1a8c543d1e3c019e82724d268b8ab631ece76c81282"
+    },
+    "021 ပေဖူးလွှာ(တင်တင်မြ).mp3": {
+      "track_id": 135,
+      "title": "ပေဖူးလွှာ",
+      "artist": "တင်တင်မြ",
+      "file_path": "music/track-566f16e8.mp3",
+      "duration_sec": 400,
+      "sha256": "e13801dbd822fcf03cf4924d9680aec9f53088772aa0d2ea19d8120a8c602297"
+    },
+    "022 မာနရှင်(ကိုမင်းနောင်).mp3": {
+      "track_id": 136,
+      "title": "မာနရှင်",
+      "artist": "ကိုမင်းနောင်",
+      "file_path": "music/track-59f6121d.mp3",
+      "duration_sec": 310,
+      "sha256": "2bb2fae11e19101e91b043db8526e343c9abf1fddcb8b7e70c6e39943f75ac3b"
+    },
+    "023 မိုး(စန္ဒယားချစ်ဆွေ).mp3": {
+      "track_id": 137,
+      "title": "မိုး",
+      "artist": "စန္ဒယားချစ်ဆွေ",
+      "file_path": "music/track-45ace840.mp3",
+      "duration_sec": 462,
+      "sha256": "723d4c2fbd322c583c06bdd50b7bb61fc2cd6b37f4eb86585dee9da3ba8450e9"
+    },
+    "024 မောင့်အချစ်မြှားစူး(မာမာအေး).mp3": {
+      "track_id": 138,
+      "title": "မောင့်အချစ်မြှားစူး",
+      "artist": "မာမာအေး",
+      "file_path": "music/track-a98cec42.mp3",
+      "duration_sec": 471,
+      "sha256": "9b76a722016107ac408e3b229f018aa97f39634f7225d4e858ee8d26d5c3a0a3"
+    },
+    "025 မောင်ပေါက်ကျိုင်းလိုလူစား(နီနီဝင်းရွှေ).mp3": {
+      "track_id": 139,
+      "title": "မောင်ပေါက်ကျိုင်းလိုလူစား",
+      "artist": "နီနီဝင်းရွှေ",
+      "file_path": "music/track-d4d02714.mp3",
+      "duration_sec": 290,
+      "sha256": "6b7d0cb95fcdd8492a2e90b91058810c837c037b8bfa818528bd07813233e912"
+    },
+    "026 ယောင်္ကျားမှာလဲအသဲနဲ့ပါ(ကိုတင်လှိုင်).mp3": {
+      "track_id": 140,
+      "title": "ယောင်္ကျားမှာလဲအသဲနဲ့ပါ",
+      "artist": "ကိုတင်လှိုင်",
+      "file_path": "music/track-36ce27f9.mp3",
+      "duration_sec": 327,
+      "sha256": "12154a1f83097763acca9586feb7dc7efe9fa89d3bdbf979073283d3965b3084"
+    },
+    "027 လင်ဖုန်းမို(သုမောင်+မေရွက်ဝါ).mp3": {
+      "track_id": 141,
+      "title": "လင်ဖုန်းမို",
+      "artist": "သုမောင်+မေရွက်ဝါ",
+      "file_path": "music/track-2a3a8c0e.mp3",
+      "duration_sec": 261,
+      "sha256": "8b1fc180a686f61f3698b3d7094917dd0af18e7cb2b87799cea866f5793a3dc0"
+    },
+    "028 သဇင်သင်းလေသောအခါ(ကိုမြကြီး).mp3": {
+      "track_id": 142,
+      "title": "သဇင်သင်းလေသောအခါ",
+      "artist": "ကိုမြကြီး",
+      "file_path": "music/track-319823c6.mp3",
+      "duration_sec": 337,
+      "sha256": "0243775081ab7ee07e138bd6024c44d02ac9296617107d9020b6a4e4f54afed6"
+    },
+    "029 သပြေရွက်ရေ(မောင်မောင်ညွန့်).mp3": {
+      "track_id": 143,
+      "title": "သပြေရွက်ရေ",
+      "artist": "မောင်မောင်ညွန့်",
+      "file_path": "music/track-39cc028b.mp3",
+      "duration_sec": 191,
+      "sha256": "a82628508aaee7cc53a9bdcfa6f183fe600ac4bbd2c47fe0b3035486c2f43d90"
+    },
+    "030 သူတို့လို(တွံတေးသိန်းတန်).mp3": {
+      "track_id": 144,
+      "title": "သူတို့လို",
+      "artist": "တွံတေးသိန်းတန်",
+      "file_path": "music/track-01b44c09.mp3",
+      "duration_sec": 337,
+      "sha256": "20a65d783e05445a3509ae38f94d20be9a0840a9498e79f49a34dbc1862c2b80"
+    },
+    "031 အမုန်းခွန်အားပေးသနားပါ(ကိုတင်လှိုင်).mp3": {
+      "track_id": 145,
+      "title": "အမုန်းခွန်အားပေးသနားပါ",
+      "artist": "ကိုတင်လှိုင်",
+      "file_path": "music/track-e6480485.mp3",
+      "duration_sec": 324,
+      "sha256": "713202a32db4b9a84a8d07307e0a8a02f60cc6a9b754a2db59c58a48878f6261"
+    },
+    "032 အသီးတစ်ရာအညှာတစ်ခု(တွံတေးသိန်းတန်).mp3": {
+      "track_id": 146,
+      "title": "အသီးတစ်ရာအညှာတစ်ခု",
+      "artist": "တွံတေးသိန်းတန်",
+      "file_path": "music/track-5e9cd42a.mp3",
+      "duration_sec": 371,
+      "sha256": "40ca4db48cfda1fe82b5894600119c2dec9e86dc5ae1e59290b41f540e49d488"
+    },
+    "033 ကြာနွယ်ရိုးလေးချိုးကြည့်ပါ(ထား).mp3": {
+      "track_id": 147,
+      "title": "ကြာနွယ်ရိုးလေးချိုးကြည့်ပါ",
+      "artist": "ထား",
+      "file_path": "music/track-2ea7a7cf.mp3",
+      "duration_sec": 228,
+      "sha256": "dd4716b63841219221534ffbfc3589b1a835b34098c4617e00d026a068b0ce78"
+    },
+    "034 ညီမျှခြင်းအချစ်(သုမောင်).mp3": {
+      "track_id": 148,
+      "title": "ညီမျှခြင်းအချစ်",
+      "artist": "သုမောင်",
+      "file_path": "music/track-9ab33a96.mp3",
+      "duration_sec": 365,
+      "sha256": "229dc24c9cdb2dd5e0e1c29809fb0e559dc2b5888eb221388108f5d5b2630f53"
+    },
+    "035 ရွှေစင်(သုမောင်).mp3": {
+      "track_id": 149,
+      "title": "ရွှေစင်",
+      "artist": "သုမောင်",
+      "file_path": "music/track-2a04e4d3.mp3",
+      "duration_sec": 241,
+      "sha256": "f0c6e17a9332cab461eea5a69da7008b089bd10c8e14b3b55ba9bf1bab192c17"
+    },
+    "036 ချစ်တာပဓာန(တင်တင်မြ).mp3": {
+      "track_id": 150,
+      "title": "ချစ်တာပဓာန",
+      "artist": "တင်တင်မြ",
+      "file_path": "music/track-98e3a28c.mp3",
+      "duration_sec": 232,
+      "sha256": "9d3003e15f641679dc0b076a6327f5082a4a3a014a7c44ddbbef5df49c89c2f9"
+    },
+    "037 ဖူးစာ(တင်တင်မြ).mp3": {
+      "track_id": 151,
+      "title": "ဖူးစာ",
+      "artist": "တင်တင်မြ",
+      "file_path": "music/track-b15ad4bc.mp3",
+      "duration_sec": 415,
+      "sha256": "ebae536564af749ec6a54c43020975fc212d518aa5dc0ddcbb609256ad18fe11"
+    },
+    "038 သာသနာ့ဒါယကာ(မာမာအေး).mp3": {
+      "track_id": 152,
+      "title": "သာသနာ့ဒါယကာ",
+      "artist": "မာမာအေး",
+      "file_path": "music/track-a4c31386.mp3",
+      "duration_sec": 417,
+      "sha256": "f6eaa6ad6a9f0309084781b59e148b4bdf2700e44a85efcfe1b1e83d32092dab"
+    },
+    "039 ထီးကလေးပျောက်လို့(ထား).mp3": {
+      "track_id": 153,
+      "title": "ထီးကလေးပျောက်လို့",
+      "artist": "ထား",
+      "file_path": "music/track-64635172.mp3",
+      "duration_sec": 226,
+      "sha256": "0c19f2575450dd4adc86d7d86c84627096be7fa70925aa811ef19eb94e290807"
+    },
+    "093  ကသစ်ပန်း(ကိုအံ့ကြီး).mp3": {
+      "track_id": 154,
+      "title": "ကသစ်ပန်း",
+      "artist": "ကိုအံ့ကြီး",
+      "file_path": "music/track-0a6388d1.mp3",
+      "duration_sec": 444,
+      "sha256": "a0b0042ddbf0356ceb8eff4035ee4c09357a8a2206817402dc2dc455fe6f6c41"
+    }
+  }
+}

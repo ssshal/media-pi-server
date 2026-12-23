@@ -1,8 +1,8 @@
 import { getDeviceKey } from "./device";
 import type { UploadKind } from "./upload";
 import type {
-  AdminStats, AdsBanner, ArtistName, AuthorName, Book, CarouselSlide, Genre, Movie, SiteConfig,
-  TmdbPreview, Track, ConversionJob
+  AdminStats, AdsBanner, ArtistName, AuthorName, Book, CarouselSlide, Genre, Movie, MovieCategory,
+  SiteConfig, TmdbPreview, Track, ConversionJob, ServerHistory, ServerHistoryWindow, ServerStatus
 } from "./types";
 
 // Re-exported so components can import the API client and the media URL helper
@@ -84,6 +84,14 @@ export const api = {
   config: () => request<SiteConfig>("/config"),
   stats: () => request<{ movies: number; genres: number; hours: number }>("/stats/public"),
   genres: () => request<Genre[]>("/genres"),
+  /**
+   * The owner's categories, for the browse page's tag cloud.
+   *
+   * Only categories that actually hold a published film come back, in the
+   * owner's own order with Unknown last, so the tag cloud never offers a tag
+   * that leads to an empty page.
+   */
+  categories: () => request<MovieCategory[]>("/categories"),
   carousel: () => request<{ slides: CarouselSlide[] }>("/carousel"),
   /**
    * The home page ad image. `banner` is null until an admin uploads one, and the
@@ -159,6 +167,23 @@ export const api = {
     jobs: () => request<ConversionJob[]>("/admin/jobs"),
 
     tmdb: (id: string | number) => request<TmdbPreview>(`/admin/tmdb/${id}`),
+
+    /**
+     * The owner's film categories.
+     *
+     * `update` renames, and the server moves the slug with the name; `remove`
+     * re-files the category's films under Unknown and answers with how many
+     * moved. Unknown itself is refused by the server, not hidden here — the panel
+     * shows it, marked, and explains why it cannot be changed.
+     */
+    categories: {
+      list: () => request<{ categories: MovieCategory[] }>("/admin/categories"),
+      create: (name: string) => post<MovieCategory>("/admin/categories", { name }),
+      update: (id: number, name: string) =>
+        request<MovieCategory>(`/admin/categories/${id}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+      remove: (id: number) =>
+        request<{ ok: true; moved: number; to: number }>(`/admin/categories/${id}`, { method: "DELETE" })
+    },
 
     // Poster and backdrop management. `replace` posts the raw image file, which
     // the server re-encodes to the exact slot size.
@@ -272,7 +297,21 @@ export const api = {
 
     inbox: () => request<{ path: string; files: { name: string; bytes: number; suggestedTitle: string }[] }>("/admin/inbox"),
     importFromInbox: (name: string, tmdbId?: string, title?: string) =>
-      post<Movie>("/admin/inbox/import", { name, tmdbId, title })
+      post<Movie>("/admin/inbox/import", { name, tmdbId, title }),
+
+    /**
+     * The Pi's resource readings (round 11) — CPU, memory, storage, temperature.
+     *
+     * The live feed is **not** here: it is Server-Sent Events, which the page
+     * opens with its own `EventSource` exactly as the dashboard's live-viewer
+     * widget does. `snapshot()` is the one-shot reading used on mount and as the
+     * fallback when the stream cannot be opened.
+     */
+    system: {
+      snapshot: () => request<ServerStatus>("/admin/system"),
+      history: (window: ServerHistoryWindow = "24h") =>
+        request<ServerHistory>(`/admin/system/history?window=${window}`)
+    }
   }
 };
 

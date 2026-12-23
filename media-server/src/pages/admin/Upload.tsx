@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  UploadCloud, FileVideo, Loader2, CheckCircle2, XCircle, Sparkles, RefreshCw
+  UploadCloud, FileVideo, Loader2, CheckCircle2, XCircle, Sparkles, RefreshCw, Tags
 } from "lucide-react";
 import Glass from "../../components/Glass";
 import { api } from "../../lib/api";
 import { uploadMovie, type UploadProgress } from "../../lib/upload";
 import { formatBytes } from "../../lib/format";
-import type { Movie, TmdbPreview } from "../../lib/types";
+import type { Movie, MovieCategory, TmdbPreview } from "../../lib/types";
 
 function Inbox() {
   const [data, setData] = useState<{ path: string; files: { name: string; bytes: number; suggestedTitle: string }[] } | null>(null);
@@ -105,6 +105,30 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
   const [previewBusy, setPreviewBusy] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
+  // The owner's category, chosen here and applied when the upload lands.
+  // `categories` is null until the list arrives, so the box can say "loading"
+  // rather than briefly claiming there is nothing to choose.
+  const [categories, setCategories] = useState<MovieCategory[] | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(null);
+  // Set the moment the admin touches the box, so a slow list arriving afterwards
+  // cannot overwrite a choice that was already made.
+  const categoryPicked = useRef(false);
+
+  // The list arrives already ordered by the owner, with Unknown last, so its
+  // first entry IS the default this upload will be filed under. The server
+  // resolves the same default if this fetch never lands and nothing is sent.
+  useEffect(() => {
+    let alive = true;
+    api.admin.categories.list()
+      .then((data) => {
+        if (!alive) return;
+        setCategories(data.categories);
+        if (!categoryPicked.current) setCategoryId(data.categories[0]?.id ?? null);
+      })
+      .catch(() => alive && setCategories([]));
+    return () => { alive = false; };
+  }, []);
+
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [stage, setStage] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +165,14 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
 
     const handle = uploadMovie(
       file,
-      { tmdbId: tmdbId.trim() || undefined, title: title.trim() || undefined, year: year.trim() || undefined },
+      {
+        tmdbId: tmdbId.trim() || undefined,
+        title: title.trim() || undefined,
+        year: year.trim() || undefined,
+        // Sent explicitly rather than left to the server's fallback, so the film
+        // is filed under the category the admin can actually see selected.
+        categoryId: categoryId ?? undefined
+      },
       setProgress,
       setStage
     );
@@ -240,6 +271,55 @@ export default function Upload({ defaultTab = "upload" }: { defaultTab?: "upload
               <p className="mt-2 font-mono text-[10px] leading-relaxed text-ink-faint">
                 Find the id in a TMDB film URL — themoviedb.org/movie/<span className="text-accent">27205</span>.
                 Without it, the title is guessed from the filename and you can edit everything afterwards.
+              </p>
+            </div>
+
+            {/*
+              The owner's category, directly under the TMDB box.
+
+              Always has a value: the list arrives ordered by the owner with
+              Unknown last, so it opens on the first real category, and on Unknown
+              while that is the only one there is. That is what "the admin must
+              choose one" means here — the choice is never empty, and whatever is
+              showing is what the film is filed under.
+            */}
+            <div className="mt-5">
+              <label
+                htmlFor="upload-category"
+                className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint"
+              >
+                Movie category
+              </label>
+              <div className="flex gap-2">
+                <select
+                  id="upload-category"
+                  value={categoryId ?? ""}
+                  onChange={(e) => {
+                    categoryPicked.current = true;
+                    setCategoryId(Number(e.target.value));
+                  }}
+                  disabled={categories === null}
+                  className={field + " appearance-none disabled:opacity-50"}
+                >
+                  {categories === null && <option value="">Loading categories…</option>}
+                  {categories?.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}{c.count > 0 ? ` (${c.count})` : ""}
+                    </option>
+                  ))}
+                </select>
+                <Link
+                  to="/admin/categories"
+                  title="Manage movie categories"
+                  className="glass inline-flex shrink-0 items-center gap-2 rounded-full px-4 text-[12px] text-accent transition"
+                >
+                  <Tags className="h-3.5 w-3.5" />
+                  Manage
+                </Link>
+              </div>
+              <p className="mt-2 font-mono text-[10px] leading-relaxed text-ink-faint">
+                Your own filing — not a genre. One category per film; change it later from the library
+                or a film's edit page.
               </p>
             </div>
 

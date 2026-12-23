@@ -5,7 +5,7 @@ import { ArrowLeft, Loader2, Save, Plus, Trash2, UserPlus, Check } from "lucide-
 import Glass from "../../components/Glass";
 import ArtworkPanel from "./ArtworkPanel";
 import { api, artworkUrl, mediaUrl } from "../../lib/api";
-import type { Movie } from "../../lib/types";
+import type { Movie, MovieCategory } from "../../lib/types";
 
 type Draft = {
   title: string; original_title: string; year: string; release_date: string;
@@ -13,6 +13,8 @@ type Draft = {
   country: string; language: string; content_rating: string; rating: string;
   trailer_url: string; tmdb_id: string; status: string;
   genres: string[]; credits: { name: string; character: string | null; role: string; photo_path: string | null; order: number }[];
+  /** The owner's category, held as a string because that is what a <select> deals in. */
+  category_id: string;
 };
 
 const field =
@@ -37,6 +39,15 @@ export default function EditMovie() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newGenre, setNewGenre] = useState("");
+  // The category list is fetched alongside the film so this page can offer the
+  // whole list. It is the admin's own list, so an empty category is offered too.
+  const [categories, setCategories] = useState<MovieCategory[]>([]);
+
+  useEffect(() => {
+    api.admin.categories.list()
+      .then((data) => setCategories(data.categories))
+      .catch(() => setCategories([]));
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -63,7 +74,8 @@ export default function EditMovie() {
           genres: [...found.genres],
           credits: found.credits.map((c) => ({
             name: c.name, character: c.character, role: c.role, photo_path: c.photo_path, order: c.billing_order
-          }))
+          })),
+          category_id: found.category_id ? String(found.category_id) : ""
         });
       })
       .catch((err) => alive && setError(err.message));
@@ -109,6 +121,7 @@ export default function EditMovie() {
         trailer_url: draft.trailer_url || null,
         status: draft.status,
         tmdb_id: draft.tmdb_id ? Number(draft.tmdb_id) : null,
+        category_id: draft.category_id ? Number(draft.category_id) : null,
         genres: draft.genres,
         credits: draft.credits.map((c, i) => ({ ...c, order: i }))
       } as never);
@@ -206,6 +219,23 @@ export default function EditMovie() {
         <div className="space-y-4">
           <Section title="Metadata">
             <div className="space-y-3">
+              <div>
+                <span className={label}>Category</span>
+                <select
+                  value={draft.category_id}
+                  onChange={(e) => set({ category_id: e.target.value })}
+                  className={field}
+                >
+                  {draft.category_id === "" && <option value="">Choose a category…</option>}
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <p className="mt-1.5 font-mono text-[10px] leading-relaxed text-ink-faint">
+                  Yours, not TMDB's — one per film, shown as a tag on the browse page.{" "}
+                  <Link to="/admin/categories" className="text-accent hover:underline">Manage the list</Link>
+                </p>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><span className={label}>Director</span><input value={draft.director} onChange={(e) => set({ director: e.target.value })} className={field} /></div>
                 <div><span className={label}>Rating</span><input value={draft.rating} onChange={(e) => set({ rating: e.target.value })} placeholder="0–10" className={field} /></div>

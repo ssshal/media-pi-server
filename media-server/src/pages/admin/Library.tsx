@@ -5,7 +5,7 @@ import Glass from "../../components/Glass";
 import BulkBar from "../../components/BulkBar";
 import { api, artworkUrl } from "../../lib/api";
 import { bulkMessage } from "../../lib/bulk";
-import type { Movie } from "../../lib/types";
+import type { Movie, MovieCategory } from "../../lib/types";
 import { formatBytes, formatRuntime } from "../../lib/format";
 
 export default function Library() {
@@ -17,6 +17,8 @@ export default function Library() {
   // Round 6: a selection, and the count of it, is what the bulk bar acts on.
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkBusy, setBulkBusy] = useState(false);
+  // Round 9: the owner's categories, for re-filing a film straight from the list.
+  const [categories, setCategories] = useState<MovieCategory[]>([]);
 
   const load = () => {
     setMovies(null);
@@ -26,6 +28,35 @@ export default function Library() {
   };
 
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [trash]);
+
+  useEffect(() => {
+    api.admin.categories.list().then((d) => setCategories(d.categories)).catch(() => setCategories([]));
+  }, []);
+
+  /**
+   * Re-file one film, from the list rather than through its edit page.
+   *
+   * Optimistic, because a category only filters the public browse page — a wrong
+   * value here costs one more click and never moves a file. If the server
+   * refuses, the old value is put back rather than left claiming a filing that
+   * did not happen.
+   */
+  const setCategory = async (movie: Movie, categoryId: number) => {
+    const previous = movie.category_id;
+    const name = categories.find((c) => c.id === categoryId)?.name ?? "that category";
+    setMovies((prev) => (prev ?? []).map((m) => (m.id === movie.id ? { ...m, category_id: categoryId } : m)));
+    setBusyId(movie.id);
+    setMessage(null);
+    try {
+      await api.admin.update(movie.id, { category_id: categoryId });
+      setMessage(`“${movie.title}” filed under ${name}.`);
+    } catch (err) {
+      setMessage((err as Error).message);
+      setMovies((prev) => (prev ?? []).map((m) => (m.id === movie.id ? { ...m, category_id: previous } : m)));
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   // A selection only ever contains rows that are on screen. Leaving the bin, or
   // filtering, therefore drops it rather than leaving ids that the next bulk action
@@ -174,7 +205,7 @@ export default function Library() {
       ) : (
         <Glass className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[840px] text-left">
+            <table className="w-full min-w-[1000px] text-left">
               <thead>
                 <tr className="border-b border-stroke font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                   <th className="w-10 pl-5 pr-0 py-3.5">
@@ -187,6 +218,7 @@ export default function Library() {
                     />
                   </th>
                   <th className="px-5 py-3.5">Film</th>
+                  <th className="px-3 py-3.5">Category</th>
                   <th className="px-3 py-3.5">Year</th>
                   <th className="px-3 py-3.5">Runtime</th>
                   <th className="px-3 py-3.5">Size</th>
@@ -222,6 +254,25 @@ export default function Library() {
                           </p>
                         </div>
                       </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      {/*
+                        One category per film, chosen from the owner's own list.
+                        The select is the whole editing surface for it, which is
+                        what makes re-filing a library quick: no page per film.
+                      */}
+                      <select
+                        value={m.category_id ?? ""}
+                        onChange={(e) => void setCategory(m, Number(e.target.value))}
+                        disabled={busyId === m.id || categories.length === 0}
+                        aria-label={`Category for ${m.title}`}
+                        className="max-w-[150px] rounded-full border border-stroke bg-fill px-3 py-1.5 text-[12px] text-ink focus:border-accent/60 focus:outline-none disabled:opacity-50"
+                      >
+                        {m.category_id === null && <option value="">—</option>}
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
                     </td>
                     <td className="px-3 py-3 font-mono text-[12px] text-ink-dim">{m.year ?? "—"}</td>
                     <td className="px-3 py-3 font-mono text-[12px] text-ink-dim">{formatRuntime(m.runtime_sec)}</td>

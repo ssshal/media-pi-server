@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { config, ensureDirectories, auditConfig } from "./config";
 import { migrate } from "./db";
+import { startMetrics } from "./lib/metrics";
 import publicRoutes from "./routes/public";
 import streamRoutes from "./routes/stream";
 import musicRoutes from "./routes/music";
@@ -16,6 +17,11 @@ import adminRoutes from "./routes/admin";
 async function main() {
   ensureDirectories();
   migrate();
+
+  // The resource collector for the admin Server status page. Started *after*
+  // migrate(), never at import: it writes to `metrics_samples`, and the migration
+  // is what creates that table. It reads `/proc` and writes one row a minute.
+  startMetrics();
 
   const app = Fastify({
     logger: { level: process.env.LOG_LEVEL ?? "info" },

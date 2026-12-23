@@ -1,0 +1,1081 @@
+{
+  "runId": "2026-10-23_05-01-11",
+  "startedAt": "2026-10-23T05:01:14.022Z",
+  "finishedAt": "2026-10-23T05:01:47.219Z",
+  "durationMs": 33197,
+  "options": {
+    "base": "http://entertainment.local",
+    "iterations": 3,
+    "mode": "during",
+    "entry": "mixed",
+    "watchSeconds": 5,
+    "backPresses": 2,
+    "cooldownMs": 0,
+    "startAfterMs": 2000,
+    "playbackTimeoutMs": 25000,
+    "headful": false,
+    "keepProfile": false,
+    "serverLogs": false,
+    "sshHost": "entertainment.local",
+    "sshUser": "sss",
+    "sshKey": "/Users/htunaunglinn/.ssh/pi_ed25519",
+    "out": "reports/smoke2",
+    "movieLimit": 50
+  },
+  "target": "http://entertainment.local",
+  "filmsAvailable": 20,
+  "summary": {
+    "iterations": 3,
+    "failures": 0,
+    "failureRate": 0,
+    "failuresByStep": {},
+    "failureMessages": {},
+    "cleanIterations": 3,
+    "totalRequests": 195,
+    "medianRequestsPerIteration": 68,
+    "requestsByStatus": {
+      "200": 184,
+      "206": 10,
+      "aborted/failed": 1
+    },
+    "harnessErrors": 0
+  },
+  "results": [
+    {
+      "iteration": 1,
+      "mode": "during",
+      "entryRoute": "/",
+      "movie": {
+        "id": 26,
+        "slug": "bholaa-2023",
+        "title": "Bholaa"
+      },
+      "steps": [
+        {
+          "name": "goto-entry",
+          "ok": true,
+          "ms": 402,
+          "verdict": "ok",
+          "url": "/"
+        },
+        {
+          "name": "open-detail",
+          "ok": true,
+          "ms": 322,
+          "clickedHref": "/movie/bholaa-2023",
+          "verdict": "ok",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "play",
+          "ok": true,
+          "ms": 2218,
+          "clickedHref": "/watch/bholaa-2023",
+          "playbackStarted": true,
+          "currentTime": 0.448904,
+          "videoSrc": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+          "verdict": "playing"
+        },
+        {
+          "name": "watch",
+          "ok": true,
+          "ms": 5112,
+          "reason": "watched",
+          "verdict": "watched",
+          "advancedSec": 5.1
+        },
+        {
+          "name": "back-1",
+          "ok": true,
+          "ms": 1262,
+          "verdict": "ok",
+          "from": "/watch/bholaa-2023",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "back-2",
+          "ok": true,
+          "ms": 1264,
+          "verdict": "ok",
+          "from": "/movie/bholaa-2023",
+          "url": "/"
+        }
+      ],
+      "failure": null,
+      "serverError": null,
+      "startedAt": "2026-10-23T05:01:16.857Z",
+      "network": {
+        "requestCount": 69,
+        "byStatus": {
+          "200": 66,
+          "206": 3
+        },
+        "apiRequests": [
+          {
+            "url": "/api/config",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 562,
+            "durationMs": 18,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- config @ index-CWFUKIz1.js:439 <- a @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 561,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 560,
+            "durationMs": 10,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 559,
+            "durationMs": 9,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 558,
+            "durationMs": 9,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 557,
+            "durationMs": 9,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 556,
+            "durationMs": 9,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 555,
+            "durationMs": 90,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 554,
+            "durationMs": 87,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 553,
+            "durationMs": 86,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 552,
+            "durationMs": 86,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 551,
+            "durationMs": 85,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 550,
+            "durationMs": 84,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 549,
+            "durationMs": 84,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 548,
+            "durationMs": 2,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 546,
+            "durationMs": 92,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 545,
+            "durationMs": 92,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/26/viewed",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 544,
+            "durationMs": 116,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- An @ index-CWFUKIz1.js:439 <- markViewed @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443"
+          },
+          {
+            "url": "/api/presence",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 543,
+            "durationMs": 112,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- An @ index-CWFUKIz1.js:439 <- presence @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 542,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": null,
+            "rlRemaining": 540,
+            "durationMs": 453,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 539,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 538,
+            "durationMs": 141,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 537,
+            "durationMs": 5,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 536,
+            "durationMs": 39,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 535,
+            "durationMs": 48,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 534,
+            "durationMs": 45,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 533,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 531,
+            "durationMs": 17,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 530,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 532,
+            "durationMs": 13,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          }
+        ],
+        "aborted": [
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          }
+        ],
+        "rateLimitRemainingAfter": 532,
+        "consoleErrors": [],
+        "exceptions": []
+      },
+      "durationMs": 10584
+    },
+    {
+      "iteration": 2,
+      "mode": "during",
+      "entryRoute": "/browse",
+      "movie": {
+        "id": 25,
+        "slug": "alive-2020",
+        "title": "Alive"
+      },
+      "steps": [
+        {
+          "name": "goto-entry",
+          "ok": true,
+          "ms": 415,
+          "verdict": "ok",
+          "url": "/browse"
+        },
+        {
+          "name": "open-detail",
+          "ok": true,
+          "ms": 268,
+          "clickedHref": "/movie/bholaa-2023",
+          "verdict": "ok",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "play",
+          "ok": true,
+          "ms": 1342,
+          "clickedHref": "/watch/bholaa-2023",
+          "playbackStarted": true,
+          "currentTime": 0.487365,
+          "videoSrc": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+          "verdict": "playing"
+        },
+        {
+          "name": "watch",
+          "ok": true,
+          "ms": 5126,
+          "reason": "watched",
+          "verdict": "watched",
+          "advancedSec": 5.1
+        },
+        {
+          "name": "back-1",
+          "ok": true,
+          "ms": 1326,
+          "verdict": "ok",
+          "from": "/watch/bholaa-2023",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "back-2",
+          "ok": true,
+          "ms": 1242,
+          "verdict": "ok",
+          "from": "/movie/bholaa-2023",
+          "url": "/browse"
+        }
+      ],
+      "failure": null,
+      "serverError": null,
+      "startedAt": "2026-10-23T05:01:27.442Z",
+      "network": {
+        "requestCount": 58,
+        "byStatus": {
+          "200": 53,
+          "206": 4,
+          "aborted/failed": 1
+        },
+        "apiRequests": [
+          {
+            "url": "/api/config",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 527,
+            "durationMs": 38,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- config @ index-CWFUKIz1.js:439 <- a @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/genres",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 526,
+            "durationMs": 38,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- genres @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/categories",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 525,
+            "durationMs": 41,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- categories @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=100",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 524,
+            "durationMs": 80,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/genres",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 523,
+            "durationMs": 17,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- genres @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/categories",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 522,
+            "durationMs": 6,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- categories @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=100",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 521,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 520,
+            "durationMs": 8,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 519,
+            "durationMs": 6,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 518,
+            "durationMs": 4,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 517,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/presence",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 516,
+            "durationMs": 40,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- An @ index-CWFUKIz1.js:439 <- presence @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 514,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 513,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": null,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": null,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": null,
+            "rlRemaining": 511,
+            "durationMs": 374,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 510,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 509,
+            "durationMs": 74,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 508,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 507,
+            "durationMs": 15,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/genres",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 506,
+            "durationMs": 15,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- genres @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/categories",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 505,
+            "durationMs": 15,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- categories @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=100",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 504,
+            "durationMs": 64,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          }
+        ],
+        "aborted": [
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          }
+        ],
+        "rateLimitRemainingAfter": 504,
+        "consoleErrors": [],
+        "exceptions": []
+      },
+      "durationMs": 9719
+    },
+    {
+      "iteration": 3,
+      "mode": "during",
+      "entryRoute": "/",
+      "movie": {
+        "id": 24,
+        "slug": "guitar-love-songs-instrumental-relaxing-guitar-music-fingerstyle-acousti",
+        "title": "Guitar Love Songs Instrumental Relaxing Guitar Music Fingerstyle Acoustic Covers"
+      },
+      "steps": [
+        {
+          "name": "goto-entry",
+          "ok": true,
+          "ms": 302,
+          "verdict": "ok",
+          "url": "/"
+        },
+        {
+          "name": "open-detail",
+          "ok": true,
+          "ms": 208,
+          "clickedHref": "/movie/bholaa-2023",
+          "verdict": "ok",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "play",
+          "ok": true,
+          "ms": 1289,
+          "clickedHref": "/watch/bholaa-2023",
+          "playbackStarted": true,
+          "currentTime": 0.48669,
+          "videoSrc": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+          "verdict": "playing"
+        },
+        {
+          "name": "watch",
+          "ok": true,
+          "ms": 5227,
+          "reason": "watched",
+          "verdict": "watched",
+          "advancedSec": 5.2
+        },
+        {
+          "name": "back-1",
+          "ok": true,
+          "ms": 1257,
+          "verdict": "ok",
+          "from": "/watch/bholaa-2023",
+          "url": "/movie/bholaa-2023"
+        },
+        {
+          "name": "back-2",
+          "ok": true,
+          "ms": 1283,
+          "verdict": "ok",
+          "from": "/movie/bholaa-2023",
+          "url": "/"
+        }
+      ],
+      "failure": null,
+      "serverError": null,
+      "startedAt": "2026-10-23T05:01:37.161Z",
+      "network": {
+        "requestCount": 68,
+        "byStatus": {
+          "200": 65,
+          "206": 3
+        },
+        "apiRequests": [
+          {
+            "url": "/api/config",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 500,
+            "durationMs": 26,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- config @ index-CWFUKIz1.js:439 <- a @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 499,
+            "durationMs": 15,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 498,
+            "durationMs": 41,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 497,
+            "durationMs": 40,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 496,
+            "durationMs": 53,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 495,
+            "durationMs": 53,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 494,
+            "durationMs": 53,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 493,
+            "durationMs": 33,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 492,
+            "durationMs": 32,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 491,
+            "durationMs": 32,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 490,
+            "durationMs": 31,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 489,
+            "durationMs": 30,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 488,
+            "durationMs": 29,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 487,
+            "durationMs": 29,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 486,
+            "durationMs": 2,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 485,
+            "durationMs": 2,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 484,
+            "durationMs": 27,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/presence",
+            "method": "POST",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 483,
+            "durationMs": 6,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- An @ index-CWFUKIz1.js:439 <- presence @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:443"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 481,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": null,
+            "rlRemaining": 480,
+            "durationMs": 364,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "method": "GET",
+            "status": 206,
+            "failure": "net::ERR_ABORTED",
+            "rlRemaining": 479,
+            "durationMs": null,
+            "initiator": "other"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 478,
+            "durationMs": 4,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies/bholaa-2023/similar",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 477,
+            "durationMs": 89,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- similar @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439"
+          },
+          {
+            "url": "/api/movies/bholaa-2023",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 476,
+            "durationMs": 45,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movie @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/movies?sort=recent&limit=20&page=1",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 475,
+            "durationMs": 24,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- movies @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/stats/public",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 474,
+            "durationMs": 20,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- stats @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/carousel",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 473,
+            "durationMs": 20,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- carousel @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/ads",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 472,
+            "durationMs": 13,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- ads @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/tracks?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 471,
+            "durationMs": 16,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- tracks @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          },
+          {
+            "url": "/api/books?sort=recent&limit=20",
+            "method": "GET",
+            "status": 200,
+            "failure": null,
+            "rlRemaining": 470,
+            "durationMs": 15,
+            "initiator": "Le @ index-CWFUKIz1.js:439 <- books @ index-CWFUKIz1.js:439 <- (anon) @ index-CWFUKIz1.js:439 <- Vm @ index-CWFUKIz1.js:48"
+          }
+        ],
+        "aborted": [
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          },
+          {
+            "url": "/api/movies/26/stream?device=efd60c2235cc9d265ad3efb75f339dc8",
+            "errorText": "net::ERR_ABORTED",
+            "canceled": true
+          }
+        ],
+        "rateLimitRemainingAfter": 470,
+        "consoleErrors": [],
+        "exceptions": []
+      },
+      "durationMs": 9566
+    }
+  ],
+  "rateLimitFloor": 470,
+  "serverLog": null
+}

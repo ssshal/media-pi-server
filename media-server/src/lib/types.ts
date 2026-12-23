@@ -39,14 +39,41 @@ export type Movie = {
   status: string;
   is_featured: number;
   view_count: number;
+  /** The owner's category. Never null in practice — see `category` below. */
+  category_id: number | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
   genres: string[];
   credits: Credit[];
+  /**
+   * The category's name, denormalised onto the film by the server's `hydrate()`.
+   *
+   * A film that has no category_id — which only a hand-edited database can
+   * produce — is reported as "Unknown" rather than as empty, so no page has to
+   * decide what to draw for a film with no category.
+   */
+  category: string | null;
+  category_slug: string | null;
 };
 
 export type Genre = { id: number; name: string; slug: string; count: number };
+
+/**
+ * A film category — the admin's own filing, one per film.
+ *
+ * Not a genre, and deliberately a separate type: genres come from TMDB, belong to
+ * a film in the plural, and cannot be created or renamed here.
+ */
+export type MovieCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  sort_order: number;
+  created_at: string;
+  /** How many films are filed under it. In the admin list this counts binned films out. */
+  count: number;
+};
 
 /** A home page carousel slide. Uploaded from the admin panel. */
 export type CarouselSlide = {
@@ -196,4 +223,115 @@ export const artworkUrl = (
   const p = kind === "poster" ? movie.poster_path : movie.backdrop_path;
   if (!p) return null;
   return movie.updated_at ? `/media/${p}?v=${encodeURIComponent(movie.updated_at)}` : `/media/${p}`;
+};
+
+// ------------------------------------------------------- server status (round 11)
+
+/**
+ * A resource reading from the Pi.
+ *
+ * ⚠️ **Every block carries `available`, and a missing reading is `null` rather
+ * than `0`.** `0 °C` asserts a frozen Pi and `0%` an idle one; neither is
+ * "unknown", and the difference is the whole point of the page. The temperature is
+ * the reading that is actually absent in practice — the development Docker host
+ * has no `/sys/class/thermal/thermal_zone0/temp` at all — and `cpu.usagePct` is
+ * `null` for the five seconds after a restart, before there are two readings to
+ * subtract.
+ */
+export type ServerStorageSlice = { label: string; bytes: number };
+
+/** One filesystem, as the Server status page reports it. */
+export type ServerStorageVolume = {
+  key: "media" | "system";
+  label: string;
+  mount: string;
+  available: boolean;
+  totalBytes: number;
+  freeBytes: number;
+  usedBytes: number;
+  usedPct: number;
+};
+
+export type ServerStatus = {
+  now: number;
+  host: {
+    hostname: string;
+    platform: string;
+    arch: string;
+    cores: number;
+    cpuModel: string;
+    model: string | null;
+    /** ⚠️ Docker does not namespace /proc: inside a container these are the host's. */
+    containerized: boolean;
+    memorySource: "host";
+  };
+  cpu: {
+    available: boolean;
+    usagePct: number | null;
+    perCore: (number | null)[];
+    load1: number | null;
+    load5: number | null;
+    load15: number | null;
+  };
+  memory: {
+    available: boolean;
+    totalBytes: number;
+    usedBytes: number;
+    availableBytes: number;
+    usedPct: number;
+    swapTotalBytes: number;
+    swapUsedBytes: number;
+  };
+  storage: {
+    available: boolean;
+    mount: string;
+    totalBytes: number;
+    usedBytes: number;
+    freeBytes: number;
+    usedPct: number;
+    /** Every filesystem worth naming — the media library first. */
+    volumes: ServerStorageVolume[];
+    breakdown: ServerStorageSlice[];
+    breakdownAt: number | null;
+  };
+  thermal: { available: boolean; tempC: number | null; source: string };
+  container: { available: boolean; memUsedBytes: number | null; memLimitBytes: number | null };
+  uptimeSec: number | null;
+  processUptimeSec: number;
+  collector: {
+    intervalSec: number;
+    lastSampleAgeMs: number;
+    ticks: number;
+    samples: number;
+    oldestBucket: number | null;
+    newestBucket: number | null;
+    retentionHours: number;
+  };
+};
+
+export type ServerHistoryPoint = {
+  t: number;
+  cpuPct: number | null;
+  memPct: number | null;
+  memUsedBytes: number | null;
+  tempC: number | null;
+  diskUsedPct: number | null;
+  load1: number | null;
+};
+
+export type ServerHistoryWindow = "live" | "1h" | "24h";
+
+export type ServerHistory = {
+  window: ServerHistoryWindow;
+  bucketSec: number;
+  from: number;
+  to: number;
+  points: ServerHistoryPoint[];
+  summary: {
+    cpu: { avg: number | null; max: number | null; p95: number | null };
+    mem: { avg: number | null; max: number | null; p95: number | null };
+    tempC: { available: boolean; max: number | null };
+    /** ⚠️ The fraction of the window that is real. A restart leaves a hole. */
+    coverage: number;
+  };
 };

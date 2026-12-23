@@ -397,20 +397,53 @@
 [data-lite="true"] .aurora-orb { animation: none !important; opacity: 0.35; }
 [data-lite="true"] .glass-sheen { display: none; }
 
-* { border-color: var(--stroke); }
+/* ==========================================================================
+   BASE — element defaults.
 
-html, body, #root { height: 100%; }
+   ⚠️ In @layer base, NOT unlayered, and that is load-bearing. Tailwind v4 puts
+   every generated utility inside `@layer utilities`, and an UNLAYERED rule
+   beats a layered one whatever the specificity — so app CSS left outside a
+   layer silently outranks `p-*`, `border-*`, `sticky` and everything else.
+   Base rules belong in `base`; component rules belong in `components`.
+   ========================================================================== */
 
-body {
-  margin: 0;
-  background-color: var(--color-void);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+@layer base {
+  * { border-color: var(--stroke); }
+
+  html, body, #root { height: 100%; }
+
+  body {
+    margin: 0;
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /*
+     * `clip`, not `hidden`. Both suppress the horizontal scrollbar that the
+     * aurora, the home hero's negative margin and the grain overlay would
+     * otherwise create — but only `hidden` turns the element into a SCROLL
+     * CONTAINER, and a scroll container is what swallows a `position: sticky`
+     * descendant. `clip` also pairs with `overflow-y: visible` instead of
+     * forcing it to `auto`. So this keeps the clipping and drops the hazard.
+     */
+    overflow-x: clip;
+  }
+
+  ::selection { background: color-mix(in srgb, var(--color-accent) 40%, transparent); }
 }
 
-::selection { background: color-mix(in srgb, var(--color-accent) 40%, transparent); }
+/* ==========================================================================
+   COMPONENTS — the app's own classes.
+
+   ⚠️ In @layer components so that UTILITIES WIN over them, which is the whole
+   point of a utility. While these were unlayered they outranked every utility
+   silently: `.glass { position: relative }` beat `lg:sticky` on the sidebar and
+   `.glass { border: 1px solid … }` beat `border-warn/30` on the Dashboard's
+   conversion warning. Neither reported anything — the class was in the markup
+   and simply absent from the computed style.
+   ========================================================================== */
+
+@layer components {
 
 /* --- scrollbars ---------------------------------------------------------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -466,8 +499,20 @@ body {
                            0 8px 32px color-mix(in srgb, var(--color-accent) 30%, transparent); }
 .text-glow { text-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 55%, transparent); }
 
+} /* @layer components — closed here; the player overrides below stay unlayered */
+
 /* ==========================================================================
    Player shell — mobile-safe full height
+
+   ⚠️ DELIBERATELY UNLAYERED, unlike everything else in this file. Vidstack
+   ships its stylesheet UNLAYERED (it arrives through a JS import, not through
+   Tailwind), and an unlayered rule beats every layered one. These rules exist
+   for one reason — to out-specify that stylesheet and re-skin the player onto
+   the amber tokens — so putting them in a layer would hand every one of them
+   straight back to the library: the `--media-*` themes, the poster's
+   `object-fit: cover` and the hover foreground would all silently revert.
+   Layer what composes with utilities; leave unlayered what must beat a
+   third-party sheet that is itself unlayered.
    ========================================================================== */
 
 /*
@@ -646,6 +691,8 @@ body {
   }
 }
 
+@layer components {
+
 /* ==========================================================================
    Aurora — the living background
    ========================================================================== */
@@ -750,3 +797,5 @@ video { display: block; }
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+} /* @layer components */
